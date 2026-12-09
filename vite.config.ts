@@ -624,6 +624,8 @@ export default defineConfig({
           "**/{test-fixtures,*TestFixtures}.ts",
           "apps/mobile/src/features/development/**",
           "packages/client-runtime/src/rpc/**",
+          // Fork-only UI stays English so it never touches upstream's translation catalogs.
+          "apps/web/src/fork/**",
         ],
         rules: { "t3code/no-untranslated-copy": "error" },
       },

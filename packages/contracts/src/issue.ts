@@ -60,6 +60,8 @@ export const IssueState = Schema.Struct({
   name: TrimmedNonEmptyString,
   /** How a closed state ended, where the tracker says: `completed`, or its word for not done. */
   closeReason: Schema.optional(TrimmedNonEmptyString),
+  /** Fork: the tracker's own to do / in progress / done grouping, where it has one (Jira). */
+  stage: Schema.optional(Schema.Literals(["todo", "in-progress", "done"])),
 });
 export type IssueState = typeof IssueState.Type;
 
@@ -132,6 +134,13 @@ export const IssueSummary = Schema.Struct({
   assignees: Schema.Array(IssueActor),
   labels: Schema.Array(IssueLabel),
   commentCount: NonNegativeInt,
+  /** Fork: the tracker's issue type (Task, Bug, Story…), where it has them. */
+  issueType: Schema.optional(TrimmedNonEmptyString),
+  /** Fork: the tracker's priority name (Highest…Lowest), where it has them. */
+  priority: Schema.optional(TrimmedNonEmptyString),
+  /** Fork: the tracker's own icons for the issue type and priority, on the tracker's site. */
+  issueTypeIconUrl: Schema.optional(TrimmedNonEmptyString),
+  priorityIconUrl: Schema.optional(TrimmedNonEmptyString),
 });
 export type IssueSummary = typeof IssueSummary.Type;
 
@@ -231,6 +240,8 @@ export const IssueCapabilities = Schema.Struct({
   events: Schema.Boolean,
   /** The tracker narrows a listing by free text itself. */
   search: Schema.Boolean,
+  /** Fork: the reporter (the issue's author) can be changed after filing. */
+  reporter: Schema.optional(Schema.Boolean),
   /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
   internalComments: Schema.optional(Schema.Boolean),
 });
@@ -247,6 +258,8 @@ export const IssueViewerPermissions = Schema.Struct({
   edit: Schema.Boolean,
   labels: Schema.Boolean,
   assignees: Schema.Boolean,
+  /** Fork: the viewer may change the reporter. */
+  reporter: Schema.optional(Schema.Boolean),
 });
 export type IssueViewerPermissions = typeof IssueViewerPermissions.Type;
 
@@ -336,6 +349,8 @@ export const IssueListInput = Schema.Struct({
   assignee: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(320))),
   /** Absent means `updated`. */
   sort: Schema.optional(IssueListSort),
+  /** Fork: `current` keeps issues in an open sprint. Trackers without sprints ignore it. */
+  sprint: Schema.optional(Schema.Literal("current")),
 });
 export type IssueListInput = typeof IssueListInput.Type;
 
@@ -388,6 +403,8 @@ export const IssueCreateInput = Schema.Struct({
   body: IssueBody,
   labels: Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(50)),
   assignees: Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(25)),
+  /** Fork: who reported it; absent, the tracker's default (the signed-in account). */
+  reporter: Schema.optional(TrimmedNonEmptyString),
 });
 export type IssueCreateInput = typeof IssueCreateInput.Type;
 
@@ -417,6 +434,8 @@ export const IssueUpdateInput = Schema.Struct({
   body: Schema.optional(IssueBody),
   labels: Schema.optional(Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(50))),
   assignees: Schema.optional(Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(25))),
+  /** Fork: the new reporter, where `capabilities.reporter` allows it. */
+  reporter: Schema.optional(TrimmedNonEmptyString),
 });
 export type IssueUpdateInput = typeof IssueUpdateInput.Type;
 

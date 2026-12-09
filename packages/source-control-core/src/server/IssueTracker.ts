@@ -129,6 +129,8 @@ export interface IssueTrackerApi {
         /** The `login` of an assignee, as this tracker's own issues name them. */
         readonly assignee?: string | undefined;
         readonly sort: IssueListSort;
+        /** Fork: `current` keeps issues in an open sprint; ignored by trackers without sprints. */
+        readonly sprint?: "current" | undefined;
         /** A cursor this tracker handed back from an earlier page. Absent asks for the first. */
         readonly cursor?: string | undefined;
         /** Whether to re-read tracker metadata for a first page. */
@@ -156,6 +158,8 @@ export interface IssueTrackerApi {
       readonly body: string;
       readonly labels: ReadonlyArray<string>;
       readonly assignees: ReadonlyArray<string>;
+      /** Fork: only sent where `capabilities.reporter` is true. */
+      readonly reporter?: string | undefined;
     },
   ) => Effect.Effect<IssueCreateResult, IssueTrackerError>;
 
@@ -177,6 +181,8 @@ export interface IssueTrackerApi {
       readonly body?: string | undefined;
       readonly labels?: ReadonlyArray<string> | undefined;
       readonly assignees?: ReadonlyArray<string> | undefined;
+      /** Fork: only sent where `capabilities.reporter` is true. */
+      readonly reporter?: string | undefined;
     },
   ) => Effect.Effect<void, IssueTrackerError>;
 

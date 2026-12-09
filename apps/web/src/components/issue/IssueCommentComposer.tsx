@@ -33,7 +33,10 @@ export function IssueCommentComposer({
   issueUrl,
   blocked,
   audiences,
+  inline = false,
 }: {
+  /** Fork: sits in the page's flow, in its own section, instead of floating at the bottom. */
+  inline?: boolean;
   environmentId: EnvironmentId;
   reference: IssueRef;
   issueUrl: string;
@@ -91,18 +94,25 @@ export function IssueCommentComposer({
     }
   };
   const submitAfterDictation = () => speech.submitAfterDictation((text) => void submit(text));
+  // Fork: inline and with no audience menu, the box is one line with the send button beside it.
+  const oneLine = inline && !audiences;
   const submitDisabled =
     speech.preparing || (body.trim().length === 0 && !speech.blocksSubmission) || locked;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3">
+    <div
+      className={inline ? "relative" : "pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3"}
+    >
       <ComposerSurface.Shell className="pointer-events-auto">
         <ComposerSurface.Host
           className={audiences && audience === "internal" ? "bg-warning-surface" : undefined}
         >
           <form
             tabIndex={-1}
-            className="relative z-10 flex flex-col outline-none"
+            className={cn(
+              "relative z-10 flex outline-none",
+              oneLine ? "flex-row items-end" : "flex-col",
+            )}
             onSubmit={(event) => {
               event.preventDefault();
               submitAfterDictation();
@@ -111,11 +121,13 @@ export function IssueCommentComposer({
             <textarea
               ref={textareaRef}
               dir={markdownProseDirection(body)}
-              rows={2}
+              rows={oneLine ? 1 : 2}
               className={cn(
-                "field-sizing-content max-h-64 w-full resize-none bg-transparent px-3.5 pt-3 pb-1 text-base text-foreground outline-none wrap-anywhere placeholder:text-muted-foreground/70 disabled:opacity-64 sm:text-sm",
-                // Two full lines above the audience row; the padding counts against min-height.
-                audiences ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]",
+                "field-sizing-content max-h-64 w-full resize-none bg-transparent px-3.5 text-base text-foreground outline-none wrap-anywhere placeholder:text-muted-foreground/70 disabled:opacity-64 sm:text-sm",
+                oneLine
+                  ? "min-h-[calc(1lh+1.5rem)] min-w-0 flex-1 py-3"
+                  : // Two full lines above the audience row; the padding counts against min-height.
+                    cn("pt-3 pb-1", audiences ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]"),
               )}
               aria-label={gt`Add a comment`}
               placeholder={blocked ?? gt`Leave a comment`}
@@ -137,7 +149,12 @@ export function IssueCommentComposer({
                 }
               }}
             />
-            <div className="flex flex-wrap items-center justify-end gap-2 px-2.5 pb-2.5">
+            <div
+              className={cn(
+                "flex items-center justify-end gap-2",
+                oneLine ? "shrink-0 py-1.5 pr-1.5" : "flex-wrap px-2.5 pb-2.5",
+              )}
+            >
               {audiences ? (
                 <Menu>
                   <MenuTrigger
@@ -193,10 +210,12 @@ export function IssueCommentComposer({
         </ComposerSurface.Host>
       </ComposerSurface.Shell>
       {/* The chat composer's bottom inset, so the two cards line up side by side. */}
-      <div
-        aria-hidden
-        className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
-      />
+      {inline ? null : (
+        <div
+          aria-hidden
+          className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+        />
+      )}
     </div>
   );
 }

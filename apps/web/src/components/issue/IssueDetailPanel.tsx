@@ -19,6 +19,7 @@ import type {
   IssueAssigneeCandidate,
   IssueComment,
   IssueDetail,
+  IssueState,
   IssueEvent,
   IssueEventReference,
   IssueLabelCandidate,
@@ -38,7 +39,14 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  type ComponentType,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { RefreshIcon } from "~/components/ui/refresh-icon";
@@ -441,9 +449,34 @@ export function IssueDetailPanel({
   listEntry = null,
   onSelectPullRequest,
   onSelectIssue,
+  ExtraMetaRows,
+  HeaderLead,
+  AfterKey,
+  StateLabel,
+  LoadingState,
+  inlineComments = false,
 }: {
+  /** Fork: the comment box gets its own section after the description, scrolling with it. */
+  inlineComments?: boolean;
   environmentId: EnvironmentId;
   reference: IssueRef;
+  /** Fork: more field rows under Assignees; `blocked` says why writes are refused, null if not. */
+  ExtraMetaRows?:
+    | ComponentType<{
+        environmentId: EnvironmentId;
+        reference: IssueRef;
+        detail: IssueDetail;
+        blocked: string | null;
+      }>
+    | undefined;
+  /** Fork: shown right after the issue key in the first row, like a copy button. */
+  AfterKey?: ComponentType<{ detail: IssueDetail }> | undefined;
+  /** Fork: shown before the project in the first row, like the tracker's issue type icon. */
+  HeaderLead?: ComponentType<{ detail: IssueDetail }> | undefined;
+  /** Fork: shown while the issue loads, in place of the default placeholder. */
+  LoadingState?: ComponentType<{ seed: IssueListEntry | null }> | undefined;
+  /** Fork: draws a state in the tracker's own colours, in place of the open/closed icon. */
+  StateLabel?: ComponentType<{ state: IssueState }> | undefined;
   /** The list row this issue was opened from, shown until the detail arrives. */
   listEntry?: IssueListEntry | null;
   threadRef?: ScopedThreadRef | null;
@@ -513,7 +546,7 @@ export function IssueDetailPanel({
         />
       );
     }
-    return <IssueDetailGhost seed={listEntry} />;
+    return LoadingState ? <LoadingState seed={listEntry} /> : <IssueDetailGhost seed={listEntry} />;
   }
 
   const timeline: ReadonlyArray<TimelineItem> = [
@@ -632,14 +665,20 @@ export function IssueDetailPanel({
           render={
             <Button
               size="xs"
-              variant="outline"
+              variant={StateLabel ? "ghost" : "outline"}
               aria-label={gt`Issue state, ${{ state: currentState.label }}`}
               disabled={changingState}
             />
           }
         >
-          {currentStateIcon}
-          {currentState.label}
+          {StateLabel ? (
+            <StateLabel state={detail.state} />
+          ) : (
+            <>
+              {currentStateIcon}
+              {currentState.label}
+            </>
+          )}
           <ChevronDownIcon aria-hidden className="size-3" />
         </MenuTrigger>
         <MenuPopup align="end">
@@ -647,11 +686,17 @@ export function IssueDetailPanel({
             const presentation = issueStatePresentation(state);
             return (
               <MenuItem key={state.name} onClick={() => void moveTo(state.name)}>
-                <presentation.Icon
-                  aria-hidden
-                  className={cn("size-3.5 shrink-0", presentation.toneClassName)}
-                />
-                {state.name}
+                {StateLabel ? (
+                  <StateLabel state={state} />
+                ) : (
+                  <>
+                    <presentation.Icon
+                      aria-hidden
+                      className={cn("size-3.5 shrink-0", presentation.toneClassName)}
+                    />
+                    {state.name}
+                  </>
+                )}
               </MenuItem>
             );
           })}
@@ -659,8 +704,14 @@ export function IssueDetailPanel({
       </Menu>
     ) : (
       <span className="flex shrink-0 items-center gap-1 font-medium">
-        {currentStateIcon}
-        {currentState.label}
+        {StateLabel ? (
+          <StateLabel state={detail.state} />
+        ) : (
+          <>
+            {currentStateIcon}
+            {currentState.label}
+          </>
+        )}
       </span>
     );
 
@@ -680,17 +731,25 @@ export function IssueDetailPanel({
         className={cn(
           "min-h-0 flex-1 overflow-y-auto",
           // Room for the floating composer, so the last comment can scroll clear of it.
-          detail.capabilities.comment && "pb-32",
+          detail.capabilities.comment && !inlineComments && "pb-32",
         )}
         data-pull-request-summary-scroll
       >
         <div className="px-4 pb-1">
           <PullRequestDetailTitleRow className="h-7 gap-1 text-sm sm:text-xs">
-            <span className="min-w-0 truncate font-medium text-muted-foreground">
-              {detail.scope}
-            </span>
+            {HeaderLead ? <HeaderLead detail={detail} /> : null}
+            {/* Fork: a key that already names its project (Jira's ENG-12) is not repeated. */}
+            {detail.displayKey.startsWith(`${detail.scope}-`) ? null : (
+              <span className="min-w-0 truncate font-medium text-muted-foreground">
+                {detail.scope}
+              </span>
+            )}
             <InlineButton
-              className={cn("shrink-0 font-medium", currentState.toneClassName)}
+              className={cn(
+                "shrink-0 font-medium",
+                // Fork: with the tracker's own state colours, the key stays neutral.
+                StateLabel ? "text-foreground" : currentState.toneClassName,
+              )}
               aria-label={gt`Open ${{ issue: detail.displayKey }} on ${{ provider: tracker.providerName }}`}
               render={<a href={detail.url} target="_blank" rel="noopener noreferrer" />}
               onClick={(event) => {
@@ -701,6 +760,7 @@ export function IssueDetailPanel({
               {detail.displayKey}
               <ExternalLinkIcon aria-hidden className="size-2.5" />
             </InlineButton>
+            {AfterKey ? <AfterKey detail={detail} /> : null}
             <span className="flex-1" />
             {stateControl}
             <IssueThreadLinks
@@ -876,11 +936,21 @@ export function IssueDetailPanel({
                 ) : null}
               </span>
             </PullRequestMetaRow>
+            {ExtraMetaRows ? (
+              <ExtraMetaRows
+                environmentId={environmentId}
+                reference={reference}
+                detail={detail}
+                blocked={blocked ?? null}
+              />
+            ) : null}
           </div>
         </div>
 
         <PullRequestSection
           key={`description:${detail.url}`}
+          // Fork: a stable name, so a host can style the description section.
+          name="description"
           openKey={`${scrollKey}:description`}
           title={gt`Description`}
           keepMounted
@@ -926,6 +996,24 @@ export function IssueDetailPanel({
             ) : null}
           </div>
         </PullRequestSection>
+
+        {inlineComments && detail.capabilities.comment ? (
+          <PullRequestSection
+            key={`comment:${detail.url}`}
+            name="comment"
+            openKey={`${scrollKey}:comment`}
+            title={gt`Add a comment`}
+          >
+            <IssueCommentComposer
+              inline
+              environmentId={environmentId}
+              reference={reference}
+              issueUrl={detail.url}
+              blocked={canComment ? null : (blocked ?? gt`You cannot comment here.`)}
+              audiences={detail.commentAudiences === true}
+            />
+          </PullRequestSection>
+        ) : null}
 
         {detail.linkedPullRequests.length > 0 ? (
           <PullRequestSection
@@ -1059,7 +1147,7 @@ export function IssueDetailPanel({
         </PullRequestSection>
       </div>
 
-      {detail.capabilities.comment ? (
+      {detail.capabilities.comment && !inlineComments ? (
         <IssueCommentComposer
           environmentId={environmentId}
           reference={reference}

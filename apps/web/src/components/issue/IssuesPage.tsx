@@ -171,6 +171,15 @@ function getShortcutContext() {
   };
 }
 
+/** Fork: trackers that have a page of their own, so the Issues page leaves them out. */
+const ISSUES_PAGE_HIDDEN_TRACKERS: ReadonlySet<string> = new Set(["jira"]);
+
+function hasIssuesPageHiddenTracker(page: {
+  readonly answer: { readonly trackers: ReadonlyArray<{ readonly tracker: string }> };
+}): boolean {
+  return page.answer.trackers.some((tracker) => ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker));
+}
+
 function hostOptionsFor(
   trackers: ReadonlyArray<IssueTrackerSummary>,
   chosen: string | undefined,
@@ -318,8 +327,9 @@ export function IssuesPage() {
   // The server names every tracker so the menu can switch hosts, but reads only the chosen one.
   const chosenHost = search.host?.toLowerCase();
   // A server older than `excludeProjectIds` still answers for hidden projects.
+  // Fork: Jira has its own page (the Jira board), so its issues and tracker are left out here.
   const shown =
-    chosenHost || hiddenProjects.size > 0
+    chosenHost || hiddenProjects.size > 0 || [...held.values()].some(hasIssuesPageHiddenTracker)
       ? new Map(
           [...held].map(([environmentId, page]) => [
             environmentId,
@@ -327,6 +337,7 @@ export function IssuesPage() {
               ...page,
               entries: page.entries.filter(
                 (entry) =>
+                  !ISSUES_PAGE_HIDDEN_TRACKERS.has(entry.tracker) &&
                   !hiddenProjects.has(
                     pullRequestProjectKey({ environmentId, id: entry.projectId }),
                   ),
@@ -341,15 +352,16 @@ export function IssuesPage() {
                 ...page.answer,
                 scopes: page.answer.scopes?.filter(
                   (scope) =>
+                    !ISSUES_PAGE_HIDDEN_TRACKERS.has(scope.tracker) &&
                     !hiddenProjects.has(
                       pullRequestProjectKey({ environmentId, id: scope.projectId }),
                     ),
                 ),
-                trackers: chosenHost
-                  ? page.answer.trackers.filter(
-                      (tracker) => tracker.host.toLowerCase() === chosenHost,
-                    )
-                  : page.answer.trackers,
+                trackers: page.answer.trackers.filter(
+                  (tracker) =>
+                    !ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker) &&
+                    (!chosenHost || tracker.host.toLowerCase() === chosenHost),
+                ),
               },
             },
           ]),
@@ -362,7 +374,9 @@ export function IssuesPage() {
   );
 
   const hostOptions = hostOptionsFor(
-    [...held.values()].flatMap((page) => page.answer.trackers),
+    [...held.values()]
+      .flatMap((page) => page.answer.trackers)
+      .filter((tracker) => !ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker)),
     search.host,
     resolve,
   );
