@@ -1,0 +1,91 @@
+/* Fork: the prompt input drawn as Synara draws it. Unlayered, so these rules win over the
+   Tailwind utilities on T3's composer without rewriting its markup: a grey tray holding the
+   card and the row under it, a rounder glass card, and Synara's circle actions. */
+
+[data-slot="composer-shell"] {
+  --fork-composer-radius: 1.2rem;
+  --fork-tray-tone: color-mix(in oklab, var(--foreground) 2%, var(--background));
+  --fork-tray-border: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  --fork-circle: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --fork-circle-hover: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.dark [data-slot="composer-shell"] {
+  --fork-tray-tone: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  --fork-tray-border: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --fork-circle: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --fork-circle-hover: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+/* The card. */
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"],
+[data-slot="composer-host"]::before,
+[data-slot="composer-host"]::after,
+[data-slot="composer-host"] [data-chat-composer-main-surface] {
+  border-radius: var(--fork-composer-radius);
+}
+
+[data-slot="composer-host"] {
+  box-shadow: 0 4px 18px -6px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.dark [data-slot="composer-host"] {
+  box-shadow: 0 6px 24px -10px rgb(0 0 0 / 30%);
+}
+
+/* The tray: the card and its environment / branch / permission row sit on one soft grey. */
+[data-slot="composer-shell"][data-context-row] {
+  padding: 0.25rem;
+  border: 1px solid var(--fork-tray-border);
+  border-radius: calc(var(--fork-composer-radius) + 0.25rem + 1px);
+  background: var(--fork-tray-tone);
+}
+
+[data-slot="composer-shell"][data-context-row] [data-slot="composer-context-strip"] {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.25rem 0.25rem 0;
+}
+
+/* Attach and mic: neutral filled circles beside the send button. */
+[data-composer-action="attach"],
+[data-composer-action="mic"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border-color: transparent;
+  background: var(--fork-circle);
+  color: var(--foreground);
+}
+
+[data-composer-action="attach"]:hover,
+[data-composer-action="attach"][data-popup-open],
+[data-composer-action="mic"]:hover {
+  background: var(--fork-circle-hover);
+}
+
+[data-composer-action="attach"]::before,
+[data-composer-action="mic"]::before {
+  display: none;
+}
+
+/* Send: a foreground-coloured circle, the same in every environment. */
+[data-composer-action="send"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+
+[data-composer-action="send"]:disabled {
+  background: var(--foreground);
+  color: var(--background);
+  opacity: 0.2;
+}
+
+[data-composer-action="send"] > span.absolute.inset-0 {
+  display: none;
+}
