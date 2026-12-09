@@ -16,6 +16,7 @@ import type {
 } from "@t3tools/contracts";
 import {
   CheckIcon,
+  ChevronDownIcon,
   CopyIcon,
   CircleDotIcon,
   ExternalLinkIcon,
@@ -27,6 +28,7 @@ import {
   UsersIcon,
   XIcon,
 } from "lucide-react";
+import { useMessages } from "gt-react";
 import { useContext, useRef, useState } from "react";
 
 import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
@@ -35,9 +37,17 @@ import { readableFailure } from "~/components/pullRequest/pullRequestDetail.logi
 import {
   PullRequestActorLabel,
   PullRequestLabelChip,
+  PullRequestMetaLine,
 } from "~/components/pullRequest/pullRequestPresentation";
-import { PullRequestMetaRow } from "~/components/pullRequest/PullRequestSummaryTab";
-import { Button } from "~/components/ui/button";
+import { PullRequestDetailTitleRow } from "~/components/pullRequest/PullRequestDetailLayout";
+import { PullRequestEditButton } from "~/components/pullRequest/PullRequestEditButton";
+import {
+  PullRequestMetaRow,
+  PullRequestSection,
+} from "~/components/pullRequest/PullRequestSummaryTab";
+import { Button, InlineButton } from "~/components/ui/button";
+import { RefreshIcon } from "~/components/ui/refresh-icon";
+import { formatRelativeTimeLabel } from "~/timestampFormat";
 import {
   ANCHORED_COPY_TOAST_TIMEOUT_MS,
   showAnchoredCopyErrorToast,
@@ -125,63 +135,147 @@ function PaneShell({
 }
 
 /**
- * While the issue loads: what the board already knows (type, key, status, title) in place, and a
- * shimmer where the fields, description and activity will land, in the same layout.
+ * While the issue loads: the panel's own layout, built from the same rows and sections, so nothing
+ * moves when the issue arrives. What the board already knows (type, key, status, title, author,
+ * labels, assignees, type, priority) shows for real; only the reporter, the description and the
+ * activity shimmer until then.
  */
 function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
+  const messages = useMessages();
+  const bar = "rounded-md bg-muted-foreground/15";
   return (
-    <div
-      role="status"
-      aria-label="Loading issue"
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden px-4 pt-0.5"
-    >
-      {seed ? (
-        <>
-          <div className="flex h-7 items-center gap-2 pr-8 text-xs text-muted-foreground">
-            {seed.issueType ? (
-              <JiraIssueTypeIcon name={seed.issueType} iconUrl={seed.issueTypeIconUrl} />
-            ) : null}
-            <span className="font-medium text-foreground tabular-nums">{seed.displayKey}</span>
-            <span className="flex-1" />
-            <JiraStatusPill state={seed.state} />
+    <div role="status" aria-label="Loading issue" className="relative flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto" data-pull-request-summary-scroll="">
+        <div className="px-4 pb-1">
+          <PullRequestDetailTitleRow className="h-7 gap-1 text-sm sm:text-xs">
+            {seed ? (
+              <>
+                {seed.issueType ? (
+                  <JiraIssueTypeIcon name={seed.issueType} iconUrl={seed.issueTypeIconUrl} />
+                ) : null}
+                <InlineButton
+                  className="shrink-0 font-medium text-foreground"
+                  render={<a href={seed.url} target="_blank" rel="noopener noreferrer" />}
+                >
+                  {seed.displayKey}
+                  <ExternalLinkIcon aria-hidden className="size-2.5" />
+                </InlineButton>
+                <JiraKeyCopy detail={seed} />
+                <span className="flex-1" />
+                <Button size="xs" variant="ghost" tabIndex={-1} aria-hidden>
+                  <JiraStatusPill state={seed.state} />
+                  <ChevronDownIcon aria-hidden className="size-3" />
+                </Button>
+              </>
+            ) : (
+              <div data-fork-shimmer="" className="flex flex-1 items-center">
+                <div className={`h-4 w-40 ${bar}`} />
+              </div>
+            )}
+            <Button size="icon-xs" variant="ghost" tabIndex={-1} aria-hidden>
+              <RefreshIcon size="sm" refreshing />
+            </Button>
+          </PullRequestDetailTitleRow>
+
+          <PullRequestDetailTitleRow className="group mt-1 gap-1">
+            {seed ? (
+              <h2 className="min-w-0 flex-1 text-base font-semibold leading-snug">{seed.title}</h2>
+            ) : (
+              <h2 data-fork-shimmer="" className="min-w-0 flex-1 text-base leading-snug">
+                <span className={`block h-[1lh] w-4/5 ${bar}`} />
+              </h2>
+            )}
+            <PullRequestEditButton aria-label="Edit title" className="invisible" tabIndex={-1} />
+          </PullRequestDetailTitleRow>
+
+          <PullRequestMetaLine className="mt-2 min-h-5 text-xs text-muted-foreground">
+            {seed ? <PullRequestActorLabel actor={seed.author} /> : null}
+            {seed ? (
+              <span>opened {formatRelativeTimeLabel(seed.createdAt, undefined, messages)}</span>
+            ) : (
+              <span data-fork-shimmer="" className={`block h-3 w-40 ${bar}`} />
+            )}
+          </PullRequestMetaLine>
+
+          <div className="mt-4 space-y-2">
+            <PullRequestMetaRow icon={<TagIcon className="size-3.5" />} label="Labels">
+              {seed ? (
+                <span className="flex min-w-0 flex-wrap items-center gap-1">
+                  {seed.labels.length === 0 ? (
+                    <span className="text-muted-foreground">None</span>
+                  ) : (
+                    seed.labels.map((label) => (
+                      <PullRequestLabelChip
+                        key={label.name}
+                        label={label}
+                        size="default"
+                        className="max-w-48"
+                      />
+                    ))
+                  )}
+                </span>
+              ) : (
+                <MetaBar width="40%" />
+              )}
+            </PullRequestMetaRow>
+            <PullRequestMetaRow icon={<UsersIcon className="size-3.5" />} label="Assignees">
+              {seed ? (
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  {seed.assignees.length === 0 ? (
+                    <span className="text-muted-foreground">None</span>
+                  ) : (
+                    seed.assignees.map((actor) => (
+                      <PullRequestActorLabel key={actor.login} actor={actor} />
+                    ))
+                  )}
+                </span>
+              ) : (
+                <MetaBar width="35%" />
+              )}
+            </PullRequestMetaRow>
+            <PullRequestMetaRow icon={<UserIcon className="size-3.5" />} label="Reporter">
+              <MetaBar width="30%" />
+            </PullRequestMetaRow>
+            {seed ? <JiraTypePriorityRows issue={seed} /> : null}
           </div>
-          <h2 className="text-base leading-snug font-semibold">{seed.title}</h2>
-        </>
-      ) : (
-        <div data-fork-shimmer="" className="flex flex-col gap-3">
-          <div className="h-4 w-40 rounded-md bg-muted-foreground/15" />
-          <div className="h-5 w-4/5 rounded-md bg-muted-foreground/15" />
         </div>
-      )}
-      <div data-fork-shimmer="" className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3">
-          {[64, 48, 56, 40, 52].map((width) => (
-            <div key={width} className="flex items-center gap-3">
-              <div className="h-3.5 w-20 rounded-md bg-muted-foreground/15" />
-              <div
-                className="h-3.5 rounded-md bg-muted-foreground/15"
-                style={{ width: `${width}%` }}
-              />
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-col gap-2.5 rounded-xl border p-4">
-          <div className="h-3 w-24 rounded-md bg-muted-foreground/15" />
-          <div className="h-3.5 w-full rounded-md bg-muted-foreground/15" />
-          <div className="h-3.5 w-11/12 rounded-md bg-muted-foreground/15" />
-          <div className="h-3.5 w-3/5 rounded-md bg-muted-foreground/15" />
-        </div>
-        <div className="flex flex-col gap-3">
-          <div className="h-3 w-16 rounded-md bg-muted-foreground/15" />
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="flex items-center gap-2">
-              <div className="size-5 rounded-full bg-muted-foreground/15" />
-              <div className="h-3.5 w-3/5 rounded-md bg-muted-foreground/15" />
-            </div>
-          ))}
-        </div>
+
+        <PullRequestSection name="description" title="Description">
+          <div data-fork-shimmer="" className="flex flex-col gap-3 py-1">
+            <div className={`h-3.5 w-full ${bar}`} />
+            <div className={`h-3.5 w-11/12 ${bar}`} />
+            <div className={`h-3.5 w-4/5 ${bar}`} />
+            <div className={`h-3.5 w-3/5 ${bar}`} />
+          </div>
+        </PullRequestSection>
+
+        <PullRequestSection name="comment" title="Add a comment">
+          <div className="h-11 rounded-2xl border bg-card" />
+        </PullRequestSection>
+
+        <PullRequestSection
+          title={seed && seed.commentCount > 0 ? `Activity (${seed.commentCount})` : "Activity"}
+        >
+          <div data-fork-shimmer="" className="flex flex-col gap-4">
+            {["60%", "45%", "55%"].map((width) => (
+              <div key={width} className="flex items-center gap-2">
+                <div className="size-5 shrink-0 rounded-full bg-muted-foreground/15" />
+                <div className={`h-3.5 ${bar}`} style={{ width }} />
+              </div>
+            ))}
+          </div>
+        </PullRequestSection>
       </div>
     </div>
+  );
+}
+
+/** A value still loading in a field row. */
+function MetaBar({ width }: { width: string }) {
+  return (
+    <span data-fork-shimmer="" className="block">
+      <span className="block h-3.5 rounded-md bg-muted-foreground/15" style={{ width }} />
+    </span>
   );
 }
 
@@ -189,7 +283,7 @@ function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
  * Copies the ticket: its key as text (DRVEP-463), and as a link to it where the paste target takes
  * rich text, so it pastes as a clickable key in Slack, Docs or Jira itself.
  */
-function JiraKeyCopy({ detail }: { detail: IssueDetail }) {
+function JiraKeyCopy({ detail }: { detail: Pick<IssueSummary, "displayKey" | "url"> }) {
   const ref = useRef<HTMLButtonElement>(null);
   const { copyToClipboard, isCopied } = useCopyToClipboard<void>({
     onError: (error) => showAnchoredCopyErrorToast(ref, error),
