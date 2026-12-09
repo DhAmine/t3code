@@ -82,6 +82,9 @@
    the drawer, with a larger title, taller field rows and more air between sections. */
 [data-fork-jira-pane] [data-pull-request-summary-scroll] {
   padding-inline: max(8px, calc((100% - 48rem) / 2));
+  /* The loader has no scrollbar and a long issue does; keeping the lane either way stops the
+     content shifting sideways when the issue arrives. */
+  scrollbar-gutter: stable;
 }
 [data-fork-jira-pane] [data-pull-request-summary-scroll] > div:first-child {
   padding-top: 4px;
