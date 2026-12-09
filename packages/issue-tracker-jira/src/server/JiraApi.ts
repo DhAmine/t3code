@@ -62,6 +62,12 @@ const IssueProject = Schema.Struct({
   projectTypeKey: Schema.optional(Schema.String),
 });
 
+/** An issue type or priority: its name and the icon Jira draws for it. */
+const IconedName = Schema.Struct({
+  name: Schema.String,
+  iconUrl: Schema.optional(Schema.NullOr(Schema.String)),
+});
+
 const Issue = Schema.Struct({
   id: Schema.String,
   key: Schema.String,
@@ -72,6 +78,8 @@ const Issue = Schema.Struct({
     reporter: Schema.optional(Schema.NullOr(User)),
     assignee: Schema.optional(Schema.NullOr(User)),
     labels: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    issuetype: Schema.optional(Schema.NullOr(IconedName)),
+    priority: Schema.optional(Schema.NullOr(IconedName)),
     created: Schema.String,
     updated: Schema.String,
     resolutiondate: Schema.optional(Schema.NullOr(Schema.String)),
@@ -99,6 +107,8 @@ const ISSUE_FIELDS = [
   "reporter",
   "assignee",
   "labels",
+  "issuetype",
+  "priority",
   "created",
   "updated",
   "resolutiondate",

@@ -64,6 +64,7 @@ const CAPABILITIES: IssueCapabilities = {
   events: true,
   search: true,
   internalComments: true,
+  reporter: true,
 };
 
 const EVERYTHING: IssueViewerPermissions = {
@@ -72,6 +73,7 @@ const EVERYTHING: IssueViewerPermissions = {
   edit: true,
   labels: true,
   assignees: true,
+  reporter: true,
 };
 
 const COMMENTS_PAGE = 50;
@@ -88,10 +90,18 @@ function iso(value: string): string {
 
 const isClosed = (status: JiraApi.JiraStatus) => status.statusCategory?.key === "done";
 
-const toState = (status: JiraApi.JiraStatus): IssueState => ({
-  category: isClosed(status) ? "closed" : "open",
-  name: status.name,
-});
+const STAGES = { new: "todo", indeterminate: "in-progress", done: "done" } as const;
+
+const toState = (status: JiraApi.JiraStatus): IssueState => {
+  const key = status.statusCategory?.key;
+  const stage =
+    key === "new" || key === "indeterminate" || key === "done" ? STAGES[key] : undefined;
+  return {
+    category: isClosed(status) ? "closed" : "open",
+    name: status.name,
+    ...(stage === undefined ? {} : { stage }),
+  };
+};
 
 /**
  * The login is the display name, which is all Jira Cloud shows of a person; the account id that
@@ -129,7 +139,34 @@ function toSummary(
     assignees: fields.assignee == null ? [] : [toActor(fields.assignee)],
     labels: (fields.labels ?? []).map((name) => ({ name, color: null })),
     commentCount,
+    ...(fields.issuetype?.name.trim() ? { issueType: fields.issuetype.name.trim() } : {}),
+    ...(fields.priority?.name.trim() ? { priority: fields.priority.name.trim() } : {}),
+    ...iconField("issueTypeIconUrl", fields.issuetype?.iconUrl, origin),
+    ...iconField("priorityIconUrl", fields.priority?.iconUrl, origin),
   };
+}
+
+/**
+ * Jira's icon for a type or priority, kept only when it is an https address on the issue's own
+ * site, so a client never loads an image from anywhere Jira was not asked about.
+ */
+export function jiraIconOnSite(iconUrl: string | null | undefined, origin: string): string | null {
+  if (!iconUrl) return null;
+  try {
+    const url = new URL(iconUrl, origin);
+    return url.protocol === "https:" && url.origin === origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function iconField<K extends "issueTypeIconUrl" | "priorityIconUrl">(
+  key: K,
+  iconUrl: string | null | undefined,
+  origin: string,
+): Partial<Record<K, string>> {
+  const url = jiraIconOnSite(iconUrl, origin);
+  return url === null ? {} : ({ [key]: url } as Record<K, string>);
 }
 
 /** Where the issue stands and everywhere its workflow lets this account move it, in board order. */
@@ -313,6 +350,18 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
       return found.accountId;
     });
 
+    /** Any account (a reporter need not be assignable), named by display name, email or id. */
+    const reporterId = Effect.fn("JiraIssueTracker.reporterId")(function* (
+      operation: string,
+      named: string,
+    ): Effect.fn.Return<string, IssueTrackerError> {
+      const found = (yield* jira.findUsers(named)).find((user) => matchesUser(user, named));
+      if (found !== undefined) return found.accountId;
+      // A picker sends an account id, which user search does not match; Jira checks it on write.
+      if (!/[\s@]/u.test(named)) return named;
+      return yield* JiraApi.fail(operation, "failed", `No Jira user matches "${named}".`);
+    });
+
     const labelNames = (operation: string, labels: ReadonlyArray<string>) =>
       Effect.forEach(labels, (label) =>
         /\s/u.test(label.trim())
@@ -370,6 +419,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
             ...[involvementClause(input.involvement)].filter((clause) => clause !== null),
             ...(assignee === null ? [] : [`assignee = ${quoted(assignee)}`]),
             ...(input.labels ?? []).map((label) => `labels = ${quoted(label)}`),
+            ...(input.sprint === "current" ? ["sprint in openSprints()"] : []),
             ...(input.query === undefined
               ? []
               : [
@@ -406,6 +456,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
                 "ADD_COMMENTS",
                 "EDIT_ISSUES",
                 "ASSIGN_ISSUES",
+                "MODIFY_REPORTER",
               ])
               .pipe(Effect.orElseSucceed(() => null)),
             jira.myself().pipe(Effect.orElseSucceed(() => null)),
@@ -426,6 +477,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
                   edit: allowed["EDIT_ISSUES"] === true,
                   labels: allowed["EDIT_ISSUES"] === true,
                   assignees: allowed["ASSIGN_ISSUES"] === true,
+                  reporter: allowed["MODIFY_REPORTER"] === true,
                 },
           states: toStates(issue),
           comments: page.comments.map((comment) => toComment(comment, summary.url)),
@@ -478,6 +530,9 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
           ...(input.body.trim().length === 0 ? {} : { description: markdownToAdf(input.body) }),
           ...(labels.length === 0 ? {} : { labels }),
           ...(assignee === null ? {} : { assignee: { accountId: assignee } }),
+          ...(input.reporter === undefined
+            ? {}
+            : { reporter: { accountId: yield* reporterId("create", input.reporter) } }),
         });
         return {
           key: created.key,
@@ -514,6 +569,9 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
             : yield* accountId("update", input.scope, input.assignees).pipe(
                 Effect.map((id) => ({ assignee: id === null ? null : { accountId: id } })),
               )),
+          ...(input.reporter === undefined
+            ? {}
+            : { reporter: { accountId: yield* reporterId("update", input.reporter) } }),
         });
       }),
 

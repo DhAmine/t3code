@@ -173,7 +173,16 @@ describe("JiraIssueTracker", () => {
           });
           return {
             issues: [
-              issue("ENG-2", { status: DONE, resolutiondate: "2026-07-03T00:00:00.000+0000" }),
+              issue("ENG-2", {
+                status: DONE,
+                resolutiondate: "2026-07-03T00:00:00.000+0000",
+                issuetype: {
+                  name: "Bug",
+                  iconUrl:
+                    "https://acme.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/1",
+                },
+                priority: { name: "High", iconUrl: "https://elsewhere.test/high.svg" },
+              }),
             ],
             nextPageToken: "page3",
           };
@@ -197,15 +206,35 @@ describe("JiraIssueTracker", () => {
           title: "Issue ENG-2",
           url: "https://acme.atlassian.net/browse/ENG-2",
           author: { login: "Julius", name: "Julius", avatarUrl: "https://avatars.test/acc_julius" },
-          state: { category: "closed", name: "Done" },
+          state: { category: "closed", name: "Done", stage: "done" },
           createdAt: "2026-07-01T08:00:00.000Z",
           updatedAt: "2026-07-02T10:00:00.000Z",
           closedAt: "2026-07-03T00:00:00.000Z",
           assignees: [{ login: "Theo", name: "Theo", avatarUrl: "https://avatars.test/acc_theo" }],
           labels: [{ name: "bug", color: null }],
           commentCount: 0,
+          issueType: "Bug",
+          priority: "High",
+          // The priority icon is off the site, so it is dropped.
+          issueTypeIconUrl:
+            "https://acme.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/1",
         },
       ]);
+    }),
+  );
+
+  // Fork: the Jira board's current-sprint filter.
+  it.effect("keeps a listing to open sprints when asked for the current sprint", () =>
+    Effect.gen(function* () {
+      const { tracker } = fakeJira({
+        "POST /rest/api/3/search/jql": ({ body }) => {
+          expect((body as { jql: string }).jql).toContain(" AND sprint in openSprints() ");
+          return { issues: [] };
+        },
+      });
+      const api = yield* tracker;
+      const page = yield* api.listIssues({ ...listInput, sprint: "current" });
+      expect(page.items).toEqual([]);
     }),
   );
 
@@ -273,6 +302,7 @@ describe("JiraIssueTracker", () => {
               ADD_COMMENTS: { havePermission: true },
               EDIT_ISSUES: { havePermission: false },
               ASSIGN_ISSUES: { havePermission: true },
+              MODIFY_REPORTER: { havePermission: false },
             },
           };
         },
@@ -298,6 +328,7 @@ describe("JiraIssueTracker", () => {
           edit: false,
           labels: false,
           assignees: true,
+          reporter: false,
         },
         comments: [
           {
@@ -402,6 +433,32 @@ describe("JiraIssueTracker", () => {
     }),
   );
 
+  it.effect("changes the reporter to any user, by name or by account id", () =>
+    Effect.gen(function* () {
+      const { tracker, requests } = fakeJira({
+        "GET /rest/api/3/user/search": ({ query }) =>
+          query.get("query") === "theo@acme.test" ? [THEO] : [],
+        "PUT /rest/api/3/issue/ENG-7": () => undefined,
+      });
+      const api = yield* tracker;
+      expect(api.capabilities.reporter).toBe(true);
+      yield* api.update({ ...target, key: "ENG-7", reporter: "theo@acme.test" });
+      expect(requests.at(-1)).toMatchObject({
+        method: "PUT",
+        body: { fields: { reporter: { accountId: "acc_theo" } } },
+      });
+      // A picker's account id is not something user search matches; Jira vets it on write.
+      yield* api.update({ ...target, key: "ENG-7", reporter: "acc_julius" });
+      expect(requests.at(-1)).toMatchObject({
+        body: { fields: { reporter: { accountId: "acc_julius" } } },
+      });
+      const unknown = yield* api
+        .update({ ...target, key: "ENG-7", reporter: "nobody@acme.test" })
+        .pipe(Effect.flip);
+      expect(unknown.detail).toContain("No Jira user");
+    }),
+  );
+
   it.effect("refuses to rewrite a description markdown would lose part of", () =>
     Effect.gen(function* () {
       const { tracker, requests } = fakeJira({
@@ -445,4 +502,15 @@ describe("JiraIssueTracker", () => {
         });
       }),
   );
+
+  // Fork: Jira's own type and priority icons reach the client only from the Jira site.
+  it("keeps an icon only when it is https on the Jira site", () => {
+    const origin = "https://acme.atlassian.net";
+    expect(JiraIssueTracker.jiraIconOnSite("/images/icons/priorities/high.svg", origin)).toBe(
+      "https://acme.atlassian.net/images/icons/priorities/high.svg",
+    );
+    expect(JiraIssueTracker.jiraIconOnSite("https://evil.test/a.svg", origin)).toBeNull();
+    expect(JiraIssueTracker.jiraIconOnSite("http://acme.atlassian.net/a.svg", origin)).toBeNull();
+    expect(JiraIssueTracker.jiraIconOnSite(null, origin)).toBeNull();
+  });
 });

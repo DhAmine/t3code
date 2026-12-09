@@ -1,0 +1,5 @@
+/* Fork: the board's sideways scrollbar is as thin as the app's vertical ones (6px) instead of the
+   browser's default height, which T3 leaves unset. */
+[data-fork-board-columns]::-webkit-scrollbar {
+  height: var(--app-scrollbar-width);
+}

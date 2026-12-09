@@ -556,6 +556,7 @@ const make = Effect.gen(function* () {
                 labels: input.labels,
                 assignee: input.assignee,
                 sort,
+                sprint: input.sprint,
                 cursor,
                 refresh: input.refresh,
               }),
@@ -755,17 +756,21 @@ const make = Effect.gen(function* () {
       Effect.flatMap((project) =>
         project.api.create === undefined || !project.api.capabilities.create
           ? Effect.fail(unsupported("create", "filing issues"))
-          : project.api
-              .create({
-                cwd: project.project.workspaceRoot,
-                host: project.host,
-                scope: project.scope,
-                title: input.title,
-                body: input.body,
-                labels: input.labels,
-                assignees: input.assignees,
-              })
-              .pipe(Effect.mapError(toIssueError("create"))),
+          : input.reporter !== undefined && project.api.capabilities.reporter !== true
+            ? Effect.fail(unsupported("create", "choosing the reporter"))
+            : project.api
+                .create({
+                  cwd: project.project.workspaceRoot,
+                  host: project.host,
+                  scope: project.scope,
+                  title: input.title,
+                  body: input.body,
+                  labels: input.labels,
+                  assignees: input.assignees,
+                  // Fork: reporter.
+                  ...(input.reporter === undefined ? {} : { reporter: input.reporter }),
+                })
+                .pipe(Effect.mapError(toIssueError("create"))),
       ),
     );
 
@@ -803,7 +808,12 @@ const make = Effect.gen(function* () {
       Effect.flatMap((project) => {
         const { capabilities } = project.api;
         const wantsWords = input.title !== undefined || input.body !== undefined;
-        if (!wantsWords && input.labels === undefined && input.assignees === undefined) {
+        if (
+          !wantsWords &&
+          input.labels === undefined &&
+          input.assignees === undefined &&
+          input.reporter === undefined
+        ) {
           return Effect.fail(
             new IssueOperationError({ operation: "update", detail: "Nothing to change." }),
           );
@@ -815,6 +825,9 @@ const make = Effect.gen(function* () {
           return Effect.fail(unsupported("update", "labels"));
         if (input.assignees !== undefined && !capabilities.assignees)
           return Effect.fail(unsupported("update", "assignees"));
+        // Fork: reporter.
+        if (input.reporter !== undefined && capabilities.reporter !== true)
+          return Effect.fail(unsupported("update", "the reporter"));
         return project.api
           .update({
             cwd: project.project.workspaceRoot,
@@ -825,6 +838,7 @@ const make = Effect.gen(function* () {
             body: input.body,
             labels: input.labels,
             assignees: input.assignees,
+            reporter: input.reporter,
           })
           .pipe(
             Effect.mapError(toIssueError("update")),
