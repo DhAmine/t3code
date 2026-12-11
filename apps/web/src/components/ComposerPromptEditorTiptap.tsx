@@ -160,6 +160,7 @@ import {
   type AssistantCitationOccurrence,
 } from "./chat/assistantCitationCommentDismissal";
 import { composerCodeBlockHighlight } from "./composerCodeBlockHighlight";
+import { ComposerLinkDecorationsExtension } from "~/fork/composer/composerLinkDecorations";
 import {
   importPastedComposerText,
   type PastedComposerClipboard,
@@ -1139,6 +1140,7 @@ function createComposerExtensions(richText: boolean) {
     Paragraph.extend({ selectable: false }),
     ComposerUndoGroupingExtension,
     ComposerTextDirectionExtension,
+    ComposerLinkDecorationsExtension,
     ComposerMentionExtension,
     ComposerSkillExtension,
     ComposerModelExtension,

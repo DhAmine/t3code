@@ -82,6 +82,7 @@ import {
   withPendingMoves,
 } from "./jiraBoard.logic";
 import { JiraIssueTypeIcon, JiraPriorityIcon, JiraStatusPill } from "./JiraIssueIcons";
+import { IssuesSourceTabs } from "../issues/IssuesSourceTabs";
 
 export interface JiraBoardSearch {
   /** `all` shows every open issue; absent means the current sprint. */
@@ -165,9 +166,9 @@ function BoardShell({
     <div className="flex min-h-0 min-w-0 flex-1">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <WorkspacePageHeader electron={isElectron} className="relative bg-background">
-          <WorkspaceBreadcrumb ariaLabel="Jira board breadcrumb">
+          <WorkspaceBreadcrumb ariaLabel="Issues breadcrumb">
             <WorkspaceBreadcrumbItem current>
-              <h1 className="truncate">Jira board</h1>
+              <h1 className="truncate">Issues</h1>
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
           {project ? (
@@ -181,6 +182,7 @@ function BoardShell({
             {actions}
           </div>
         </WorkspacePageHeader>
+        <IssuesSourceTabs active="jira" />
         {toolbar}
         {children}
       </div>

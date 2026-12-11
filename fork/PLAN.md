@@ -76,6 +76,15 @@ fork/scripts/sync.sh   # fetch upstream, merge into main, typecheck, test
 | Custom ACP provider                                    | ✅ `packages/provider-acp`               | Check that it covers my use                                                                   |
 | Background mode, permission modes, PR auto-merge       | Check                                    | Compare after a day of real use                                                               |
 
+## Remote access (away from home)
+
+Done after the frontend looks and feels the way I want. No T3 Connect / cloud dependency needed:
+
+1. **Tailscale HTTPS (primary):** Enable MagicDNS + HTTPS certificates in Tailscale, run the forked server as a background service (`t3 up --lan`), and enable **Settings → Sharing & access → Tailscale HTTPS** (or `t3 pair --tailscale`).
+2. **Phone & remote devices:** Open `https://<host>.<tailnet>.ts.net` on mobile Safari/Chrome (Add to Home Screen for the exact forked web UI) or pair `apps/mobile` via QR code (auto-switches between LAN at home and Tailscale away).
+3. **Host uptime:** Keep the host awake (plugged in + `caffeinate -s` / Energy settings, or move the server to an always-on Mac mini / VPS).
+4. **Optional (no Tailscale on phone):** Put a free `cloudflared` tunnel on a personal domain (e.g. `code.yourdomain.com`) with direct pairing; or self-host `infra/relay` later if shipping to other users.
+
 ## Legal
 
 The code is MIT, so forking, changing and redistributing it is allowed. `TRADEMARK.md` requires a distributed fork to use its own name, logo and icons, and to say clearly that it's unofficial ("An unofficial fork based on the T3 Code source code"). Layers 1, 2 and 5 cover this. Keep the MIT LICENSE file and copyright notice.
@@ -88,4 +97,5 @@ The code is MIT, so forking, changing and redistributing it is allowed. `TRADEMA
 4. Services: my update feed, then switch off sign-in, cloud and telemetry.
 5. Theme and override CSS.
 6. Jira board and sprint filter.
-7. Scheduled sync Action, then the first own release.
+7. Remote access setup (Tailscale HTTPS + background service, after the frontend is built out).
+8. Scheduled sync Action, then the first own release.

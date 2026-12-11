@@ -89,3 +89,111 @@
 [data-composer-action="send"] > span.absolute.inset-0 {
   display: none;
 }
+
+/* Inline URL decorations in the prompt composer: domain-tinted colors and readable shortening. */
+.composer-tiptap .fork-composer-link {
+  --fork-link-color: var(--update-foreground, var(--info-foreground));
+  color: var(--fork-link-color);
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="github"] {
+  --fork-link-color: #4f46e5;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="github"] {
+  --fork-link-color: #a5b4fc;
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="gitlab"] {
+  --fork-link-color: #d9480f;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="gitlab"] {
+  --fork-link-color: #fb923c;
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="jira"] {
+  --fork-link-color: #1d68e3;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="jira"] {
+  --fork-link-color: #60a5fa;
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="linear"] {
+  --fork-link-color: #5e6ad2;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="linear"] {
+  --fork-link-color: #9aa5ff;
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="figma"] {
+  --fork-link-color: #9333ea;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="figma"] {
+  --fork-link-color: #c084fc;
+}
+
+.composer-tiptap .fork-composer-link[data-link-kind="local"] {
+  --fork-link-color: #059669;
+}
+.dark .composer-tiptap .fork-composer-link[data-link-kind="local"] {
+  --fork-link-color: #34d399;
+}
+
+.composer-tiptap .fork-composer-link-short {
+  background: color-mix(in oklab, var(--fork-link-color) 11%, transparent);
+  border-radius: 0.35em;
+  padding: 0.04em 0.32em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 120ms ease;
+}
+
+.composer-tiptap .fork-composer-link-short:hover {
+  background: color-mix(in oklab, var(--fork-link-color) 17%, transparent);
+}
+
+.composer-tiptap .fork-composer-link-host {
+  font-weight: 500;
+  color: var(--fork-link-color);
+}
+
+.composer-tiptap .fork-composer-link-path {
+  color: color-mix(in oklab, var(--fork-link-color) 76%, var(--muted-foreground));
+}
+
+.composer-tiptap .fork-composer-link-hidden {
+  display: none;
+}
+
+.composer-tiptap .fork-composer-link-ellipsis::after {
+  content: "…";
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+.composer-tiptap .fork-composer-link-ellipsis-slash::after {
+  content: "/…";
+  opacity: 0.65;
+  font-weight: 400;
+}
+
+.composer-tiptap .fork-composer-link-expanded {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--fork-link-color) 42%, transparent);
+  text-underline-offset: 2px;
+}
+
+/* The narrow-screen collapsed composer keeps the same send circle. */
+button[data-chat-composer-transition-actions="true"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+button[data-chat-composer-transition-actions="true"]:hover {
+  background: color-mix(in oklab, var(--foreground) 88%, var(--background));
+}
+
+button[data-chat-composer-transition-actions="true"]:disabled {
+  opacity: 0.2;
+}
