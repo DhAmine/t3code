@@ -20,7 +20,8 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { escapeAsterisksOutsideMath } from "~/markdown/wordsHast";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
-import { Minimize2Icon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
+import { ActivityOrb } from "~/fork/orbs/ThinkingOrb";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -361,7 +362,11 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   );
   return (
     <div className="border-b border-border/60 pb-2 pt-1">
-      <div className="flex h-6 min-w-0 items-baseline gap-2 px-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
+      <div className="flex h-6 min-w-0 items-center gap-2 px-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
+        {/* Fork: an orb per live state in place of the plain label. */}
+        <ActivityOrb
+          state={isPreparingWorktree ? "background" : compacting ? "compacting" : "working"}
+        />
         <span
           ref={shimmer ? observeVisibleAnimation : undefined}
           className="relative shrink-0 overflow-hidden whitespace-nowrap"
@@ -417,7 +422,6 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
 function CompactingLabel({ createdAt }: { createdAt: string | null }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <Minimize2Icon aria-hidden="true" className="size-3" />
       {createdAt ? (
         <span>
           <T>
@@ -455,7 +459,9 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
       }
       iconName="brain"
       iconNode={
-        providerStarting === null ? undefined : (
+        providerStarting === null ? (
+          <ActivityOrb state={live ? "reasoning" : "waiting"} />
+        ) : (
           <ProviderStartingIcon
             environmentId={ctx.activeThreadEnvironmentId ?? null}
             instanceId={providerStarting.instanceId}
@@ -630,6 +636,18 @@ export function LiveWorkEntryTimelineRow({
       ? liveThoughtLine(sliceThoughtPreviewSource(row.thought.detail ?? ""))
       : "";
   const thoughtIsStatus = thoughtLine !== "" && row.entry === row.thought;
+  const toolIcon = row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon;
+  // Fork: orbs for a live thought or search; other tools keep their own icon.
+  const iconName = workEntryIconName(row.entry);
+  const orbState =
+    !row.active || failed || toolIcon !== undefined
+      ? null
+      : row.entry.itemType === "reasoning" || iconName === "brain"
+        ? "reasoning"
+        : iconName === "search" || iconName === "globe"
+          ? "searching"
+          : null;
+  const liveOrb = orbState === null ? undefined : <ActivityOrb state={orbState} />;
 
   return (
     <button
@@ -698,8 +716,9 @@ export function LiveWorkEntryTimelineRow({
             label
           )
         }
-        iconName={workEntryIconName(row.entry)}
-        toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
+        iconName={iconName}
+        iconNode={liveOrb}
+        toolIcon={toolIcon}
         failed={failed}
         active={row.active}
       />
