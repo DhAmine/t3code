@@ -1,0 +1,655 @@
+/* Fork: Model picker styled after @AdiKodez/model-picker — recessed outer tray for the
+   provider rail + search header, crisp inner model card, rounded selected rows, and a
+   segmented bottom Thinking bar. */
+
+/* Trigger pill in the composer */
+[data-chat-provider-model-picker="true"] {
+  border-radius: 9999px;
+  padding-inline: 0.65rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.dark [data-chat-provider-model-picker="true"] {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+[data-chat-provider-model-picker="true"]:hover,
+[data-chat-provider-model-picker="true"][data-popup-open] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+/* Outer popover tray */
+[data-fork-model-picker-shell] {
+  --fork-mp-tray: color-mix(in oklab, var(--foreground) 4.5%, var(--popover));
+  --fork-mp-card: var(--popover);
+  --fork-mp-pill-bg: color-mix(in oklab, var(--foreground) 5.5%, transparent);
+  --fork-mp-pill-active: var(--popover);
+  --fork-mp-row-selected: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --fork-mp-row-hover: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --fork-mp-hairline: color-mix(in oklab, var(--foreground) 7%, transparent);
+  background: var(--fork-mp-tray);
+  border-radius: 1rem;
+  overflow: hidden;
+  min-width: 24rem;
+}
+
+.dark [data-fork-model-picker-shell] {
+  --fork-mp-tray: color-mix(in oklab, var(--background) 55%, var(--popover));
+  --fork-mp-card: color-mix(in oklab, var(--foreground) 2.5%, var(--popover));
+  --fork-mp-pill-bg: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --fork-mp-pill-active: color-mix(in oklab, var(--foreground) 14%, var(--popover));
+  --fork-mp-row-selected: color-mix(in oklab, var(--foreground) 7.5%, transparent);
+  --fork-mp-row-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --fork-mp-hairline: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+
+/* Left provider rail sits flush on the tray; active provider rises as a bright rounded tile */
+[data-fork-model-picker-shell] [data-model-picker-sidebar="true"] {
+  background: transparent;
+  width: 3.15rem;
+  padding: 0.35rem 0.25rem;
+}
+
+[data-fork-model-picker-shell] [data-model-picker-selected-indicator="true"] {
+  display: none;
+}
+
+[data-fork-model-picker-shell] [data-model-picker-sidebar="true"] button {
+  border-radius: 0.75rem;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
+}
+
+[data-fork-model-picker-shell] [data-model-picker-sidebar="true"] button[aria-pressed="true"] {
+  background: var(--fork-mp-card);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 8%),
+    0 0 0 1px var(--fork-mp-hairline);
+}
+
+.dark
+  [data-fork-model-picker-shell]
+  [data-model-picker-sidebar="true"]
+  button[aria-pressed="true"] {
+  background: var(--fork-mp-pill-active);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 28%),
+    0 0 0 1px var(--fork-mp-hairline);
+}
+
+/* Right column: search bar sits on the tray, list sits in a rounded inner card */
+[data-fork-model-picker-shell] [data-model-picker-content] {
+  background: transparent;
+}
+
+[data-fork-model-picker-shell] [data-model-picker-content] > div:last-child {
+  background: transparent;
+}
+
+/* Search input area blends into the top tray */
+[data-fork-model-picker-shell] [data-slot="combobox-search-input"],
+[data-fork-model-picker-shell] input[role="combobox"] {
+  background: transparent;
+}
+
+/* Model list surface: crisp inner card with rounded top-left corner */
+[data-fork-model-picker-shell] [data-slot="combobox-list"] {
+  background: var(--fork-mp-card);
+  border-top-left-radius: 0.9rem;
+  padding: 0.45rem;
+  box-shadow: inset 1px 1px 0 0 var(--fork-mp-hairline);
+}
+
+/* Model rows: generous rounded-xl tiles */
+[data-fork-model-picker-shell] [data-slot="combobox-item"] {
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  min-height: 2.35rem;
+  transition: background-color 110ms ease;
+}
+
+[data-fork-model-picker-shell] [data-slot="combobox-item"]:hover,
+[data-fork-model-picker-shell] [data-slot="combobox-item"][data-highlighted] {
+  background: var(--fork-mp-row-hover);
+}
+
+[data-fork-model-picker-shell] [data-slot="combobox-item"]:has(svg.lucide-check) {
+  background: var(--fork-mp-row-selected);
+}
+
+[data-fork-model-picker-shell]
+  [data-slot="combobox-item"]:has(svg.lucide-check)
+  > div:first-of-type
+  > div:first-child {
+  font-weight: 600;
+}
+
+/* The picker fills the popup's fixed height, so the list shrinks instead of spilling over. */
+[data-fork-model-picker-shell] [data-model-picker-content] {
+  height: auto;
+  width: 100%;
+  max-width: none;
+}
+
+:root {
+  --lumesec: #6219f3;
+  --lumesec-foreground: #fafafa;
+  --lumesec-soft: #a685ff;
+  --lumesec-shine: #3f12b0;
+  --lumesec-glint: #c9bdff;
+}
+
+.dark {
+  --lumesec: #8654fb;
+  --lumesec-foreground: #fafafa;
+  --lumesec-soft: #a685ff;
+  --lumesec-shine: #ffffff;
+  --lumesec-glint: #ffffff;
+}
+
+[data-fork-mp="effort-bar"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem 0.6rem;
+}
+
+/* LumeSec Effort Slider styles */
+[data-fork-effort="root"] {
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-fork-effort="root"][data-disabled] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+[data-fork-effort="panel"] {
+  display: grid;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  padding: 0.15rem 0.25rem;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+[data-fork-effort="header"] {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+[data-fork-effort="help"] {
+  margin-left: auto;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  place-items: center;
+  border-radius: 0.375rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--muted-foreground);
+  outline: none;
+}
+
+[data-fork-effort="help"]:hover,
+[data-fork-effort="help"][aria-expanded="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+[data-fork-effort="help"]:focus-visible {
+  outline: 2px solid var(--lumesec);
+  outline-offset: 1px;
+}
+
+[data-fork-effort="note"] {
+  margin: -0.25rem 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+[data-fork-effort="endpoints"] {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+[data-fork-effort="track"] {
+  position: relative;
+  height: 22px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 0.5rem;
+  background: var(--muted);
+  outline: none;
+}
+
+[data-fork-effort="track"]:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--lumesec);
+}
+
+[data-fork-effort="track"][data-dragging] {
+  cursor: grabbing;
+}
+
+[data-fork-effort="dots"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.5rem;
+}
+
+[data-fork-effort="ticks"] {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+[data-fork-effort="tick"] {
+  position: absolute;
+  top: 8px;
+  margin-left: -1px;
+  height: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+  transition:
+    opacity 0.3s ease,
+    background-color 0.3s ease;
+}
+
+[data-fork-effort="tick"][data-recommended] {
+  top: 6px;
+  height: 10px;
+  background: color-mix(in oklab, var(--foreground) 48%, transparent);
+}
+
+[data-fork-effort="track"][data-ultra] [data-fork-effort="tick"] {
+  opacity: 0.45;
+}
+
+[data-fork-effort="effects"] {
+  pointer-events: none;
+  position: absolute;
+  top: -40px;
+  left: -32px;
+  z-index: 1;
+  display: block;
+  height: calc(100% + 80px);
+  width: calc(100% + 64px);
+}
+
+[data-fork-effort="thumb"] {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  height: 22px;
+  width: 16px;
+  will-change: transform;
+}
+
+[data-fork-effort="flash"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -32px;
+  margin-left: -32px;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    var(--lumesec-glint) 0%,
+    color-mix(in srgb, var(--lumesec) 70%, transparent) 30%,
+    transparent 68%
+  );
+  opacity: 0;
+}
+
+[data-fork-effort="ring"] {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  border: 2px solid var(--lumesec);
+  opacity: 0;
+}
+
+[data-fork-effort="knob"] {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 28%),
+    0 0 0 0.5px rgb(0 0 0 / 18%);
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s ease;
+}
+
+[data-fork-effort="track"][data-dragging] [data-fork-effort="knob"] {
+  transform: scale(0.9, 0.94);
+}
+
+[data-fork-effort="track"][data-ultra] [data-fork-effort="knob"] {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 28%),
+    0 0 0 1px color-mix(in srgb, var(--lumesec) 55%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--lumesec) 50%, transparent);
+}
+
+[data-fork-effort="caption-row"] {
+  position: relative;
+  height: 15px;
+}
+
+[data-fork-effort="caption"] {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+[data-fork-effort="level"] {
+  position: relative;
+  margin-block: -6px;
+  display: inline-grid;
+  justify-items: start;
+  padding-block: 6px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  perspective: 180px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+}
+
+[data-fork-effort="word"] {
+  grid-column-start: 1;
+  grid-row-start: 1;
+  display: inline-block;
+  transform-origin: 50% 50% -11px;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+[data-fork-effort="word"][data-ultra] {
+  background: linear-gradient(
+    100deg,
+    var(--lumesec) 0%,
+    var(--lumesec) 38%,
+    var(--lumesec-glint) 50%,
+    var(--lumesec) 62%,
+    var(--lumesec) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+[data-fork-mp="segmented"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.18rem;
+  border-radius: 9999px;
+  background: var(--fork-mp-pill-bg);
+}
+
+[data-fork-mp="segment"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.65rem;
+  padding: 0 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+[data-fork-mp="segment"]:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+[data-fork-mp="segment"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-fork-mp="segment"][data-checked] {
+  background: var(--fork-mp-pill-active);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 0 0 1px var(--fork-mp-hairline);
+}
+
+.dark [data-fork-mp="segment"][data-checked] {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 32%),
+    0 0 0 1px var(--fork-mp-hairline);
+}
+
+[data-fork-mp="extra-options"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--fork-mp-hairline);
+}
+
+[data-fork-mp="extra-toggle"],
+[data-fork-mp="extra-select"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+/* An empty list (no favorites, no search match) keeps the card's full height instead of
+   collapsing, so the settings stay pinned at the bottom in every state. */
+[data-fork-model-picker-shell] [data-slot="combobox-empty"]:not(:empty) {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding: 1rem;
+  background: var(--fork-mp-card);
+  border-top-left-radius: 0.9rem;
+  box-shadow: inset 1px 1px 0 0 var(--fork-mp-hairline);
+}
+
+[data-fork-model-picker-shell] [data-model-picker-effort] {
+  margin-top: auto;
+}
+
+/* Settings continue the model list's card below it: same surface, left hairline, a divider. */
+[data-fork-model-picker-shell] [data-model-picker-effort] {
+  position: relative;
+  background: var(--fork-mp-card);
+  box-shadow: inset 1px 0 0 0 var(--fork-mp-hairline);
+}
+
+[data-fork-model-picker-shell] [data-model-picker-effort]:has([data-fork-mp="settings"])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.1rem;
+  right: 1.1rem;
+  height: 1px;
+  background: var(--fork-mp-hairline);
+}
+
+[data-fork-mp="settings"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.4rem 0.45rem 0.45rem;
+}
+
+/* Effort sits flat on the list's card, on the same insets as the model rows: no card in a card. */
+[data-fork-mp="settings"] [data-fork-mp="effort-bar"] {
+  padding: 0.45rem 0.65rem 0.2rem;
+}
+
+[data-fork-mp="settings"] [data-fork-effort="panel"] {
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+}
+
+[data-fork-mp="settings"] [data-fork-effort="endpoints"] {
+  font-size: 12px;
+}
+
+/* The popup takes the shell's radius, so its border and the tray share one corner. */
+[data-slot="popover-popup"]:has([data-fork-model-picker-shell]) {
+  border-radius: 1rem;
+}
+
+[data-slot="popover-popup"]:has([data-fork-model-picker-shell]) [data-fork-model-picker-shell] {
+  border-radius: calc(1rem - 1px);
+}
+
+/* Every choice uses the tray's pill segments, like the provider rail's raised tile. */
+/* One line, never wrapped: options that don't fit scroll sideways instead of stacking. */
+[data-fork-mp="toggle-line"] {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem 0.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-fork-mp="toggle-line"] > * {
+  flex-shrink: 0;
+}
+
+[data-fork-mp="settings"] [data-fork-mp="segmented"],
+[data-fork-mp="toggle-line"] > div {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 0.6rem;
+  background: var(--fork-mp-pill-bg);
+}
+
+[data-fork-mp="settings"] [data-fork-mp="segment"],
+[data-fork-mp="toggle-line"] > div > button {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+[data-fork-mp="toggle-line"] > div > button[data-checked],
+[data-fork-mp="settings"] [data-fork-mp="segment"][data-checked] {
+  background: var(--fork-mp-pill-active);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 12%),
+    0 0 0 1px var(--fork-mp-hairline);
+}
+
+/* Access shows its mode icon only; the button keeps its "Permissions: …" label for screen readers. */
+[data-fork-mp="toggle-line"] [data-composer-permissions-trigger] {
+  gap: 0.2rem;
+  font-size: 0;
+  height: 1.75rem;
+  padding: 0 0.45rem;
+  border-radius: 0.6rem;
+  background: var(--fork-mp-pill-bg);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Fast: a lone lightning bolt, outlined when off and filled when on. */
+[data-fork-mp="fast-toggle"] {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: var(--fork-mp-pill-bg);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+[data-fork-mp="fast-toggle"]:hover {
+  color: var(--foreground);
+}
+
+[data-fork-mp="fast-toggle"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+[data-fork-mp="fast-toggle"] svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+[data-fork-mp="fast-toggle"][data-checked] {
+  color: var(--foreground);
+}
+
+[data-fork-mp="fast-toggle"][data-checked] svg,
+[data-fork-mp="fast-toggle"][data-checked] svg path {
+  fill: currentColor;
+}

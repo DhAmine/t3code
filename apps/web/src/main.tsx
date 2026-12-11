@@ -3,8 +3,9 @@ import ReactDOM from "react-dom/client";
 
 import "@fontsource-variable/inter";
 import "./index.css";
-// Fork: the prompt input restyle.
+// Fork: the prompt input and model picker restyle.
 import "./fork/theme/composer.css";
+import "./fork/theme/modelPicker.css";
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
