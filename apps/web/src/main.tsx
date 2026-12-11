@@ -3,9 +3,10 @@ import ReactDOM from "react-dom/client";
 
 import "@fontsource-variable/inter";
 import "./index.css";
-// Fork: the prompt input and model picker restyle.
+// Fork: the prompt input, model picker and task list styles.
 import "./fork/theme/composer.css";
 import "./fork/theme/modelPicker.css";
+import "./fork/theme/taskList.css";
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";

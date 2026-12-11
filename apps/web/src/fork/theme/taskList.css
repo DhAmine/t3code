@@ -1,0 +1,304 @@
+/* Fork: the agent's task list above the composer. Transitions only, nothing repaints while idle. */
+[data-fork-tasks=""] {
+  --fork-tasks-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --fork-tasks-tone: color-mix(in oklab, var(--foreground) 2%, var(--background));
+  --fork-tasks-border: color-mix(in srgb, var(--foreground) 5%, transparent);
+  /* A drawer pulled out of the composer's top edge: inset, square bottom, tucked under the card. */
+  position: relative;
+  z-index: 0;
+  margin: 0 1rem -0.85rem;
+  padding-bottom: 0.85rem;
+  overflow: hidden;
+  border: 1px solid var(--fork-tasks-border);
+  border-bottom: 0;
+  border-radius: 0.85rem 0.85rem 0 0;
+  background: var(--fork-tasks-tone);
+}
+
+.dark [data-fork-tasks=""] {
+  --fork-tasks-tone: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  --fork-tasks-border: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+[data-fork-tasks="header"] {
+  display: flex;
+  width: 100%;
+  height: 2rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.75rem;
+  border-radius: 0.85rem 0.85rem 0 0;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+[data-fork-tasks="header"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+[data-fork-tasks="header-icon"] {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+
+[data-fork-tasks="header-icon"] > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  animation: fork-tasks-pop 260ms var(--fork-tasks-ease);
+}
+
+[data-fork-tasks="done-badge"] {
+  width: 1rem !important;
+  height: 1rem !important;
+  color: var(--color-emerald-500, #10b981);
+  overflow: visible;
+}
+
+[data-fork-tasks="done-badge"] path {
+  fill: none;
+  stroke: white;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: fork-tasks-draw 240ms var(--fork-tasks-ease) 80ms both;
+}
+
+[data-fork-tasks="title"] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+}
+
+[data-fork-tasks="count"] {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  transition: color 200ms ease;
+}
+
+[data-fork-tasks=""][data-complete] [data-fork-tasks="count"] {
+  color: var(--color-emerald-500, #10b981);
+}
+
+[data-fork-tasks="chevron"] {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  transition:
+    transform 280ms var(--fork-tasks-ease),
+    color 140ms ease;
+}
+
+[data-fork-tasks="header"]:hover [data-fork-tasks="chevron"] {
+  color: var(--muted-foreground);
+}
+
+[data-fork-tasks="header"][aria-expanded="true"] [data-fork-tasks="chevron"] {
+  transform: rotate(180deg);
+}
+
+/* Height animates through a grid row, so no measuring in JS. */
+[data-fork-tasks="body"] {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--fork-tasks-ease),
+    opacity 180ms ease;
+}
+
+[data-fork-tasks="body"][data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+[data-fork-tasks="body-inner"] {
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-fork-tasks="list"] {
+  max-height: 11rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 0.4rem 0.4rem;
+}
+
+[data-fork-tasks="item"] {
+  display: flex;
+  min-height: 1.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.5rem;
+  animation: fork-tasks-enter 220ms var(--fork-tasks-ease);
+}
+
+[data-fork-tasks="step-icon"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex-shrink: 0;
+  overflow: visible;
+  color: var(--muted-foreground);
+  transition: color 200ms ease;
+}
+
+[data-fork-tasks="step-icon"] circle,
+[data-fork-tasks="step-icon"] path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-fork-tasks="ring"] {
+  stroke-width: 1.5;
+  transition:
+    opacity 200ms ease,
+    fill-opacity 200ms ease;
+}
+
+[data-status="pending"] [data-fork-tasks="ring"] {
+  stroke-dasharray: 2 3;
+}
+
+[data-status="running"] [data-fork-tasks="step-icon"] {
+  color: var(--foreground);
+}
+
+[data-status="running"] [data-fork-tasks="ring"] {
+  opacity: 0.2;
+}
+
+[data-status="completed"] [data-fork-tasks="ring"] {
+  fill: currentColor;
+  fill-opacity: 0.06;
+}
+
+/* Running shows a fixed two-thirds arc: a spinning ring would repaint every frame. */
+[data-fork-tasks="arc"] {
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  transition:
+    stroke-dashoffset 420ms var(--fork-tasks-ease),
+    opacity 200ms ease;
+}
+
+[data-status="running"] [data-fork-tasks="arc"] {
+  stroke-dashoffset: 0.32;
+  opacity: 1;
+}
+
+[data-fork-tasks="check"] {
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 240ms var(--fork-tasks-ease),
+    opacity 120ms ease;
+}
+
+[data-status="completed"] [data-fork-tasks="check"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+[data-fork-tasks="text"] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  transition: color 200ms ease;
+}
+
+[data-status="pending"] [data-fork-tasks="text"] {
+  color: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
+}
+
+[data-status="running"] [data-fork-tasks="text"] {
+  color: var(--foreground);
+}
+
+[data-status="completed"] [data-fork-tasks="text"] {
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+
+[data-fork-tasks="text-inner"] {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+/* Strike-through draws left to right when a step completes. */
+[data-fork-tasks="text-inner"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms var(--fork-tasks-ease) 60ms;
+}
+
+[data-status="completed"] [data-fork-tasks="text-inner"]::after {
+  transform: scaleX(1);
+}
+
+@keyframes fork-tasks-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fork-tasks-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+
+@keyframes fork-tasks-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fork-tasks=""] *,
+  [data-fork-tasks=""] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
