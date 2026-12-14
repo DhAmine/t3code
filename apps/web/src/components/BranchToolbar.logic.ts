@@ -29,6 +29,8 @@ export interface EnvironmentOption {
   isPrimary: boolean;
   pinned?: boolean;
   machine: EnvironmentMachineKind;
+  // Fork: drives the online dot on the composer's machine chip; unset where it isn't known.
+  online?: boolean;
 }
 
 /** "Add to another machine" stays muted until hovered: easy to find, quieter than the machines. */
@@ -88,16 +90,14 @@ export function offersWorkspaceModes(input: {
 
 export function shouldShowComposerContextStrip(input: {
   isDraftHeroState: boolean;
-  persistInActiveThreads: boolean;
   hasActiveProject: boolean;
   isGitRepo: boolean;
   showEnvironmentIndicator: boolean;
 }): boolean {
-  // A new thread always shows the strip, since it names the permissions the first send uses.
+  // Fork: the design keeps the row under every composer; a new thread shows it even outside git.
   return (
     input.hasActiveProject &&
-    (input.isDraftHeroState ||
-      (input.persistInActiveThreads && (input.isGitRepo || input.showEnvironmentIndicator)))
+    (input.isDraftHeroState || input.isGitRepo || input.showEnvironmentIndicator)
   );
 }
 

@@ -10,8 +10,8 @@ import {
 } from "@t3tools/contracts";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import { T, useGT, Var } from "gt-react";
-import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
+import { part as gtPart, plural, T, useGT, Var } from "gt-react";
+import { CheckIcon, ListTreeIcon, PlusIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
@@ -42,13 +42,14 @@ import {
 import { useProjects } from "~/state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
-import { ProjectFavicon } from "../ProjectFavicon";
+import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
+import { HERO_CHIP_CLASS, HeroChipContent, HeroLogo } from "~/fork/hero/HeroWelcome";
+import { cn } from "~/lib/utils";
 import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
 import { useSortedProjectGroups } from "../CommandPaletteLookups";
 import { useVirtualizedCombobox, VirtualizedComboboxList } from "../VirtualizedComboboxList";
 import {
   Combobox,
-  ComboboxEmpty,
   ComboboxItem,
   ComboboxPopup,
   ComboboxSearchInput,
@@ -191,6 +192,7 @@ export function DraftHeroHeadline({
       pickableGroups={pickableGroups}
       activeProjectRef={activeProjectRef}
       activeProjectKey={activeProjectKey}
+      activeProject={isScratchDraft ? null : activeProject}
       resolvedProjectTitle={resolvedProjectTitle}
       isScratchDraft={isScratchDraft}
       showProjectEnvironments={showProjectEnvironments}
@@ -250,6 +252,7 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      <HeroLogo className="mb-4 [@media(max-height:34rem)]:hidden" />
       {hasResolvedProject && !isScratchDraft ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}
@@ -286,6 +289,7 @@ function DraftHeroProjectPicker({
   pickableGroups,
   activeProjectRef,
   activeProjectKey,
+  activeProject,
   resolvedProjectTitle,
   isScratchDraft,
   showProjectEnvironments,
@@ -299,6 +303,7 @@ function DraftHeroProjectPicker({
   readonly pickableGroups: readonly SidebarProjectSnapshot[];
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectKey: string;
+  readonly activeProject: ProjectFaviconProject | null;
   readonly resolvedProjectTitle: string | null;
   readonly isScratchDraft: boolean;
   readonly showProjectEnvironments: boolean;
@@ -352,13 +357,15 @@ function DraftHeroProjectPicker({
     !hasPopupContent || pickerSearch.length === 0
       ? orderedKeys
       : orderedKeys.filter((key) => {
-          if (key === ADD_PROJECT_VALUE) return false;
+          // Fork: Add project stays reachable while searching, as in the design.
+          if (key === ADD_PROJECT_VALUE) return true;
           const entry = projectEntryByKey.get(key);
           return (
             entry !== undefined &&
             baseFilter.contains(entry.group.displayName.normalize("NFC"), pickerSearch)
           );
         });
+  const matchCount = filteredKeys.filter((key) => key !== ADD_PROJECT_VALUE).length;
   const labelForKey = (key: string) =>
     key === ADD_PROJECT_VALUE
       ? gt`Add project`
@@ -424,15 +431,26 @@ function DraftHeroProjectPicker({
         <TooltipTrigger
           render={
             <ComboboxTrigger
-              render={<InlineButton tone="picker" />}
+              // Fork: the design's bordered project chip (Figma 87:36) in place of the underlined name.
+              render={
+                <button
+                  type="button"
+                  className={cn(
+                    HERO_CHIP_CLASS,
+                    "cursor-pointer transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent",
+                  )}
+                />
+              }
               // A combobox is named only by attributes, never by the project name inside it.
               aria-label={triggerLabel}
               data-draft-project-trigger=""
-              className="pointer-events-auto min-w-0 max-w-full align-baseline"
+              className="pointer-events-auto min-w-0 max-w-full"
             />
           }
         >
-          <DraftProjectName value={triggerLabel} singleLine />
+          <HeroChipContent project={activeProject} chevron>
+            <DraftProjectName value={triggerLabel} singleLine />
+          </HeroChipContent>
         </TooltipTrigger>
         {resolvedProjectTitle && !isScratchDraft ? (
           <TooltipPopup side="top" dir={textDirection(resolvedProjectTitle)}>
@@ -442,7 +460,7 @@ function DraftHeroProjectPicker({
       </Tooltip>
       <ComboboxPopup
         align="center"
-        className="w-72 overflow-hidden"
+        className="w-80 overflow-hidden"
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
         <ComboboxSearchInput
@@ -461,9 +479,28 @@ function DraftHeroProjectPicker({
             }
           }}
         />
-        <ComboboxEmpty>
-          <T>No matching projects.</T>
-        </ComboboxEmpty>
+        {pickerSearch.length > 0 && matchCount === 0 ? (
+          <div className="flex flex-col items-center gap-0.5 px-4 py-5 text-center">
+            <span className="text-ui font-medium text-foreground wrap-anywhere">
+              {gt`No projects match “${{ query: pickerQuery.trim() }}”`}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {gt`Add it from a folder on disk or clone it.`}
+            </span>
+          </div>
+        ) : (
+          <div className="px-3 pt-2 pb-1 text-2xs text-muted-foreground">
+            {pickerSearch.length > 0
+              ? gt`${plural(
+                  { count: matchCount },
+                  {
+                    one: gtPart`${{ count: matchCount }} project`,
+                    other: gtPart`${{ count: matchCount }} projects`,
+                  },
+                )}`
+              : gt`Projects`}
+          </div>
+        )}
         <VirtualizedComboboxList
           items={filteredKeys}
           controller={combobox}
@@ -481,23 +518,43 @@ function DraftHeroProjectPicker({
                 aria-setsize={filteredKeys.length}
                 hideIndicator
                 value={key}
+                className={key === ADD_PROJECT_VALUE ? "relative mt-1.5" : undefined}
               >
                 {key === ADD_PROJECT_VALUE ? (
-                  <FolderPlusIcon className="size-4 shrink-0" />
+                  <span className="flex size-6 shrink-0 items-center justify-center">
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-0 -top-1 border-t border-foreground/8"
+                    />
+                    <PlusIcon className="size-4 text-muted-foreground" />
+                  </span>
                 ) : entry ? (
                   <ProjectFavicon
                     project={entry.group}
                     fallbackProjects={groupIconFallbacks(entry.group.memberProjects, entry.group)}
-                    className="size-4 shrink-0"
+                    className="size-6 shrink-0 rounded-md"
                     defer
                   />
                 ) : null}
-                <SharedTooltipTrigger
-                  render={<span className="min-w-0 flex-1 text-sm" />}
-                  label={label}
-                >
-                  <DraftProjectName value={label} />
-                </SharedTooltipTrigger>
+                {entry ? (
+                  // Fork: two-line row, name over the project's folder (Figma 88:488).
+                  <SharedTooltipTrigger
+                    render={<span className="flex min-w-0 flex-1 flex-col" />}
+                    label={label}
+                  >
+                    <span className="min-w-0 text-ui font-medium text-foreground">
+                      <DraftProjectName value={label} />
+                    </span>
+                    <span className="min-w-0 truncate text-2xs text-muted-foreground">
+                      {entry.group.workspaceRoot}
+                    </span>
+                  </SharedTooltipTrigger>
+                ) : (
+                  <span className="min-w-0 flex-1 text-ui">{label}</span>
+                )}
+                {key === selectedKey ? (
+                  <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
+                ) : null}
                 {entry && canPinProjectGroup(entry.group) ? (
                   <ProjectPinButton
                     name={entry.group.displayName}

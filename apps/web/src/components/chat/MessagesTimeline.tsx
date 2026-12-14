@@ -25,6 +25,10 @@ import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock, WorkLogRow } from "./WorkLog";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
+import {
+  changedFilesByAssistantMessageId,
+  latestChangedFilesUndo,
+} from "~/fork/timeline/changedFiles";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
 import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
 import {
@@ -172,6 +176,8 @@ import {
 } from "./timelineViewport";
 import { useThreadFindPositionReader } from "./useThreadFindPositionReader";
 import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
+import { EmptyThreadWelcome, HeroBackdrop } from "~/fork/hero/HeroWelcome";
+import type { ProjectFaviconProject } from "../ProjectFavicon";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
@@ -373,6 +379,8 @@ interface MessagesTimelineProps {
   onFooterGrow?: () => void;
   findOpen?: boolean;
   hideEmptyPlaceholder?: boolean;
+  /** Fork: the new-thread welcome and backdrop for an empty thread (Figma 14:2); null while loading. */
+  welcome?: { project: ProjectFaviconProject | null; projectTitle: string | null } | null;
   /** Composer space to center the empty state against; held steady through collapse. */
   emptyPlaceholderInset: number;
   topFadeEnabled?: boolean;
@@ -485,6 +493,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onViewportAttach,
   onFooterGrow,
   hideEmptyPlaceholder = false,
+  welcome,
   emptyPlaceholderInset,
   topFadeEnabled = false,
   historyControls,
@@ -1486,7 +1495,14 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .filter(isVisiblePendingApproval)
       .map((approval) => [approval.requestId, approval]),
   );
+  // Fork: the Changed files card under each turn's final reply.
+  const changedFiles = changedFilesByAssistantMessageId(turnDiffSummaries);
+  const changedFilesUndo = latestChangedFilesUndo(rows, changedFiles);
   const sharedState: TimelineRowSharedState = {
+    changedFiles,
+    changedFilesUndoAssistantId: changedFilesUndo.assistantMessageId,
+    changedFilesUndoTurnCount: changedFilesUndo.turnCount,
+    changedFilesUndoMessageId: changedFilesUndo.messageId,
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -1866,7 +1882,10 @@ const ConversationTimeline = memo(function ConversationTimeline({
               {footerStatus}
             </div>
           )}
-          {hideEmptyPlaceholder ? null : (
+          {welcome ? <HeroBackdrop /> : null}
+          {hideEmptyPlaceholder ? null : welcome ? (
+            <EmptyThreadWelcome project={welcome.project} projectTitle={welcome.projectTitle} />
+          ) : (
             <Empty size="compact">
               <EmptyMedia variant="icon">
                 <MessageSquareIcon />

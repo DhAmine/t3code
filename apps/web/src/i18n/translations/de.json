@@ -4,6 +4,10 @@
   "fb3692e31c480e22": "Audio aufnehmen",
   "e5b62c3f63ffccc9": "Wenn das Modell Audio unterstützt, wird die Aufnahme angehängt statt transkribiert.",
   "50b334d6f70f8d11": "Originalaudio",
+  "3d5f302de219d5cf": "Aufgabenliste des Agenten",
+  "9f6c523d5c8281ea": "In Arbeit",
+  "fcd9df5ef50dccf0": "Noch keine Aufgaben",
+  "d8acf698fe3d4340": [["completed"], " von ", ["total"], " Aufgaben erledigt"],
   "58340a699c9ec941": "Nebenchat",
   "80b5e637e4e2b99b": "Kommentare müssen an einer Zeile innerhalb des Diffs verankert sein.",
   "ee478f4526b4ca8f": "Thread",
@@ -5722,6 +5726,7 @@
   "91c3bfc16eff1f65": "Dateisuche",
   "eb3d2650a8b6632a": "Websuche",
   "1f04bb13e0cc55da": "Tool",
+  "19b5de43dfdebc14": "Tool",
   "58f82f7100dc158f": ["Von dir nach ", ["duration"], " gestoppt"],
   "78c7ab410041fdc3": "Du hast diese Antwort gestoppt",
   "5adf4a9b90f2f182": [["duration"], " gearbeitet"],
@@ -6894,7 +6899,6 @@
   "26561a1523aa23d3": "Darstellung ändern",
   "5e351fc3c9f2c301": "Design-Editor umschalten",
   "02c340f8d0bb7649": "Aktuell",
-  "2f385da7651ca4b1": ["Berechtigungen: ", ["label"]],
   "f0d4573b2e03e2a7": "Berechtigungen",
   "6443f220f6574402": ["Vorschau von ", ["path"]],
   "32fc3d65c651252d": "Aktion bestätigen",
@@ -9907,8 +9911,8 @@
     " zum Starten"
   ],
   "99c183d2407cd36d": "Füge ein Projekt hinzu, um zu starten",
-  "90f531e74be9f1ea": ["Was sollen wir in ", ["project"], " bauen?"],
-  "e89f7d6b263386e0": "Was sollen wir bauen?",
+  "e84c079c2d0c6ca8": ["Was sollen wir in ", ["project"], " bauen"],
+  "170fbf46a1c71602": "Was sollen wir bauen?",
   "2c283e575bd29741": "Medien",
   "b03fcaabf3fbb5a4": "Screenshot anzeigen",
   "f25f86888fdd2484": "Barrierefreiheits-JSON anzeigen",
@@ -10461,7 +10465,6 @@
   "916d94493a523a44": "Bearbeiten der eingereihten Nachricht abbrechen",
   "a9c0add2f73225a3": ["Im Eingabefeld bearbeiten (", ["shortcut"], ")"],
   "36a859115a6595f4": "Im Eingabefeld bearbeiten",
-  "d636ea8968d17cf4": "Eingereihte Nachricht bearbeiten",
   "2dc9aa6d357cd5bd": "Eingereihte Nachricht entfernen",
   "c40dd083ef2241c1": "Weniger anzeigen",
   "a65ef296dab81f1b": [
@@ -15902,9 +15905,6 @@
   "2d88cd7fbd517a40": "Panel-Animationen auf Standard zurücksetzen",
   "8e7e8ecec78893de": "Umgebungskennzeichnung auf Standard zurücksetzen",
   "1c5bd1c48e01c189": "Umgebungskennzeichnung",
-  "505798f02721ab9f": "Branch- und Worktree-Steuerelemente nach dem Start eines Threads unter dem Eingabefeld behalten.",
-  "ce581268956c79c1": "Kontext im Eingabefeld auf Standard zurücksetzen",
-  "b5b841f1f227da08": "Kontext des Eingabefelds in aktiven Threads sichtbar halten",
   "23b9335e655cc1be": "Aus dem Archiv holen",
   "da15b6249d6f5e8c": [["title"], " aus dem Archiv holen"],
   "ac6cda4a07280973": "Thread konnte nicht aus dem Archiv geholt werden",
@@ -19066,7 +19066,6 @@
   "fd8f43bc63f03412": "Überschrieben von",
   "eca8f0f5e82dca02": "Diagnose",
   "52057c74d550af7f": "Open-Source-Lizenzen",
-  "473ea76fac6331f3": "Navigationspfad der Einstellungen",
   "57943d12141efe5b": "Vorschau der Prompt-Schrift",
   "854fe94fefc3a156": "Vorschau der Terminal-Schrift",
   "be28117a8a56a863": "Oberflächenschrift",
@@ -19150,7 +19149,6 @@
   "f969738f6417c716": "Bis zum Zurücksetzen der Limits zurückstellen",
   "d5110e041bd41b25": "Optionen zum Zurückstellen",
   "ce4c1599719b5fd0": "Zeilenumbruch",
-  "50ae4184e50fc9f0": "Kontext im Eingabefeld",
   "5b0e2687bc15a535": "Thread-Zeilen der Seitenleiste",
   "7ab7e47220db2448": "Standardzustand von Diff-Dateien",
   "705185649eb930eb": "Leerzeichenänderungen im Diff",
@@ -23651,5 +23649,35 @@
         "stopped": "Durchsuchen von T3-Tools abgebrochen"
       }
     ]
-  ]
+  ],
+  "ece602ddecf3c857": [["window"], ": ", ["remaining"], " % übrig"],
+  "3869294be57c5289": [["provider"], "-Nutzung: ", ["summary"]],
+  "9f8b1dc3189467cc": [["provider"], "-Nutzung"],
+  "df7265cb2f9169e1": [["window"], " · außen"],
+  "9ea1d1211cab585b": [["window"], " · innen"],
+  "06a08896ecaee477": "Weitere Aktionen für die Nachricht in der Warteschlange",
+  "202218c66cf95127": "Von T3 Code gesendet",
+  "4eeba1a7119fcd24": [["percent"], " % des Kontextfensters belegt"],
+  "a18f083e7568a00a": [["percent"], " % Kontext"],
+  "8b99420a7d03ffa2": ["Keine Projekte passen zu „", ["query"], "“"],
+  "4f87305b42400b47": "Füge es aus einem Ordner auf dem Datenträger hinzu oder klone es.",
+  "0ad6e26fba455611": "Geänderte Dateien",
+  "a7bda5b74327cc28": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " weitere Datei"], "other": [["count"], " weitere Dateien"] }
+    ]
+  ],
+  "2db7449e397e6c65": "Zurück zur App",
+  "a026e1436e4929a9": "Zurück zur App (Esc)",
+  "8a135e63b19b5636": "Einstellungen",
+  "ae589d6338e686a9": "Geteilter Thread",
+  "d81ba9fd2327157a": "Jemand hat einen Thread mit dir geteilt. Gib deinen Namen ein, um beizutreten.",
+  "4ca6604763ab9ec4": "Zugewiesene Person",
+  "4beca993956cc147": "Aktualisiert",
+  "8077d6efcae6cf94": "Issues werden geladen",
+  "c7f146548ba91e99": "Versuche es mit weniger Wörtern oder suche nach Issue-Nummer oder Label.",
+  "7caf512df95f64c2": "Geschlossene Issues einbeziehen",
+  "5790e92d47208b33": "To-dos"
 }

@@ -164,15 +164,15 @@ function UsageAccessRows({
             ) : null}
             <SettingsGroup>
               {group.map(({ prompt, key, label, accentColor }) => (
-                <div key={key} className="flex items-center gap-3 px-3.5 py-3">
+                <div key={key} className="flex items-center gap-3 px-3.5 py-2.5">
                   <ProviderInstanceIcon
                     driverKind={prompt.driver}
                     displayName={label}
                     accentColor={accentColor}
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm font-medium">{label}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-ui font-medium">{label}</span>
+                    <span className="text-2xs text-muted-foreground leading-2xs">
                       {usageAccessReadsLabel(prompt.driver, m)}
                     </span>
                   </div>
@@ -230,13 +230,13 @@ export function UsageAccessQuestion({
   return (
     <section
       aria-labelledby="usage-access-title"
-      className="mx-auto flex min-h-[min(34rem,70vh)] w-full max-w-sm flex-col justify-center gap-5"
+      className="mx-auto flex w-full max-w-sm flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
         <h2 id="usage-access-title" className="text-xl leading-snug font-semibold">
           <UsageAccessTitle />
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-ui text-muted-foreground">
           <UsageAccessIntro />
         </p>
       </div>

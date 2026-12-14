@@ -406,7 +406,6 @@ export function AppearanceSettingsPanel() {
           targetIds={[
             searchableSetting("panel-animations").id,
             searchableSetting("environment-identification").id,
-            searchableSetting("composer-context").id,
           ]}
         >
           <SettingsRow
@@ -500,33 +499,6 @@ export function AppearanceSettingsPanel() {
                   ))}
                 </SelectPopup>
               </Select>
-            }
-          />
-          <SettingsRow
-            {...searchableSetting("composer-context")}
-            description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
-            resetAction={
-              settings.persistComposerContextStrip !==
-              DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip ? (
-                <SettingResetButton
-                  ariaLabel={gt`Reset composer context to default`}
-                  onClick={() =>
-                    updateSettings({
-                      persistComposerContextStrip:
-                        DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
-                    })
-                  }
-                />
-              ) : null
-            }
-            control={
-              <Switch
-                checked={settings.persistComposerContextStrip}
-                onCheckedChange={(checked) =>
-                  updateSettings({ persistComposerContextStrip: Boolean(checked) })
-                }
-                aria-label={gt`Keep composer context visible in active threads`}
-              />
             }
           />
         </AdvancedSettings>

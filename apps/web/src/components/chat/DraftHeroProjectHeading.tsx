@@ -1,7 +1,9 @@
 import { useGT } from "gt-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { HERO_HEADING_CLASS } from "~/fork/hero/HeroWelcome";
 import { observeResize } from "~/lib/observeResize";
+import { cn } from "~/lib/utils";
 
 const PROJECT_SLOT = "\uE000";
 
@@ -15,7 +17,7 @@ export function DraftHeroProjectHeading({
   const gt = useGT();
   // One sentence for translators; the layout places the project picker at the placeholder.
   // The flex gap stands in for the space before it; the suffix keeps its own leading space.
-  const [before = "", after = ""] = gt`What should we build in ${{ project: PROJECT_SLOT }}?`.split(
+  const [before = "", after = ""] = gt`What are we building in ${{ project: PROJECT_SLOT }}`.split(
     PROJECT_SLOT,
   );
   const buildIn = before.trim();
@@ -48,23 +50,28 @@ export function DraftHeroProjectHeading({
       >
         <span
           ref={inlineRef}
-          className="flex w-max items-baseline gap-2 whitespace-nowrap font-normal text-3xl tracking-tight"
+          className="flex w-max items-center gap-3 whitespace-nowrap font-semibold text-3xl tracking-tight"
         >
           <span>{buildIn}</span>
-          <span>
-            <span className="font-medium">{projectName}</span>
+          <span className="ps-10 pe-9">
+            <span>{projectName}</span>
             {buildInSuffix}
           </span>
         </span>
       </span>
-      <h1 className="flex w-full flex-col items-center justify-center gap-2 text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl lg:group-data-[inline=true]/draft-hero:flex-row">
+      <h1
+        className={cn(
+          "flex w-full flex-col items-center justify-center gap-2 text-center lg:group-data-[inline=true]/draft-hero:flex-row lg:group-data-[inline=true]/draft-hero:gap-3",
+          HERO_HEADING_CLASS,
+        )}
+      >
         <span className="max-w-full lg:group-data-[inline=true]/draft-hero:shrink-0 [@media(max-height:28rem)]:sr-only">
           <span className="lg:group-data-[inline=true]/draft-hero:hidden">
-            {gt`What should we build?`}
+            {gt`What are we building?`}
           </span>
           <span className="hidden lg:group-data-[inline=true]/draft-hero:inline">{buildIn}</span>
         </span>
-        <span className="flex min-w-0 max-w-full items-baseline justify-center text-base tracking-normal lg:group-data-[inline=true]/draft-hero:text-3xl lg:group-data-[inline=true]/draft-hero:tracking-tight">
+        <span className="flex min-w-0 max-w-full items-center justify-center text-base tracking-normal lg:group-data-[inline=true]/draft-hero:text-3xl lg:group-data-[inline=true]/draft-hero:tracking-tight">
           <span className="min-w-0">{children}</span>
           <span className="hidden shrink-0 whitespace-pre lg:group-data-[inline=true]/draft-hero:inline [@media(max-height:28rem)]:hidden!">
             {buildInSuffix}

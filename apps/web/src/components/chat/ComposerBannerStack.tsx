@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ComposerBanner, type ComposerBannerVariant } from "./ComposerBanner";
 import { observeResize } from "~/lib/observeResize";
+import { cn } from "~/lib/utils";
 
 /**
  * Where a notice sits in the stack. The machine comes first, then what needs you; the
@@ -174,6 +175,7 @@ function NoticeCard({
   readonly detached?: boolean;
 }) {
   const gt = useGT();
+  const stacked = Boolean(item.description);
   return (
     <ComposerBanner.Root
       role={item.variant === "error" || item.variant === "warning" ? "alert" : undefined}
@@ -183,31 +185,54 @@ function NoticeCard({
       data-chat-composer-collapsed-controls="true"
     >
       <ComposerBanner.Row layout="wrap-actions">
-        <ComposerBanner.Icon className="h-(--composer-banner-icon-column) self-start">
+        <ComposerBanner.Icon
+          className={cn(
+            "h-(--composer-banner-icon-column) self-start",
+            stacked && "pt-1.5 [&>svg]:size-4",
+            stacked && item.variant === "warning" && "text-status-warning",
+            stacked && item.variant === "error" && "text-status-danger",
+          )}
+        >
           {item.icon}
         </ComposerBanner.Icon>
-        <ComposerBanner.Content className="items-baseline whitespace-nowrap">
-          <NoticeText
-            detailsLabel={
-              typeof item.title === "string"
-                ? gt`Show full title: ${{ title: item.title }}`
-                : gt`Show title details`
-            }
-            className="min-w-0 truncate font-medium leading-7 sm:leading-6"
-          >
-            {item.title}
-          </NoticeText>
-          {item.description ? (
+        <ComposerBanner.Content
+          className={
+            // Fork: the design stacks the description under a status-coloured title.
+            stacked
+              ? "flex-col items-start gap-1 py-1.5 whitespace-nowrap"
+              : "items-baseline whitespace-nowrap"
+          }
+        >
+          <span className={stacked ? "flex w-full min-w-0 items-center" : "contents"}>
             <NoticeText
               detailsLabel={
                 typeof item.title === "string"
-                  ? gt`Show details: ${{ title: item.title }}`
-                  : gt`Show notice details`
+                  ? gt`Show full title: ${{ title: item.title }}`
+                  : gt`Show title details`
               }
-              className="w-0 min-w-0 grow truncate text-muted-foreground @max-[400px]:sr-only"
+              className={cn(
+                "min-w-0 truncate font-medium",
+                stacked ? "text-xs leading-xs" : "leading-7 sm:leading-6",
+                item.variant === "warning" && "text-status-warning",
+                item.variant === "error" && "text-status-danger",
+              )}
             >
-              {item.description}
+              {item.title}
             </NoticeText>
+          </span>
+          {item.description ? (
+            <span className="flex w-full min-w-0 items-center @max-[400px]:sr-only">
+              <NoticeText
+                detailsLabel={
+                  typeof item.title === "string"
+                    ? gt`Show details: ${{ title: item.title }}`
+                    : gt`Show notice details`
+                }
+                className="min-w-0 truncate text-2xs leading-2xs text-muted-foreground"
+              >
+                {item.description}
+              </NoticeText>
+            </span>
           ) : null}
         </ComposerBanner.Content>
         {item.actions || item.onDismiss ? (

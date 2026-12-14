@@ -33,7 +33,7 @@ import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "..
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { cn, isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { useClientSettings, useEnvironmentIdentificationMode } from "../hooks/useSettings";
+import { useClientSettings } from "../hooks/useSettings";
 import {
   PanelAnimationSuppressionProvider,
   usePanelAnimationSettings,
@@ -44,9 +44,13 @@ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
-import { isAppModalPage } from "./sidebar/mainAppLocation";
+import { isAppModalPage, isSettingsPage } from "./sidebar/mainAppLocation";
+import {
+  SettingsNavProvider,
+  useSettingsNav,
+  useSettingsNavState,
+} from "../fork/shell/settingsNav";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
-import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
 import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
@@ -62,12 +66,12 @@ import {
   SidebarTrigger,
   useMobileSidebarSheetMounted,
   useSidebar,
-  useSidebarVisibility,
 } from "./ui/sidebar";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { SHORTCUT_RAIL_WIDTH, ShortcutRail } from "~/fork/shell/ShortcutRail";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
@@ -318,16 +322,22 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
   };
 }
 
-function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
+function SidebarControl({
+  showSidebar,
+  onSettings,
+}: {
+  readonly showSidebar: boolean;
+  readonly onSettings: boolean;
+}) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar: toggleThreadSidebar } = useSidebar();
+  const settingsNav = useSettingsNav();
+  // Fork: on Settings the toggle drives the settings nav and leaves the thread sidebar as it was.
+  const toggleSidebar = onSettings ? settingsNav.toggle : toggleThreadSidebar;
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
-  const isSidebarVisible = useSidebarVisibility();
-  const environmentIdentificationMode = useEnvironmentIdentificationMode();
-  const stageBackdropVariant = useSidebarStageBackdropVariant(environmentIdentificationMode);
   const shortcutLabel = shortcutLabelForCommand(keybindings, "sidebar.toggle", {
     context: { usagePageOpen },
   });
@@ -400,12 +410,10 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
         <SharedTooltipTrigger
           render={
             <SidebarTrigger
-              variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
-              className={cn(
-                "pointer-events-auto",
-                isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
-              )}
+              className="pointer-events-auto"
               aria-label={gt`Toggle main sidebar`}
+              open={onSettings ? settingsNav.open : undefined}
+              onToggle={toggleSidebar}
             />
           }
           label={
@@ -443,6 +451,10 @@ export function AppSidebarLayout({
     panelAnimationsActive,
   );
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
+  // Fork: Settings is a page whose own navigation takes the thread sidebar's place.
+  const onSettingsPage = isSettingsPage(renderedPathname);
+  const threadSidebarShown = showSidebar && !onSettingsPage;
+  const settingsNav = useSettingsNavState(onSettingsPage);
   const isMacosDesktop = isElectron && isMacPlatform(navigator.platform);
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
@@ -450,7 +462,12 @@ export function AppSidebarLayout({
   const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
   const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
-  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
+  // Fork: the shortcut rail takes its width from the window on md and wider.
+  const railWidth = showSidebar && viewportWidth >= 768 ? SHORTCUT_RAIL_WIDTH : 0;
+  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(
+    viewportWidth - railWidth,
+    sidebarMinimumWidth,
+  );
   const resetSidebarWidth = () => {
     try {
       removeLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY);
@@ -471,6 +488,10 @@ export function AppSidebarLayout({
   const sidebarProviderStyle = {
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
+    // Fork: titlebar content is laid out from the content's left edge, which starts after the rail,
+    // and keeps the page gutter there when the toggle sits over the rail.
+    "--workspace-titlebar-content-left":
+      "max(var(--workspace-gutter-start), calc(var(--workspace-controls-left) + var(--workspace-titlebar-control-size) + var(--workspace-titlebar-control-gap) - var(--app-rail-width, 0px)))",
     ...windowControlsInsetStyle,
   } as CSSProperties;
 
@@ -481,10 +502,17 @@ export function AppSidebarLayout({
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
+        data-app-rail={showSidebar ? "" : undefined}
       >
         {showSidebar ? (
           <>
+            <div aria-hidden className="hidden w-(--app-rail-width) shrink-0 md:block" />
+            <ShortcutRail />
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
+          </>
+        ) : null}
+        {threadSidebarShown ? (
+          <>
             <Sidebar
               side="left"
               collapsible="offcanvas"
@@ -498,7 +526,7 @@ export function AppSidebarLayout({
                 minWidth: sidebarMinimumWidth,
                 shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
                   nextWidth <= currentWidth ||
-                  wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+                  wrapper.clientWidth - railWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
                 storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
                 onResize: setSidebarWidth,
               }}
@@ -509,10 +537,12 @@ export function AppSidebarLayout({
             </Sidebar>
           </>
         ) : null}
-        {children}
-        <BackgroundThreadAnnouncer />
-        <RecentThreadSwitcher />
-        <SidebarControl showSidebar={showSidebar} />
+        <SettingsNavProvider value={settingsNav}>
+          {children}
+          <BackgroundThreadAnnouncer />
+          <RecentThreadSwitcher />
+          <SidebarControl showSidebar={showSidebar} onSettings={onSettingsPage} />
+        </SettingsNavProvider>
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

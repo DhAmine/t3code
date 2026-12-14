@@ -15,11 +15,12 @@ import type {
   IssueSummary,
 } from "@t3tools/contracts";
 import {
+  ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
-  CircleDotIcon,
   ExternalLinkIcon,
+  PencilIcon,
   SignalIcon,
   SquareIcon,
   TagIcon,
@@ -45,8 +46,10 @@ import {
   PullRequestMetaRow,
   PullRequestSection,
 } from "~/components/pullRequest/PullRequestSummaryTab";
+import { Badge } from "~/components/ui/badge";
 import { Button, InlineButton } from "~/components/ui/button";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
+import { cn } from "~/lib/utils";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 import {
   ANCHORED_COPY_TOAST_TIMEOUT_MS,
@@ -58,6 +61,7 @@ import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { usePanelAnimationSettings } from "~/panelAnimations";
 import { Sheet, SheetPopup } from "~/components/ui/sheet";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
+import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import { toastManager } from "~/components/ui/toast";
 import { issueEnvironment, refreshIssueLists } from "~/state/issues";
@@ -66,6 +70,12 @@ import { useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { JiraIssueTypeIcon, JiraPriorityIcon, JiraStatusPill } from "./JiraIssueIcons";
+import { figmaIcon } from "../icons/figmaIcon";
+import detailStatus from "../icons/figma/detail-status.svg?raw";
+import detailType from "../icons/figma/detail-type.svg?raw";
+
+const DetailStatusIcon = figmaIcon("JiraDetailStatus", detailStatus);
+const DetailTypeIcon = figmaIcon("JiraDetailType", detailType);
 
 /**
  * The issue drawer: a sheet that slides over the board from the right, wide like Synara's, so
@@ -102,31 +112,45 @@ export function JiraIssueDrawer({
   );
 }
 
-/** The drawer's content: Close at the top right, over the issue's first row, which is the header. */
+/**
+ * The drawer's content. With a header, Close ends that row after a divider; without one, Close
+ * sits at the top right over the issue's first row, which is then the header.
+ */
 function PaneShell({
   entry,
   onClose,
+  header,
   children,
 }: {
   entry: IssueListEntry;
   onClose: () => void;
+  header?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const close = (
+    <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
+      <XIcon aria-hidden />
+    </Button>
+  );
+  if (header) {
+    return (
+      <div aria-label={`${entry.displayKey} details`} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex h-[50px] shrink-0 items-center gap-2.5 border-b border-input pr-4 pl-6">
+          {header}
+          <Separator orientation="vertical" className="h-4.5 self-center" />
+          {close}
+        </div>
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       data-fork-jira-pane=""
       aria-label={`${entry.displayKey} details`}
       className="relative flex min-h-0 flex-1 flex-col"
     >
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label="Close"
-        className="absolute top-3 right-3 z-20"
-        onClick={onClose}
-      >
-        <XIcon aria-hidden />
-      </Button>
+      <div className="absolute top-3 right-3 z-20">{close}</div>
       <div data-fork-jira-pane-body="" className="flex min-h-0 flex-1 flex-col pt-3">
         {children}
       </div>
@@ -531,6 +555,60 @@ export interface MockIssuePatch {
   readonly body?: string;
 }
 
+/** A field row of the drawer's Details card: icon and name, then the value. */
+function DetailRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-7.5 items-center py-1">
+      <span className="flex h-5 w-35 shrink-0 items-center gap-2 text-xs text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0">
+        {icon}
+        {label}
+      </span>
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-secondary-foreground">
+        {children}
+      </span>
+    </div>
+  );
+}
+
+/** One of the drawer's cards: a small heading, an optional count and its content. */
+function DrawerCard({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title?: string;
+  count?: number;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      className={cn(
+        "flex w-full flex-col rounded-xl border border-input bg-secondary px-4",
+        title ? "gap-2 py-3" : "gap-0.5 py-2",
+      )}
+    >
+      {title ? (
+        <div className="flex min-h-4 items-center gap-1.5 text-2xs font-medium">
+          <h3 className="text-muted-foreground">{title}</h3>
+          {count !== undefined ? <span className="text-placeholder">{count}</span> : null}
+          {action ? <span className="ml-auto">{action}</span> : null}
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
 /** Sample data: every field edits locally, as the live pane edits it in Jira. */
 export function MockJiraIssuePane({
   entry,
@@ -553,32 +631,61 @@ export function MockJiraIssuePane({
   const [titleDraft, setTitleDraft] = useState<string | null>(null);
   const [bodyDraft, setBodyDraft] = useState<string | null>(null);
   const assignee = entry.assignees[0] ?? null;
+  const header = (
+    <>
+      {entry.issueType ? (
+        <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
+      ) : null}
+      <span className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">
+        {entry.displayKey}
+      </span>
+      <JiraKeyCopy detail={entry} />
+      <FieldMenu
+        label="Change status"
+        value={entry.state.name}
+        display={
+          <>
+            <JiraStatusPill state={entry.state} />
+            <ChevronDownIcon aria-hidden />
+          </>
+        }
+        options={states.map((state) => ({
+          value: state.name,
+          label: <JiraStatusPill state={state} />,
+        }))}
+        onChange={(name) => {
+          const state = states.find((candidate) => candidate.name === name);
+          if (state) onChange({ state });
+        }}
+      />
+      <span className="min-w-0 flex-1" />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Open ${entry.displayKey} in Jira`}
+        onClick={onOpenExternal}
+      >
+        <ExternalLinkIcon aria-hidden />
+      </Button>
+    </>
+  );
   return (
-    <PaneShell entry={entry} onClose={onClose}>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
-        <div className="flex h-7 items-center gap-2 pr-8 text-xs text-muted-foreground">
-          {entry.issueType ? (
-            <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
-          ) : null}
-          <span className="font-medium">{entry.projectTitle}</span>
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 tabular-nums hover:text-foreground"
-            onClick={onOpenExternal}
-          >
-            {entry.displayKey}
-            <ExternalLinkIcon aria-hidden className="size-3" />
-          </button>
-        </div>
+    <PaneShell entry={entry} onClose={onClose} header={header}>
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-6 pt-3 pb-5">
         {titleDraft === null ? (
-          <button
-            type="button"
-            className="cursor-text rounded-md text-left text-base font-semibold hover:bg-accent"
-            aria-label={`Edit title: ${entry.title}`}
-            onClick={() => setTitleDraft(entry.title)}
-          >
-            {entry.title}
-          </button>
+          <div className="flex items-start gap-2">
+            <h2 className="min-w-0 flex-1 text-xl leading-tight font-semibold tracking-tight break-words text-foreground">
+              {entry.title}
+            </h2>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Edit title"
+              onClick={() => setTitleDraft(entry.title)}
+            >
+              <PencilIcon aria-hidden />
+            </Button>
+          </div>
         ) : (
           <form
             onSubmit={(event) => {
@@ -603,8 +710,8 @@ export function MockJiraIssuePane({
           </form>
         )}
 
-        <div className="space-y-2">
-          <PullRequestMetaRow icon={<CircleDotIcon className="size-3.5" />} label="Status">
+        <DrawerCard>
+          <DetailRow icon={<DetailStatusIcon />} label="Status">
             <FieldMenu
               label="Change status"
               value={entry.state.name}
@@ -618,8 +725,24 @@ export function MockJiraIssuePane({
                 if (state) onChange({ state });
               }}
             />
-          </PullRequestMetaRow>
-          <PullRequestMetaRow icon={<UsersIcon className="size-3.5" />} label="Assignee">
+          </DetailRow>
+          {entry.issueType ? (
+            <DetailRow icon={<DetailTypeIcon />} label="Type">
+              <span className="flex min-w-0 items-center gap-1.5 pl-1.5">
+                <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
+                <span className="truncate">{entry.issueType}</span>
+              </span>
+            </DetailRow>
+          ) : null}
+          {entry.priority ? (
+            <DetailRow icon={<ChartNoAxesColumnIcon />} label="Priority">
+              <span className="flex min-w-0 items-center gap-1.5 pl-1.5">
+                <JiraPriorityIcon name={entry.priority} iconUrl={entry.priorityIconUrl} />
+                <span className="truncate">{entry.priority}</span>
+              </span>
+            </DetailRow>
+          ) : null}
+          <DetailRow icon={<UsersIcon />} label="Assignee">
             <FieldMenu
               label="Change assignee"
               value={assignee?.login ?? ""}
@@ -635,8 +758,8 @@ export function MockJiraIssuePane({
                 onChange({ assignee: people.find((person) => person.login === login) ?? null })
               }
             />
-          </PullRequestMetaRow>
-          <PullRequestMetaRow icon={<UserIcon className="size-3.5" />} label="Reporter">
+          </DetailRow>
+          <DetailRow icon={<UserIcon />} label="Reporter">
             <FieldMenu
               label="Change reporter"
               value={entry.author?.login ?? ""}
@@ -652,32 +775,34 @@ export function MockJiraIssuePane({
                 if (reporter) onChange({ reporter });
               }}
             />
-          </PullRequestMetaRow>
-          <JiraTypePriorityRows issue={entry} />
-          <PullRequestMetaRow icon={<TagIcon className="size-3.5" />} label="Labels">
-            <span className="flex min-w-0 flex-wrap items-center gap-1">
+          </DetailRow>
+          <DetailRow icon={<TagIcon />} label="Labels">
+            <span className="flex min-w-0 flex-wrap items-center gap-1 pl-1.5">
               {entry.labels.length === 0 ? (
                 <span className="text-muted-foreground">None</span>
               ) : (
                 entry.labels.map((label) => (
-                  <PullRequestLabelChip key={label.name} label={label} size="default" />
+                  <Badge key={label.name} variant="outline">
+                    {label.name}
+                  </Badge>
                 ))
               )}
             </span>
-          </PullRequestMetaRow>
-        </div>
+          </DetailRow>
+        </DrawerCard>
 
-        <section className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-medium text-muted-foreground">Description</h3>
-            {bodyDraft === null ? (
-              <Button variant="ghost" size="compact" onClick={() => setBodyDraft(body)}>
+        <DrawerCard
+          title="Description"
+          action={
+            bodyDraft === null ? (
+              <Button variant="ghost" size="xs" onClick={() => setBodyDraft(body)}>
                 Edit
               </Button>
-            ) : null}
-          </div>
+            ) : null
+          }
+        >
           {bodyDraft === null ? (
-            <p className="text-sm whitespace-pre-wrap text-foreground">
+            <p className="text-ui leading-sm whitespace-pre-wrap text-secondary-foreground">
               {body || <span className="text-muted-foreground">No description.</span>}
             </p>
           ) : (
@@ -690,11 +815,11 @@ export function MockJiraIssuePane({
                 onChange={(event) => setBodyDraft(event.target.value)}
               />
               <div className="flex justify-end gap-2">
-                <Button variant="outline" size="compact" onClick={() => setBodyDraft(null)}>
+                <Button variant="outline" size="sm" onClick={() => setBodyDraft(null)}>
                   Cancel
                 </Button>
                 <Button
-                  size="compact"
+                  size="sm"
                   onClick={() => {
                     onChange({ body: bodyDraft });
                     setBodyDraft(null);
@@ -705,7 +830,7 @@ export function MockJiraIssuePane({
               </div>
             </div>
           )}
-        </section>
+        </DrawerCard>
       </div>
     </PaneShell>
   );
@@ -727,7 +852,7 @@ function FieldMenu({
   const current = options.find((option) => option.value === value);
   return (
     <Menu>
-      <MenuTrigger aria-label={label} render={<Button variant="ghost" size="compact" />}>
+      <MenuTrigger aria-label={label} render={<Button variant="ghost" size="xs" />}>
         {display ?? <span className="truncate">{current?.label ?? "None"}</span>}
       </MenuTrigger>
       <MenuPopup align="start">

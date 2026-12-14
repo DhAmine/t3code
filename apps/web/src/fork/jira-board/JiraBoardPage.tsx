@@ -28,12 +28,11 @@ import type {
 } from "@t3tools/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  ChevronsUpDownIcon,
   ExternalLinkIcon,
   PlusIcon,
   RefreshCwIcon,
   SettingsIcon,
-  UserCheckIcon,
-  UserIcon,
 } from "lucide-react";
 import { useMessages } from "gt-react";
 import { useContext, useRef, useState } from "react";
@@ -53,9 +52,12 @@ import { PullRequestSearchInput } from "~/components/pullRequest/PullRequestList
 import { PullRequestActorAvatar } from "~/components/pullRequest/pullRequestPresentation";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
+import { JiraIcon } from "~/components/Icons";
 import { Button } from "~/components/ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
+import { Separator } from "~/components/ui/separator";
 import { SidebarInset } from "~/components/ui/sidebar";
+import { Switch } from "~/components/ui/switch";
 import { toastManager } from "~/components/ui/toast";
 import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { isElectron } from "~/env";
@@ -175,7 +177,7 @@ function BoardShell({
           ) : null}
           <div className="min-w-0 flex-1" />
           <div
-            className="flex items-center gap-1 [-webkit-app-region:no-drag]"
+            className="flex items-center gap-1.5 [-webkit-app-region:no-drag]"
             data-workspace-titlebar-controls
           >
             {actions}
@@ -211,9 +213,11 @@ function ProjectPicker({
     <Menu>
       <MenuTrigger
         aria-label={`Project: ${value ?? "All projects"}`}
-        render={<Button variant="outline" size="compact" />}
+        render={<Button variant="outline" />}
       >
-        <span className="truncate">{value ?? "All projects"}</span>
+        <JiraIcon aria-hidden />
+        <span className="truncate font-normal">{value ?? "All projects"}</span>
+        <ChevronsUpDownIcon aria-hidden />
       </MenuTrigger>
       <MenuPopup align="start">
         <MenuRadioGroup
@@ -244,9 +248,10 @@ function HeaderActions({
   refreshing?: boolean;
 }) {
   const navigate = useNavigate();
+  const { search, update } = useBoardSearch();
   return (
     <>
-      <Button variant="outline" size="compact" disabled={newIssueDisabled} onClick={onNewIssue}>
+      <Button variant="raised" disabled={newIssueDisabled} onClick={onNewIssue}>
         <PlusIcon aria-hidden />
         New issue
       </Button>
@@ -271,22 +276,7 @@ function HeaderActions({
       >
         <SettingsIcon aria-hidden />
       </Button>
-    </>
-  );
-}
-
-function BoardToolbar({
-  search,
-  update,
-  count,
-}: {
-  search: JiraBoardSearch;
-  update: (patch: Partial<JiraBoardSearch>) => void;
-  count: number | null;
-}) {
-  const currentSprint = search.sprint !== "all";
-  return (
-    <div className="flex shrink-0 items-center gap-3 border-b px-6 py-2">
+      <Separator orientation="vertical" className="mx-0.5 h-4.5 self-center" />
       <ToggleGroup
         aria-label="Layout"
         variant="segmented"
@@ -298,46 +288,67 @@ function BoardToolbar({
         }}
       >
         <Toggle value="list" aria-label="List">
-          <span className="px-1 text-xs">List</span>
+          <SegmentLabel>List</SegmentLabel>
         </Toggle>
         <Toggle value="board" aria-label="Board">
-          <span className="px-1 text-xs">Board</span>
+          <SegmentLabel>Board</SegmentLabel>
         </Toggle>
       </ToggleGroup>
+    </>
+  );
+}
+
+/** The segmented size asks for 11px text, but the toggle's desktop text size outranks it. */
+function SegmentLabel({ children }: { children: React.ReactNode }) {
+  return <span className="text-2xs leading-2xs-relaxed">{children}</span>;
+}
+
+/** Scope, sprint and search over the board; the layout switch lives in the header. */
+function BoardToolbar({
+  search,
+  update,
+  count,
+}: {
+  search: JiraBoardSearch;
+  update: (patch: Partial<JiraBoardSearch>) => void;
+  count: number | null;
+}) {
+  const currentSprint = search.sprint !== "all";
+  return (
+    <div className="flex shrink-0 items-center gap-2.5 overflow-x-auto border-b border-input px-5 py-2">
       <ToggleGroup
-        aria-label="Board scope"
-        variant="segmented"
-        value={[currentSprint ? "sprint" : "all"]}
+        aria-label="Whose issues"
+        variant="default"
+        value={[search.mine ? "mine" : "everyone"]}
         onValueChange={(value) => {
           const next = value[0];
-          if (next === "sprint" || next === "all")
-            update({ sprint: next === "all" ? "all" : undefined });
+          if (next === "mine" || next === "everyone")
+            update({ mine: next === "mine" ? true : undefined });
         }}
       >
-        <Toggle value="sprint" aria-label="Current sprint">
-          <span className="px-1 text-xs">Current sprint</span>
+        <Toggle value="mine" variant="segmented" size="segmented">
+          <SegmentLabel>Assigned to me</SegmentLabel>
         </Toggle>
-        <Toggle value="all" aria-label="All open issues">
-          <span className="px-1 text-xs">All open</span>
+        <Toggle value="everyone" variant="segmented" size="segmented">
+          <SegmentLabel>Everyone</SegmentLabel>
         </Toggle>
       </ToggleGroup>
-      {/* On reads as on: the filled primary button with a check, off is the outlined one. */}
-      <Button
-        variant={search.mine ? "default" : "outline"}
-        size="compact"
-        aria-pressed={search.mine === true}
-        onClick={() => update({ mine: search.mine ? undefined : true })}
-      >
-        {search.mine ? <UserCheckIcon aria-hidden /> : <UserIcon aria-hidden />}
-        Assigned to me
-      </Button>
+      <Separator orientation="vertical" className="h-4.5 self-center" />
+      {/* Off reads as every open issue, as the old "All open" choice did. */}
+      <label className="flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-2xs-relaxed font-medium text-muted-foreground">
+        <Switch
+          checked={currentSprint}
+          onCheckedChange={(checked) => update({ sprint: checked ? undefined : "all" })}
+        />
+        Current sprint
+      </label>
       <div className="min-w-0 flex-1" />
       {count !== null ? (
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        <span className="shrink-0 text-2xs leading-2xs-relaxed text-muted-foreground tabular-nums">
           {count === 1 ? "1 issue" : `${count} issues`}
         </span>
       ) : null}
-      <div className="flex w-56 min-w-0">
+      <div className="flex w-70 min-w-40 shrink">
         <PullRequestSearchInput
           value={search.q ?? ""}
           label="Search issues"
@@ -463,7 +474,7 @@ function MockJiraBoardView() {
       toolbar={<BoardToolbar search={search} update={update} count={entries.length} />}
       pane={pane}
     >
-      <p className="px-6 pt-2 text-xs text-muted-foreground">
+      <p className="shrink-0 px-5 pt-2.5 text-2xs leading-2xs-relaxed text-muted-foreground">
         Sample data. Changes stay in this tab and reset on reload.
       </p>
       <JiraIssues
@@ -674,7 +685,7 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
       }
     >
       {list.error || (answer?.errors.length ?? 0) > 0 || truncated ? (
-        <div className="flex shrink-0 flex-col gap-1 border-b px-6 py-2 text-xs">
+        <div className="flex shrink-0 flex-col gap-1 px-5 pt-2.5 text-2xs leading-2xs-relaxed">
           {list.error ? <p className="text-destructive">{list.error}</p> : null}
           {answer?.errors.map((error) => (
             <p key={error.projectId} className="text-destructive">
@@ -683,7 +694,8 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
           ))}
           {truncated ? (
             <p className="text-muted-foreground">
-              Showing the most recently updated issues; some are not on the board.
+              Showing the {BOARD_LIMIT} most recently updated issues. Narrow the filters to see
+              others.
             </p>
           ) : null}
         </div>
@@ -874,7 +886,7 @@ function JiraBoard({
     >
       <div
         data-fork-board-columns=""
-        className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-6 pt-3 pb-4"
+        className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-5 pt-2.5 pb-4"
         role="list"
       >
         {columns.map((column) => (
@@ -910,19 +922,19 @@ function JiraBoardColumnView({
     <section
       aria-label={`${column.name}, ${column.entries.length} issues`}
       className={cn(
-        "flex max-h-full min-h-0 w-72 min-w-64 shrink-0 flex-col overflow-hidden rounded-xl border bg-muted/30 transition-[opacity,border-color,box-shadow]",
+        "flex max-h-full min-h-0 w-[330px] min-w-64 shrink-0 flex-col overflow-hidden rounded-xl border border-input bg-card transition-[opacity,border-color,box-shadow]",
         target && "border-primary/40",
         target && isOver && "border-primary/70 ring-1 ring-primary/50",
         blocked && "cursor-not-allowed opacity-45",
         blocked && isOver && "border-destructive/40",
       )}
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
+      <header className="flex h-[37px] shrink-0 items-center gap-2 border-b border-input px-3">
         <JiraStatusPill state={column} />
         {blocked ? (
-          <span className="shrink-0 text-xs text-muted-foreground">Not allowed</span>
+          <span className="shrink-0 text-2xs text-muted-foreground">Not allowed</span>
         ) : null}
-        <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">
+        <span className="ml-auto shrink-0 text-2xs leading-2xs-relaxed font-medium tabular-nums text-muted-foreground">
           {column.entries.length}
         </span>
       </header>
@@ -938,7 +950,7 @@ function JiraBoardColumnView({
           <DraggableJiraCard key={boardEntryKey(entry)} entry={entry} handlers={handlers} />
         ))}
         {column.entries.length === 0 ? (
-          <li className="flex h-12 list-none items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
+          <li className="flex h-12 list-none items-center justify-center rounded-lg border border-dashed border-input text-2xs text-muted-foreground">
             No issues
           </li>
         ) : null}
@@ -991,7 +1003,7 @@ function JiraBoardCard({
       className={cn(
         // The hover tint is a layer over the opaque card: theme accents are translucent, and a
         // translucent fill would let the board show through the card (and the dragged copy).
-        "group/card relative isolate flex w-full cursor-pointer flex-col gap-1.5 rounded-lg border bg-background px-3 py-2 text-left",
+        "group/card relative isolate flex w-full cursor-pointer flex-col gap-2 rounded-lg border border-input bg-(--toolbar-background) px-3 py-2.5 text-left",
         "after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:transition-colors",
         !isOverlay && "hover:after:bg-accent",
         "focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none",
@@ -1000,13 +1012,19 @@ function JiraBoardCard({
         isDragSource && "opacity-40",
       )}
     >
-      <span className="flex min-h-5 min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <span className="flex min-h-4 min-w-0 items-center gap-1.5 text-2xs leading-2xs-relaxed text-muted-foreground">
         {entry.issueType ? (
           <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
         ) : null}
         <span className="shrink-0 tabular-nums">{entry.displayKey}</span>
+        {entry.priority ? (
+          <>
+            <JiraPriorityIcon name={entry.priority} iconUrl={entry.priorityIconUrl} />
+            <span className="shrink-0">{entry.priority}</span>
+          </>
+        ) : null}
         {entry.labels.length > 0 ? (
-          <span className="min-w-0 truncate">
+          <span className="min-w-0 truncate text-placeholder">
             {entry.labels.map((label) => label.name).join(", ")}
           </span>
         ) : null}
@@ -1027,18 +1045,18 @@ function JiraBoardCard({
           </span>
         ) : null}
       </span>
-      <span className="line-clamp-2 min-w-0 text-sm leading-snug font-medium break-words text-foreground">
+      <span className="line-clamp-2 min-w-0 text-xs leading-xs font-medium break-words text-foreground">
         {entry.title}
       </span>
-      <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-        {entry.priority ? (
-          <JiraPriorityIcon name={entry.priority} iconUrl={entry.priorityIconUrl} />
-        ) : null}
+      <span className="flex min-w-0 items-center gap-1.5 text-2xs leading-2xs-relaxed text-secondary-foreground">
         {assignee ? <PullRequestActorAvatar actor={assignee} className="size-4" /> : null}
         <span className="min-w-0 truncate">
           {assignee ? (assignee.name ?? assignee.login) : "Unassigned"}
         </span>
-        <time dateTime={entry.updatedAt} className="ml-auto shrink-0 pl-1 tabular-nums">
+        <time
+          dateTime={entry.updatedAt}
+          className="ml-auto shrink-0 pl-1 text-placeholder tabular-nums"
+        >
           {formatRelativeTimeLabel(entry.updatedAt, undefined, resolve)}
         </time>
       </span>
@@ -1064,7 +1082,12 @@ function JiraIssues({
   );
 }
 
-/** Rows grouped by status, in board order; a row opens the issue beside the list. */
+const LIST_HEADER_CELL = "text-2xs leading-2xs-relaxed font-medium text-placeholder";
+
+/**
+ * The issue table, most recently updated first; a row opens the issue beside the list. Priority
+ * and assignee drop out first when the page is narrow.
+ */
 function JiraIssueList({
   entries,
   onOpen,
@@ -1076,68 +1099,84 @@ function JiraIssueList({
 }) {
   const resolve = useMessages();
   if (entries.length === 0) return <BoardNotice>No issues here.</BoardNotice>;
+  const rows = entries.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-3 pb-4">
-      {buildJiraBoardColumns(entries).map((group) => (
-        <section key={group.name} aria-label={`${group.name}, ${group.entries.length} issues`}>
-          <header className="flex h-9 items-center gap-2">
-            <JiraStatusPill state={group} />
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {group.entries.length}
-            </span>
-          </header>
-          <ul className="m-0 mb-3 flex flex-col overflow-hidden rounded-lg border p-0">
-            {group.entries.map((entry) => {
-              const assignee = entry.assignees[0] ?? null;
-              return (
-                <li key={boardEntryKey(entry)} className="list-none border-b last:border-b-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpen(entry)}
-                    aria-label={`${entry.displayKey} ${entry.title}`}
-                    className={cn(
-                      "flex h-10 w-full min-w-0 items-center gap-3 px-3 text-left text-sm hover:bg-accent",
-                      "focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none",
-                      selectedKey === boardEntryKey(entry) && "bg-accent",
-                    )}
-                  >
-                    {entry.issueType ? (
-                      <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
-                    ) : (
-                      <span className="size-4 shrink-0" />
-                    )}
-                    <span className="w-20 shrink-0 truncate text-xs whitespace-nowrap tabular-nums text-muted-foreground">
-                      {entry.displayKey}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
-                    {entry.labels.length > 0 ? (
-                      <span className="hidden max-w-40 shrink truncate text-xs text-muted-foreground lg:inline">
-                        {entry.labels.map((label) => label.name).join(", ")}
-                      </span>
-                    ) : null}
-                    <span className="flex size-4 shrink-0 items-center">
-                      {entry.priority ? (
-                        <JiraPriorityIcon name={entry.priority} iconUrl={entry.priorityIconUrl} />
-                      ) : null}
-                    </span>
-                    {assignee ? (
-                      <PullRequestActorAvatar actor={assignee} className="size-5" />
-                    ) : (
-                      <span className="size-5 shrink-0 rounded-full border border-dashed" />
-                    )}
-                    <time
-                      dateTime={entry.updatedAt}
-                      className="w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground"
-                    >
-                      {formatRelativeTimeLabel(entry.updatedAt, undefined, resolve)}
-                    </time>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+    <div className="@container/jira-list flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div
+        aria-hidden
+        className="flex shrink-0 items-center gap-4 border-b border-input px-5 py-2.25"
+      >
+        <span className={cn(LIST_HEADER_CELL, "w-[130px] shrink-0")}>Key</span>
+        <span className={cn(LIST_HEADER_CELL, "min-w-0 flex-1")}>Issue</span>
+        <span className={cn(LIST_HEADER_CELL, "w-[180px] shrink-0")}>Status</span>
+        <span className={cn(LIST_HEADER_CELL, "hidden w-[120px] shrink-0 @3xl/jira-list:block")}>
+          Priority
+        </span>
+        <span className={cn(LIST_HEADER_CELL, "hidden w-[150px] shrink-0 @2xl/jira-list:block")}>
+          Assignee
+        </span>
+        <span className={cn(LIST_HEADER_CELL, "w-[70px] shrink-0")}>Updated</span>
+      </div>
+      <ul className="m-0 flex flex-col p-0">
+        {rows.map((entry) => {
+          const assignee = entry.assignees[0] ?? null;
+          return (
+            <li key={boardEntryKey(entry)} className="list-none border-b border-input">
+              <button
+                type="button"
+                onClick={() => onOpen(entry)}
+                aria-label={`${entry.displayKey} ${entry.title}`}
+                className={cn(
+                  "flex h-10 w-full min-w-0 items-center gap-4 px-5 text-left hover:bg-accent",
+                  "focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none",
+                  selectedKey === boardEntryKey(entry) && "bg-accent",
+                )}
+              >
+                <span className="flex w-[130px] shrink-0 items-center gap-2">
+                  {entry.issueType ? (
+                    <JiraIssueTypeIcon name={entry.issueType} iconUrl={entry.issueTypeIconUrl} />
+                  ) : (
+                    <span className="size-4 shrink-0" />
+                  )}
+                  <span className="truncate text-2xs leading-2xs-relaxed whitespace-nowrap tabular-nums text-muted-foreground">
+                    {entry.displayKey}
+                  </span>
+                </span>
+                <span className="min-w-0 flex-1 truncate text-xs leading-xs font-medium text-foreground">
+                  {entry.title}
+                </span>
+                <span className="flex w-[180px] shrink-0 items-center">
+                  <JiraStatusPill state={entry.state} />
+                </span>
+                <span className="hidden w-[120px] shrink-0 items-center gap-2 text-xs leading-xs text-secondary-foreground @3xl/jira-list:flex">
+                  {entry.priority ? (
+                    <>
+                      <JiraPriorityIcon name={entry.priority} iconUrl={entry.priorityIconUrl} />
+                      <span className="truncate">{entry.priority}</span>
+                    </>
+                  ) : null}
+                </span>
+                <span className="hidden w-[150px] shrink-0 items-center gap-2 text-xs leading-xs text-secondary-foreground @2xl/jira-list:flex">
+                  {assignee ? (
+                    <>
+                      <PullRequestActorAvatar actor={assignee} className="size-4" />
+                      <span className="truncate">{assignee.name ?? assignee.login}</span>
+                    </>
+                  ) : (
+                    <span className="truncate text-placeholder">Unassigned</span>
+                  )}
+                </span>
+                <time
+                  dateTime={entry.updatedAt}
+                  className="w-[70px] shrink-0 text-2xs leading-2xs-relaxed tabular-nums text-placeholder"
+                >
+                  {formatRelativeTimeLabel(entry.updatedAt, undefined, resolve)}
+                </time>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

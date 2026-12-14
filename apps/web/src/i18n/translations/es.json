@@ -4,6 +4,10 @@
   "fb3692e31c480e22": "Grabar audio",
   "e5b62c3f63ffccc9": "Adjunta la grabación sin transcribirla cuando el modelo admita audio.",
   "50b334d6f70f8d11": "Audio original",
+  "3d5f302de219d5cf": "Lista de tareas del agente",
+  "9f6c523d5c8281ea": "En curso",
+  "fcd9df5ef50dccf0": "Aún no hay tareas",
+  "d8acf698fe3d4340": [["completed"], " de ", ["total"], " tareas completadas"],
   "58340a699c9ec941": "Chat lateral",
   "80b5e637e4e2b99b": "Los comentarios deben estar vinculados a una línea dentro del diff.",
   "ee478f4526b4ca8f": "Hilo",
@@ -5661,6 +5665,7 @@
   "91c3bfc16eff1f65": "Búsqueda de archivos",
   "eb3d2650a8b6632a": "Búsqueda web",
   "1f04bb13e0cc55da": "Herramienta",
+  "19b5de43dfdebc14": "Herramienta",
   "58f82f7100dc158f": ["Lo detuviste tras ", ["duration"]],
   "78c7ab410041fdc3": "Detuviste esta respuesta",
   "5adf4a9b90f2f182": ["Trabajó durante ", ["duration"]],
@@ -6820,7 +6825,6 @@
   "26561a1523aa23d3": "Cambiar apariencia",
   "5e351fc3c9f2c301": "Mostrar u ocultar el editor de temas",
   "02c340f8d0bb7649": "Actual",
-  "2f385da7651ca4b1": ["Permisos: ", ["label"]],
   "f0d4573b2e03e2a7": "Permisos",
   "6443f220f6574402": ["Vista previa de ", ["path"]],
   "32fc3d65c651252d": "Confirmar acción",
@@ -9808,8 +9812,8 @@
     " para empezar"
   ],
   "99c183d2407cd36d": "Añade un proyecto para empezar",
-  "90f531e74be9f1ea": ["¿Qué construimos en ", ["project"], "?"],
-  "e89f7d6b263386e0": "¿Qué construimos?",
+  "e84c079c2d0c6ca8": ["¿Qué construimos en ", ["project"]],
+  "170fbf46a1c71602": "¿Qué construimos?",
   "2c283e575bd29741": "Multimedia",
   "b03fcaabf3fbb5a4": "Mostrar captura de pantalla",
   "f25f86888fdd2484": "Mostrar JSON de accesibilidad",
@@ -10345,7 +10349,6 @@
   "916d94493a523a44": "Cancelar la edición del mensaje en cola",
   "a9c0add2f73225a3": ["Editar en el cuadro de mensaje (", ["shortcut"], ")"],
   "36a859115a6595f4": "Editar en el cuadro de mensaje",
-  "d636ea8968d17cf4": "Editar mensaje en cola",
   "2dc9aa6d357cd5bd": "Quitar mensaje en cola",
   "c40dd083ef2241c1": "Mostrar menos",
   "a65ef296dab81f1b": [
@@ -15832,9 +15835,6 @@
   "2d88cd7fbd517a40": "Restablecer las animaciones de paneles al valor predeterminado",
   "8e7e8ecec78893de": "Restablecer la identificación del entorno al valor predeterminado",
   "1c5bd1c48e01c189": "Identificación del entorno",
-  "505798f02721ab9f": "Mantén los controles de rama y worktree debajo del cuadro de mensaje después de que empiece un hilo.",
-  "ce581268956c79c1": "Restablecer el contexto del cuadro de mensaje al valor predeterminado",
-  "b5b841f1f227da08": "Mantener visible el contexto del cuadro de mensaje en los hilos activos",
   "23b9335e655cc1be": "Desarchivar",
   "da15b6249d6f5e8c": ["Desarchivar ", ["title"]],
   "ac6cda4a07280973": "No se pudo desarchivar el hilo",
@@ -18996,7 +18996,6 @@
   "fd8f43bc63f03412": "Anulado por",
   "eca8f0f5e82dca02": "Diagnóstico",
   "52057c74d550af7f": "Licencias de código abierto",
-  "473ea76fac6331f3": "Ruta de navegación de ajustes",
   "57943d12141efe5b": "Vista previa de la fuente del prompt",
   "854fe94fefc3a156": "Vista previa de la fuente de la terminal",
   "be28117a8a56a863": "Fuente de la interfaz",
@@ -19080,7 +19079,6 @@
   "f969738f6417c716": "Posponer hasta que se restablezcan los límites",
   "d5110e041bd41b25": "Opciones de posponer",
   "ce4c1599719b5fd0": "Ajuste de línea",
-  "50ae4184e50fc9f0": "Contexto del cuadro de mensaje",
   "5b0e2687bc15a535": "Filas de hilos de la barra lateral",
   "7ab7e47220db2448": "Estado predeterminado de los archivos del diff",
   "705185649eb930eb": "Cambios de espacios en blanco en el diff",
@@ -23580,5 +23578,35 @@
         "stopped": "Se dejó de buscar herramientas de T3"
       }
     ]
-  ]
+  ],
+  "ece602ddecf3c857": [["window"], ": ", "Queda un ", ["remaining"], "%"],
+  "3869294be57c5289": ["Uso de ", ["provider"], ": ", ["summary"]],
+  "9f8b1dc3189467cc": ["Uso de ", ["provider"]],
+  "df7265cb2f9169e1": [["window"], " · exterior"],
+  "9ea1d1211cab585b": [["window"], " · interior"],
+  "06a08896ecaee477": "Más acciones para el mensaje en cola",
+  "202218c66cf95127": "Enviado por T3 Code",
+  "4eeba1a7119fcd24": [["percent"], " % de la ventana de contexto usado"],
+  "a18f083e7568a00a": [["percent"], " % de contexto"],
+  "8b99420a7d03ffa2": ["Ningún proyecto coincide con «", ["query"], "»"],
+  "4f87305b42400b47": "Añádelo desde una carpeta del disco o clónalo.",
+  "0ad6e26fba455611": "Archivos modificados",
+  "a7bda5b74327cc28": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " archivo más"], "other": [["count"], " archivos más"] }
+    ]
+  ],
+  "2db7449e397e6c65": "Volver a la app",
+  "a026e1436e4929a9": "Volver a la app (Esc)",
+  "8a135e63b19b5636": "Ajustes",
+  "ae589d6338e686a9": "Hilo compartido",
+  "d81ba9fd2327157a": "Alguien compartió un hilo contigo. Escribe tu nombre para unirte.",
+  "4ca6604763ab9ec4": "Asignado",
+  "4beca993956cc147": "Actualizado",
+  "8077d6efcae6cf94": "Cargando incidencias",
+  "c7f146548ba91e99": "Prueba con menos palabras o busca por número de incidencia o etiqueta.",
+  "7caf512df95f64c2": "Incluir incidencias cerradas",
+  "5790e92d47208b33": "Pendientes"
 }

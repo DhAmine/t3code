@@ -21,6 +21,7 @@ import { desktopFrontendPlugin } from "./vite/desktopFrontend";
 import { tailwindPlugins } from "./vite/tailwind";
 import { warmBundledDevPlugin } from "./vite/warmBundledDev";
 import { formatAppDisplayName, resolveWebAppStageLabel } from "./src/branding.logic";
+import { forkIconsPlugin } from "./src/fork/icons/vitePlugin";
 
 const repoEnv = loadRepoEnv();
 Object.assign(process.env, repoEnv);
@@ -409,6 +410,8 @@ export default defineConfig(({ command, mode }) => {
     },
     assetsInclude: ["**/*.wasm"],
     plugins: [
+      // Fork: the design's icon set (src/fork/icons) stands in for lucide-react.
+      forkIconsPlugin(),
       bootstrapTitlePlugin(),
       devCompressionPlugin(),
       desktopFrontendPlugin(),

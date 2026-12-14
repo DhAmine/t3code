@@ -29,6 +29,7 @@ import {
 } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
+import { EnvironmentOnlineDot } from "../fork/composer/ComposerContextChips";
 
 interface BranchToolbarEnvironmentSelectorProps {
   autoEnvironmentLabel?: string | undefined;
@@ -97,6 +98,8 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             {activeEnvironment?.label ?? gt`Run on`}
           </span>
         </ComposerContextLabel>
+        {/* Fork: online dot (Figma 14:2). */}
+        <EnvironmentOnlineDot online={activeEnvironment?.online} />
       </span>
     );
     return (
@@ -152,6 +155,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             <SelectValue />
           </span>
         </ComposerContextLabel>
+        {autoEnvironmentLabel ? null : <EnvironmentOnlineDot online={activeEnvironment?.online} />}
       </SharedTooltipTrigger>
       <SelectPopup
         alignItemWithTrigger={false}

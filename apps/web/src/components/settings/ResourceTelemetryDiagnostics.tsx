@@ -172,6 +172,8 @@ function SourceStatusBadge({
   const tone = presentation?.tone ?? sourceStatusTone(status);
   return (
     <span
+      // Fork: Carbon draws healthy sources and meters in greys (Figma 42:2); see tokens.css.
+      data-resource-health={tone}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-3xs font-semibold uppercase tracking-widest",
         tone === "neutral" && "border-border/70 bg-muted/45 text-muted-foreground",
@@ -247,6 +249,7 @@ function IconStat({
         <span className="truncate">{label}</span>
       </div>
       <div
+        data-resource-value=""
         className={cn(
           "mt-2.5 truncate font-mono text-2xl font-semibold tracking-tighter tabular-nums text-foreground",
           tone === "warning" && "text-warning-foreground",
@@ -274,7 +277,10 @@ function AggregateCard({
   const gt = useGT();
   return (
     <div className="relative overflow-hidden border-t border-border/60 px-4 py-4 first:border-t-0 md:border-t-0 md:border-l md:first:border-l-0 sm:px-5">
-      <span className={cn("absolute inset-x-5 top-0 h-0.5 rounded-full opacity-75", accentClass)} />
+      <span
+        data-resource-accent=""
+        className={cn("absolute inset-x-5 top-0 h-0.5 rounded-full opacity-75", accentClass)}
+      />
       <div className="flex items-center justify-between gap-3">
         <div className="text-3xs font-semibold uppercase tracking-widest text-muted-foreground/75">
           {label}
@@ -305,7 +311,10 @@ function MetricPair({ label, value }: { label: string; value: string }) {
       <div className="text-3xs font-semibold uppercase tracking-widest text-muted-foreground/45">
         {label}
       </div>
-      <div className="truncate font-mono text-xs font-medium tabular-nums text-foreground/90">
+      <div
+        data-resource-value=""
+        className="truncate font-mono text-xs font-medium tabular-nums text-foreground/90"
+      >
         {value}
       </div>
     </div>
@@ -1097,6 +1106,7 @@ function ResourceTelemetryDiagnosticsBody({
             </div>
             <div className="flex items-center gap-2 text-3xs text-muted-foreground/65">
               <span
+                data-resource-live={snapshot && snapshot.sampleIntervalMs > 0 ? "" : undefined}
                 className={cn(
                   "size-1.5 rounded-full",
                   snapshot && snapshot.sampleIntervalMs > 0

@@ -1799,26 +1799,12 @@ function CheckoutGitActionsControl({
               <span
                 role="group"
                 aria-label={gt`${{ additions: changesTotals.insertions }} additions, ${{ deletions: changesTotals.deletions }} deletions`}
-                className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums"
+                className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 tabular-nums"
               >
-                <span
-                  aria-hidden="true"
-                  className={
-                    changesTotals.insertions
-                      ? "text-diff-addition-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
+                <span aria-hidden="true" className="text-secondary-foreground">
                   +{formatDiffCount(changesTotals.insertions)}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={
-                    changesTotals.deletions
-                      ? "text-diff-deletion-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
+                <span aria-hidden="true" className="text-muted-foreground">
                   -{formatDiffCount(changesTotals.deletions)}
                 </span>
               </span>

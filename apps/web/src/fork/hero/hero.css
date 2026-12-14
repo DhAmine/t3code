@@ -1,0 +1,30 @@
+/*
+ * New-thread backdrop: a soft wash with a dot grid that fades out downwards. Static gradients
+ * stand in for the design's 1 MB SVG dot field; nothing animates, so nothing repaints.
+ */
+[data-hero-backdrop] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 28.75rem;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--foreground) 5%, transparent),
+    color-mix(in srgb, var(--foreground) 2%, transparent) 54%,
+    transparent
+  );
+}
+
+[data-hero-backdrop]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--foreground) 16%, transparent) 0.75px,
+    transparent 1.1px
+  );
+  background-size: 8px 8px;
+  mask-image: linear-gradient(to bottom, black, rgb(0 0 0 / 30%) 40%, transparent 65%);
+}

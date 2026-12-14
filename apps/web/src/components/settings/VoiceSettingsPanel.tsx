@@ -472,9 +472,9 @@ function DictionaryEditor(props: {
                     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                     if (event.key === "Escape") {
                       event.stopPropagation();
-                      // Unmounting the focused input lets the dialog move focus to a control whose
-                      // tooltip would swallow the next Esc; the surface keeps Esc closing Settings.
-                      event.currentTarget.closest<HTMLElement>("[data-app-modal]")?.focus();
+                      // Unmounting the focused input lets focus fall to a control to a control whose
+                      // tooltip would swallow the next Esc; the page keeps Esc closing Settings.
+                      event.currentTarget.closest<HTMLElement>("[data-settings-page]")?.focus();
                       setAliasDraft(null);
                     }
                     if (event.key !== "Enter") return;

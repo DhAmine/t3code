@@ -1484,7 +1484,8 @@ function BrowserKeybindingNotice() {
         delay={200}
         render={
           <Button size="icon-micro" variant="ghost-muted" aria-label={message}>
-            <TriangleAlertIcon className="size-3.5 text-warning" />
+            {/* Fork: a theme can tone this icon down (fork/theme/tokens.css). */}
+            <TriangleAlertIcon data-settings-unavailable-icon className="size-3.5 text-warning" />
           </Button>
         }
       />

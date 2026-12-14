@@ -33,6 +33,8 @@ import {
   LayersIcon,
   PenLineIcon,
   Plug2Icon,
+  RefreshCwIcon,
+  TriangleAlertIcon,
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
@@ -50,7 +52,12 @@ import {
 
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
-import { IssueRow, type IssueRowTarget } from "~/components/issue/IssueRow";
+import {
+  IssueListGhost,
+  IssueListHeader,
+  IssueRow,
+  type IssueRowTarget,
+} from "~/components/issue/IssueRow";
 import {
   issuePanelReference,
   useIssueIntentPrefetch,
@@ -63,7 +70,6 @@ import {
 import { IssueGlyph, issueTrackerPresentation } from "~/components/issue/issuePresentation";
 import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDetailPanel";
 import { PullRequestMarkdownPanelContext } from "~/components/pullRequest/PullRequestMarkdown";
-import { PullRequestListGhost } from "~/components/pullRequest/PullRequestGhosts";
 import {
   PullRequestFilterOptionIcon,
   pullRequestProjectKey,
@@ -84,7 +90,8 @@ import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
-import { Separator } from "~/components/ui/separator";
+import { Alert, AlertAction, AlertDescription } from "~/components/ui/alert";
+import { cn } from "~/lib/utils";
 import {
   Empty,
   EmptyContent,
@@ -593,6 +600,15 @@ export function IssuesPage() {
 
   const showTracker = groups.length > 1;
   const noneAnswered = list.answers.length === 0;
+  const noMatches =
+    debouncedQuery.length > 0 &&
+    groups.every(
+      (group) =>
+        group.tracker.configured &&
+        group.rows.length === 0 &&
+        group.errors.length === 0 &&
+        group.more.length === 0,
+    );
 
   const listBody: ReactNode = !issuesSupported ? (
     <PullRequestsUnavailableState
@@ -600,7 +616,7 @@ export function IssuesPage() {
       error={gt`Update this environment's T3 Code server to browse issues.`}
     />
   ) : noneAnswered && list.isPending ? (
-    <PullRequestListGhost />
+    <IssueListGhost />
   ) : noneAnswered && list.error ? (
     <PullRequestsUnavailableState
       error={list.error}
@@ -638,112 +654,151 @@ export function IssuesPage() {
       </EmptyHeader>
     </Empty>
   ) : (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       {list.error ? (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-surface px-3 py-2 text-xs">
-          <span>
-            <T>
-              <Var>{list.error}</Var> Showing the issues that loaded.
-            </T>
-          </span>
-          <Button size="xs" variant="outline" onClick={list.retry}>
-            <T>Retry</T>
-          </Button>
-        </div>
+        <Alert variant="error" size="compact" className="mb-2.5">
+          <TriangleAlertIcon aria-hidden />
+          <AlertDescription>
+            <span>
+              <T>
+                <Var>{list.error}</Var> Showing the issues that loaded.
+              </T>
+            </span>
+          </AlertDescription>
+          <AlertAction>
+            <Button size="xs" variant="outline" onClick={list.retry}>
+              <T>Retry</T>
+            </Button>
+          </AlertAction>
+        </Alert>
       ) : null}
-      {groups.map((group) => {
-        const presentation = issueTrackerPresentation(group.tracker.tracker);
-        const showScope = new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
-        return (
-          <section key={issueTrackerKey(group.tracker)} className="flex flex-col gap-1">
-            <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap px-3 text-xs font-medium text-muted-foreground">
-              <presentation.Icon aria-hidden className="size-3.5 shrink-0" />
-              <span className="shrink-0">{presentation.providerName}</span>
-              <span className="min-w-0 truncate font-normal">
-                {presentation.providerName.toLowerCase() !== group.tracker.host
-                  ? `· ${group.tracker.host} `
-                  : null}
-                ·{" "}
-                {gt`${plural(
-                  { count: group.tracker.projectCount },
-                  {
-                    one: part`${{ count: group.tracker.projectCount }} project`,
-                    other: part`${{ count: group.tracker.projectCount }} projects`,
-                  },
-                )}`}
-              </span>
-            </h2>
-            {!group.tracker.configured ? (
-              <p className="px-3 text-sm text-muted-foreground">
-                {group.tracker.detail === null
-                  ? gt`This tracker cannot be read right now.`
-                  : issueTrackerDetailText(group.tracker.detail, resolve)}
-              </p>
-            ) : null}
-            {group.errors.map((error) => (
-              <p
-                key={`${error.environmentId}:${error.projectTitle}`}
-                className="px-3 text-xs text-destructive"
-              >
-                {error.projectTitle}: {error.message}
-              </p>
-            ))}
-            {group.tracker.configured && group.rows.length === 0 && group.errors.length === 0 ? (
-              <p className="px-3 text-sm text-muted-foreground">
-                {debouncedQuery ? (
-                  <T>Nothing matches that.</T>
-                ) : (
-                  <T>No issues under these filters.</T>
-                )}
-              </p>
-            ) : null}
-            {group.rows.map((row, index) => {
-              return (
-                <Fragment key={`${row.environmentId}:${issueEntryKey(row)}`}>
-                  {index > 0 ? <Separator /> : null}
-                  <IssueRow
-                    entry={row}
-                    selected={row === panelListEntry}
-                    showScope={showScope}
-                    showTracker={showTracker}
-                    {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
-                      ? { environmentLabel: environmentLabels.get(row.environmentId) }
-                      : {})}
-                    onSelect={selectEntry}
-                    onIntent={prefetchEntry}
-                  />
-                </Fragment>
-              );
-            })}
-            {group.more.map((environmentId) => {
-              const page = held.get(environmentId);
-              const moreFailure = page ? issueMoreFailureForHost(page, group.tracker.host) : null;
-              return (
-                <Fragment key={environmentId}>
-                  {moreFailure === null ? null : (
-                    <p className="px-3 text-xs text-destructive">{moreFailure}</p>
+      <IssueListHeader />
+      {noMatches ? (
+        <Empty>
+          <EmptyMedia variant="icon">
+            <RefreshCwIcon />
+          </EmptyMedia>
+          <EmptyHeader>
+            <EmptyTitle>
+              <T>Nothing matches that.</T>
+            </EmptyTitle>
+            <EmptyDescription>{gt`Try fewer words, or search by issue number or label.`}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent className="flex-row justify-center">
+            <Button variant="outline" size="sm" onClick={() => updateSearch({ q: undefined })}>
+              {gt`Clear search`}
+            </Button>
+            {search.status === "all" ? null : (
+              <Button variant="outline" size="sm" onClick={() => updateSearch({ status: "all" })}>
+                {gt`Include closed issues`}
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
+      ) : null}
+      {noMatches
+        ? null
+        : groups.map((group) => {
+            const presentation = issueTrackerPresentation(group.tracker.tracker);
+            const showScope = new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
+            return (
+              <section key={issueTrackerKey(group.tracker)} className="flex flex-col">
+                <h2
+                  className={cn(
+                    "min-w-0 items-center gap-1.5 whitespace-nowrap border-b border-input px-5 py-2 text-2xs font-medium text-muted-foreground",
+                    showTracker || !group.tracker.configured ? "flex" : "sr-only",
                   )}
-                  <Button
-                    size="sm"
-                    variant="ghost-muted"
-                    className="self-start"
-                    disabled={loadingMore !== null}
-                    onClick={() => void loadMore(environmentId, group.tracker.host)}
+                >
+                  <presentation.Icon aria-hidden className="size-3.5 shrink-0" />
+                  <span className="shrink-0">{presentation.providerName}</span>
+                  <span className="min-w-0 truncate font-normal">
+                    {presentation.providerName.toLowerCase() !== group.tracker.host
+                      ? `· ${group.tracker.host} `
+                      : null}
+                    ·{" "}
+                    {gt`${plural(
+                      { count: group.tracker.projectCount },
+                      {
+                        one: part`${{ count: group.tracker.projectCount }} project`,
+                        other: part`${{ count: group.tracker.projectCount }} projects`,
+                      },
+                    )}`}
+                  </span>
+                </h2>
+                {!group.tracker.configured ? (
+                  <p className="px-5 py-2.5 text-xs text-muted-foreground">
+                    {group.tracker.detail === null
+                      ? gt`This tracker cannot be read right now.`
+                      : issueTrackerDetailText(group.tracker.detail, resolve)}
+                  </p>
+                ) : null}
+                {group.errors.map((error) => (
+                  <p
+                    key={`${error.environmentId}:${error.projectTitle}`}
+                    className="px-5 py-2 text-xs text-destructive"
                   >
-                    {loadingMore === `${environmentId} ${group.tracker.host}` ? (
-                      <T>Loading…</T>
-                    ) : moreFailure === null ? (
-                      <T>Load more</T>
+                    {error.projectTitle}: {error.message}
+                  </p>
+                ))}
+                {group.tracker.configured &&
+                group.rows.length === 0 &&
+                group.errors.length === 0 ? (
+                  <p className="px-5 py-2.5 text-xs text-muted-foreground">
+                    {debouncedQuery ? (
+                      <T>Nothing matches that.</T>
                     ) : (
-                      <T>Retry</T>
+                      <T>No issues under these filters.</T>
                     )}
-                  </Button>
-                </Fragment>
-              );
-            })}
-          </section>
-        );
-      })}
+                  </p>
+                ) : null}
+                {group.rows.map((row) => {
+                  return (
+                    <IssueRow
+                      key={`${row.environmentId}:${issueEntryKey(row)}`}
+                      entry={row}
+                      selected={row === panelListEntry}
+                      showScope={showScope}
+                      showTracker={showTracker}
+                      {...(capableEnvironments.length > 1 &&
+                      environmentLabels.has(row.environmentId)
+                        ? { environmentLabel: environmentLabels.get(row.environmentId) }
+                        : {})}
+                      onSelect={selectEntry}
+                      onIntent={prefetchEntry}
+                    />
+                  );
+                })}
+                {group.more.map((environmentId) => {
+                  const page = held.get(environmentId);
+                  const moreFailure = page
+                    ? issueMoreFailureForHost(page, group.tracker.host)
+                    : null;
+                  return (
+                    <Fragment key={environmentId}>
+                      {moreFailure === null ? null : (
+                        <p className="px-5 pt-2 text-xs text-destructive">{moreFailure}</p>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost-muted"
+                        className="mx-3 mt-1 self-start"
+                        disabled={loadingMore !== null}
+                        onClick={() => void loadMore(environmentId, group.tracker.host)}
+                      >
+                        {loadingMore === `${environmentId} ${group.tracker.host}` ? (
+                          <T>Loading…</T>
+                        ) : moreFailure === null ? (
+                          <T>Load more</T>
+                        ) : (
+                          <T>Retry</T>
+                        )}
+                      </Button>
+                    </Fragment>
+                  );
+                })}
+              </section>
+            );
+          })}
     </div>
   );
 

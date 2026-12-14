@@ -5,7 +5,15 @@ import type { IssueState } from "@t3tools/contracts";
 
 import { useState } from "react";
 
+import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
+
+import { figmaIcon } from "../icons/figmaIcon";
+import typeBug from "../icons/figma/type-bug.svg?raw";
+import typeIncident from "../icons/figma/type-incident.svg?raw";
+import typeStory from "../icons/figma/type-story.svg?raw";
+import priorityHighest from "../icons/figma/priority-highest.svg?raw";
+import priorityMedium from "../icons/figma/priority-medium.svg?raw";
 
 import { stageOf, type JiraStage } from "./jiraBoard.logic";
 
@@ -27,6 +35,19 @@ const FALLBACK_TYPE: Glyph = {
   fill: "#8590A2",
   path: "M8 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
 };
+
+/** The design's own type glyphs, tinted by status token; they win over Jira's site icons. */
+const DESIGN_TYPES: ReadonlyArray<readonly [RegExp, ReturnType<typeof figmaIcon>, string]> = [
+  [/bug|defect/i, figmaIcon("JiraTypeBug", typeBug), "text-status-danger"],
+  [/incident/i, figmaIcon("JiraTypeIncident", typeIncident), "text-status-danger"],
+  [/story/i, figmaIcon("JiraTypeStory", typeStory), "text-status-success"],
+];
+
+/** The design draws only these priorities; the rest keep Jira's marks. */
+const DESIGN_PRIORITIES: ReadonlyArray<readonly [RegExp, ReturnType<typeof figmaIcon>]> = [
+  [/highest|blocker|critical|urgent/i, figmaIcon("JiraPriorityHighest", priorityHighest)],
+  [/^(medium|normal)$/i, figmaIcon("JiraPriorityMedium", priorityMedium)],
+];
 
 function typeGlyph(name: string): Glyph {
   return TYPES.find(([pattern]) => pattern.test(name))?.[1] ?? FALLBACK_TYPE;
@@ -75,6 +96,13 @@ export function JiraIssueTypeIcon({
   iconUrl?: string | undefined;
   className?: string;
 }) {
+  const design = DESIGN_TYPES.find(([pattern]) => pattern.test(name));
+  if (design) {
+    const [, Glyph, tone] = design;
+    return (
+      <Glyph role="img" aria-label={name} className={cn("size-4 shrink-0", tone, className)} />
+    );
+  }
   return (
     <JiraSiteIcon
       iconUrl={iconUrl}
@@ -133,6 +161,16 @@ export function JiraPriorityIcon({
   iconUrl?: string | undefined;
   className?: string;
 }) {
+  const Design = DESIGN_PRIORITIES.find(([pattern]) => pattern.test(name))?.[1];
+  if (Design) {
+    return (
+      <Design
+        role="img"
+        aria-label={`${name} priority`}
+        className={cn("size-4 shrink-0", className)}
+      />
+    );
+  }
   return (
     <JiraSiteIcon
       iconUrl={iconUrl}
@@ -165,13 +203,13 @@ function DrawnPriorityIcon({ name, className }: { name: string; className?: stri
   );
 }
 
-const STAGE_PILL: Record<JiraStage, string> = {
-  todo: "bg-muted text-foreground",
-  "in-progress": "bg-blue-500/15 text-blue-600 dark:text-blue-300",
-  done: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-};
+const STAGE_TONE = {
+  todo: "neutral",
+  "in-progress": "progress",
+  done: "success",
+} as const satisfies Record<JiraStage, string>;
 
-/** The status as Jira colours it: grey to do, blue in progress, green done. */
+/** The status in the design's tones: neutral to do, violet in progress, green done. */
 export function JiraStatusPill({
   state,
   className,
@@ -180,14 +218,12 @@ export function JiraStatusPill({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex max-w-44 items-center truncate rounded-md px-1.5 py-0.5 text-xs font-medium",
-        STAGE_PILL[stageOf(state as IssueState)],
-        className,
-      )}
+    <Badge
+      variant={STAGE_TONE[stageOf(state as IssueState)]}
+      className={cn("max-w-44", className)}
+      title={state.name}
     >
-      {state.name}
-    </span>
+      <span className="min-w-0 truncate">{state.name}</span>
+    </Badge>
   );
 }

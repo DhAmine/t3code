@@ -1,13 +1,22 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
-import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Link, Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
-import { RotateCcwIcon } from "lucide-react";
+import { ArrowLeftIcon, RotateCcwIcon } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { cn } from "../lib/utils";
 import { useSettingsRestore } from "../components/settings/SettingsPanels";
 
-import { AppRouteModal, AppRouteModalClose } from "../components/AppRouteModal";
-import { SettingsBreadcrumb } from "../components/settings/SettingsBreadcrumb";
+import { isElectron } from "../env";
+import { useCloseAppModal } from "../components/sidebar/mainAppLocation";
+import { closeOpenPopups } from "../components/ui/open-popups";
+import { SidebarInset } from "../components/ui/sidebar";
+import { BrandMark } from "../fork/shell/BrandMark";
+import { useSettingsNav } from "../fork/shell/settingsNav";
+import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
+import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
+import { registerCommands } from "../shortcuts/dispatcher";
+import { SettingsPageTitle } from "../components/settings/SettingsPageTitle";
 import { SettingsSidebarNav } from "../components/settings/SettingsSidebarNav";
 import {
   SettingsScopeProvider,
@@ -141,8 +150,66 @@ function SettingsScopeBoundary({ pathname, children }: { pathname: string; child
   return children;
 }
 
+const SETTINGS_JUNCTION_CLASS = "pointer-events-none absolute left-0 z-10 hidden size-3.5 md:block";
+const JUNCTION_TOP = {
+  background:
+    "radial-gradient(circle at 100% 100%, transparent 14px, var(--toolbar-background) 14.5px)",
+};
+const JUNCTION_BOTTOM = {
+  background:
+    "radial-gradient(circle at 100% 0, transparent 14px, var(--toolbar-background) 14.5px)",
+};
+
+// Open popups and dialogs own Esc; Settings only takes it when nothing else is open.
+const SETTINGS_ESCAPE_BLOCKERS =
+  '[role="dialog"], [aria-modal="true"], [data-slot$="popup"], [data-context-menu="true"], [data-keybinding-capture]';
+
+function blurFocusedWithin(container: HTMLElement | null) {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && container?.contains(focused)) focused.blur();
+}
+
+function SettingsBackButton({ onBack }: { onBack: () => void }) {
+  const gt = useGT();
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-label={gt`Back to app`}
+          className="[-webkit-app-region:no-drag]"
+          onClick={onBack}
+        />
+      }
+      label={<T>Back to app (Esc)</T>}
+      side="bottom"
+    >
+      <ArrowLeftIcon />
+      <T>Back</T>
+    </SharedTooltipTrigger>
+  );
+}
+
+// Fork: the brand mark sits where it does over the thread sidebar, 7px left of centre (Figma 44:2).
+function SettingsBrand() {
+  const gt = useGT();
+  return (
+    <div className="-ms-(--workspace-gutter-start) hidden w-64 shrink-0 justify-center pe-3.5 md:flex">
+      <Link
+        aria-label={gt`T3 Code home`}
+        className="flex h-7 items-center rounded-md px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset [-webkit-app-region:no-drag]"
+        to="/"
+      >
+        <BrandMark className="size-5 shrink-0" />
+      </Link>
+    </div>
+  );
+}
+
 function SettingsContentLayout() {
   const gt = useGT();
+  const { open: navOpen } = useSettingsNav();
   const contentArea = workspaceAreaProps("settings", 1, gt`Settings content`);
   const navPathname = useLocation({ select: (location) => location.pathname });
   const pathname = useRenderedSettingsPathname();
@@ -154,21 +221,83 @@ function SettingsContentLayout() {
       ? environment?.environmentId
       : JSON.stringify(search);
   const [restoreSignal, setRestoreSignal] = useState(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const closeAppModal = useCloseAppModal();
+  // Leaving unmounts a focused field without a blur, so commit-on-blur rows would drop what
+  // was typed. Blur first so they commit.
+  const leaveSettings = () => {
+    blurFocusedWithin(pageRef.current);
+    void closeAppModal();
+  };
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- popups opened before a keyboard shortcut opened Settings would stay drawn over it
+  useEffect(closeOpenPopups, []);
+  // A navigation away (Back, a rail entry) unmounts a focused field during a commit, when React
+  // no longer delivers its blur. Blur text fields before the navigation renders.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- router listener that blurs a field before navigation unmounts it
+  useEffect(
+    () =>
+      router.subscribe("onBeforeLoad", ({ pathChanged }) => {
+        if (pathChanged && document.activeElement?.matches("input, textarea, [contenteditable]")) {
+          blurFocusedWithin(pageRef.current);
+        }
+      }),
+    [router],
+  );
+  // Esc returns to the page Settings was opened from, as it did when Settings was a modal.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers the page's Esc command with the shortcut dispatcher
+  useEffect(
+    () =>
+      registerCommands(
+        {},
+        {
+          observe: (event, consumed) => {
+            if (consumed || event.repeat || event.isComposing || event.key !== "Escape") return;
+            if (document.querySelector(SETTINGS_ESCAPE_BLOCKERS)) return;
+            event.preventDefault();
+            blurFocusedWithin(pageRef.current);
+            void closeAppModal();
+          },
+        },
+      ),
+    [closeAppModal],
+  );
 
   return (
-    <AppRouteModal label={gt`Settings`}>
-      <div className="relative flex min-h-0 flex-1">
-        <SettingsSidebarNav pathname={navPathname} />
-        <div {...contentArea} className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <header className="flex h-12 shrink-0 items-center gap-3 border-b ps-5 pe-2">
-            <SettingsBreadcrumb pathname={pathname} />
-            <div className="ms-auto flex shrink-0 items-center gap-1">
-              {pathname === "/settings/general" ? (
-                <RestoreDeviceDefaultsButton
-                  onRestored={() => setRestoreSignal((value) => value + 1)}
-                />
-              ) : null}
-              <AppRouteModalClose />
+    <SidebarInset className="h-dvh min-h-0 overflow-hidden">
+      <WorkspacePageHeader electron={isElectron}>
+        {navOpen ? <SettingsBrand /> : null}
+        <SettingsBackButton onBack={leaveSettings} />
+      </WorkspacePageHeader>
+      <div
+        ref={pageRef}
+        tabIndex={-1}
+        data-settings-page=""
+        className="relative flex min-h-0 flex-1 outline-none"
+      >
+        {/* The page surface meets the rail and top band in rounded corners (Figma 44:341). */}
+        <span aria-hidden className={cn(SETTINGS_JUNCTION_CLASS, "top-0")} style={JUNCTION_TOP} />
+        <span
+          aria-hidden
+          className={cn(SETTINGS_JUNCTION_CLASS, "bottom-0")}
+          style={JUNCTION_BOTTOM}
+        />
+        {/* Fork: the sidebar toggle collapses the settings nav on desktop, apart from the thread sidebar. */}
+        <div className={cn("contents", !navOpen && "md:hidden")}>
+          <SettingsSidebarNav pathname={navPathname} />
+        </div>
+        <div {...contentArea} className="flex min-h-0 min-w-0 flex-1 flex-col md:bg-card">
+          <header className="shrink-0">
+            <div className="mx-auto flex h-12 w-full max-w-4xl items-center gap-3 px-5 sm:px-6 md:h-18">
+              <SettingsPageTitle pathname={pathname} />
+              <div className="ms-auto flex shrink-0 items-center gap-1">
+                {pathname === "/settings/general" ? (
+                  <RestoreDeviceDefaultsButton
+                    onRestored={() => setRestoreSignal((value) => value + 1)}
+                  />
+                ) : null}
+              </div>
             </div>
           </header>
           <div key={`${contentScopeKey}:${restoreSignal}`} className="min-h-0 flex flex-1 flex-col">
@@ -178,7 +307,7 @@ function SettingsContentLayout() {
           </div>
         </div>
       </div>
-    </AppRouteModal>
+    </SidebarInset>
   );
 }
 

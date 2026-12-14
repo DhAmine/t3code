@@ -158,6 +158,8 @@ export function ConnectDeviceApprovalSettings({
                 <Button
                   size="xs"
                   variant="destructive-outline"
+                  // Fork: Carbon draws revoke actions grey until hovered (Figma 35:2).
+                  data-settings-revoke=""
                   disabled={!canWrite || busy}
                   onClick={() =>
                     requestRevoke(gt`Revoke ${{ name: connectDeviceName(device, resolve) }}?`, () =>

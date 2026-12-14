@@ -4,7 +4,10 @@ import { GUEST_PAGE_PATH } from "../../guestPage";
 import { withoutAssistantCitationHash } from "../../lib/assistantCitationNavigation";
 import { resolveThreadRouteTarget, type ThreadRouteTarget } from "../../threadRoutes";
 
-/** Settings and Usage open as modals over the last main-app view. */
+/**
+ * Settings and Usage: pages that lead back to the last main-app view. Usage opens as a modal
+ * over it; Settings is a page of its own (`isSettingsPage`).
+ */
 export function isAppModalPage(pathname: string) {
   return (
     pathname === "/settings" ||
@@ -12,6 +15,10 @@ export function isAppModalPage(pathname: string) {
     pathname === "/usage" ||
     pathname === "/usage/"
   );
+}
+
+export function isSettingsPage(pathname: string) {
+  return pathname === "/settings" || pathname.startsWith("/settings/");
 }
 
 export function isSidebarUtilityPage(pathname: string) {

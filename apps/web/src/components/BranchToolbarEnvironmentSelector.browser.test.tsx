@@ -159,3 +159,38 @@ it("pins from an open selector without selecting or jumping rows, then reorders 
   await trigger.click();
   await expect.poll(optionLabels).toEqual(["Studio", "This machine", "VPS"]);
 });
+
+it("marks the chosen machine online or offline next to its name", async () => {
+  const environments = (online: boolean): readonly EnvironmentOption[] => [
+    {
+      environmentId: STUDIO,
+      projectId: ProjectId.make("project-studio"),
+      label: "Studio",
+      machine: "desktop",
+      isPrimary: false,
+      online,
+    },
+  ];
+  await using screen = await render(
+    <BranchToolbarEnvironmentSelector
+      envLocked={false}
+      environmentId={STUDIO}
+      availableEnvironments={environments(false)}
+      onEnvironmentChange={() => {}}
+    />,
+    { router: false },
+  );
+
+  const dot = () => document.querySelector("[data-environment-online]");
+  await expect.poll(() => dot()?.getAttribute("data-environment-online")).toBe("false");
+
+  await screen.rerender(
+    <BranchToolbarEnvironmentSelector
+      envLocked={false}
+      environmentId={STUDIO}
+      availableEnvironments={environments(true)}
+      onEnvironmentChange={() => {}}
+    />,
+  );
+  await expect.poll(() => dot()?.getAttribute("data-environment-online")).toBe("true");
+});

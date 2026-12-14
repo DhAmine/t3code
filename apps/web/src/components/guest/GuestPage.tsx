@@ -53,6 +53,7 @@ import type { TimelineRow } from "../chat/timelineRowContext";
 import { GuestHtmlRender } from "./GuestHtmlRender";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 import {
   applyGuestStreamEvent,
   formatGuestExpiry,
@@ -406,34 +407,41 @@ function NameForm({
     else setError(failure);
   };
   return (
-    <form className="m-auto flex w-full max-w-xs flex-col gap-3 p-6" onSubmit={submit}>
-      <h1 className="text-base font-medium">
-        <T>Join a shared thread</T>
-      </h1>
-      <label className="flex flex-col gap-1.5 text-sm" htmlFor="guest-name">
-        {gt`Your name`}
-        <Input
-          id="guest-name"
-          autoFocus
-          autoComplete="name"
-          dir="auto"
-          maxLength={GUEST_NAME_MAX_LENGTH}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
-      {error !== null ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      <Button type="submit" disabled={submitting || name.trim() === ""}>
-        <T context="verb, join a shared thread">Join</T>
-      </Button>
-      <p className="text-xs text-muted-foreground">
-        <T>The owner sees your name and approves each message before the agent gets it.</T>
-      </p>
-    </form>
+    <StandalonePage>
+      <StandalonePageHeader
+        context={gt`Shared thread`}
+        title={<T>Join a shared thread</T>}
+        description={gt`Someone shared a thread with you. Enter your name to join it.`}
+      />
+      <form className="mt-6 flex flex-col items-start gap-4" onSubmit={submit}>
+        <label className="flex w-full flex-col gap-1.5 text-xs font-medium" htmlFor="guest-name">
+          {gt`Your name`}
+          <Input
+            id="guest-name"
+            autoFocus
+            autoComplete="name"
+            dir="auto"
+            maxLength={GUEST_NAME_MAX_LENGTH}
+            placeholder={gt`Your name`}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        {error !== null ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <div className="flex flex-col items-start gap-3">
+          <Button type="submit" disabled={submitting || name.trim() === ""}>
+            <T context="verb, join a shared thread">Join</T>
+          </Button>
+          <p className="text-2xs text-muted-foreground">
+            <T>The owner sees your name and approves each message before the agent gets it.</T>
+          </p>
+        </div>
+      </form>
+    </StandalonePage>
   );
 }
 

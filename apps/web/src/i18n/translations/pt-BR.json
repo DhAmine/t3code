@@ -4,6 +4,10 @@
   "fb3692e31c480e22": "Gravar áudio",
   "e5b62c3f63ffccc9": "Anexe a gravação sem transcrevê-la quando o modelo aceitar áudio.",
   "50b334d6f70f8d11": "Áudio original",
+  "3d5f302de219d5cf": "Lista de tarefas do agente",
+  "9f6c523d5c8281ea": "Em andamento",
+  "fcd9df5ef50dccf0": "Nenhuma tarefa ainda",
+  "d8acf698fe3d4340": [["completed"], " de ", ["total"], " tarefas concluídas"],
   "58340a699c9ec941": "Chat paralelo",
   "80b5e637e4e2b99b": "Os comentários devem estar vinculados a uma linha dentro do diff.",
   "ee478f4526b4ca8f": "Thread",
@@ -5667,6 +5671,7 @@
   "91c3bfc16eff1f65": "Pesquisa de arquivos",
   "eb3d2650a8b6632a": "Pesquisa na web",
   "1f04bb13e0cc55da": "Ferramenta",
+  "19b5de43dfdebc14": "Ferramenta",
   "58f82f7100dc158f": ["Você parou após ", ["duration"]],
   "78c7ab410041fdc3": "Você parou esta resposta",
   "5adf4a9b90f2f182": ["Trabalhou por ", ["duration"]],
@@ -6827,7 +6832,6 @@
   "26561a1523aa23d3": "Mudar aparência",
   "5e351fc3c9f2c301": "Alternar editor de temas",
   "02c340f8d0bb7649": "Atual",
-  "2f385da7651ca4b1": ["Permissões: ", ["label"]],
   "f0d4573b2e03e2a7": "Permissões",
   "6443f220f6574402": ["Pré-visualizar ", ["path"]],
   "32fc3d65c651252d": "Confirmar ação",
@@ -9848,8 +9852,8 @@
     " para começar"
   ],
   "99c183d2407cd36d": "Adicione um projeto para começar",
-  "90f531e74be9f1ea": ["O que vamos construir em ", ["project"], "?"],
-  "e89f7d6b263386e0": "O que vamos construir?",
+  "e84c079c2d0c6ca8": ["O que vamos construir em ", ["project"]],
+  "170fbf46a1c71602": "O que vamos construir?",
   "2c283e575bd29741": "Mídia",
   "b03fcaabf3fbb5a4": "Mostrar captura de tela",
   "f25f86888fdd2484": "Mostrar JSON de acessibilidade",
@@ -10386,7 +10390,6 @@
   "916d94493a523a44": "Cancelar a edição da mensagem na fila",
   "a9c0add2f73225a3": ["Editar no editor de mensagens (", ["shortcut"], ")"],
   "36a859115a6595f4": "Editar no editor de mensagens",
-  "d636ea8968d17cf4": "Editar mensagem na fila",
   "2dc9aa6d357cd5bd": "Remover mensagem da fila",
   "c40dd083ef2241c1": "Mostrar menos",
   "a65ef296dab81f1b": [
@@ -15872,9 +15875,6 @@
   "2d88cd7fbd517a40": "Redefinir as animações do painel para o padrão",
   "8e7e8ecec78893de": "Redefinir a identificação do ambiente para o padrão",
   "1c5bd1c48e01c189": "Identificação do ambiente",
-  "505798f02721ab9f": "Mantém os controles de branch e worktree abaixo do editor de mensagens depois que a thread começa.",
-  "ce581268956c79c1": "Redefinir o contexto do editor de mensagens para o padrão",
-  "b5b841f1f227da08": "Manter o contexto do editor de mensagens visível nas threads ativas",
   "23b9335e655cc1be": "Desarquivar",
   "da15b6249d6f5e8c": ["Desarquivar ", ["title"]],
   "ac6cda4a07280973": "Falha ao desarquivar a thread",
@@ -19027,7 +19027,6 @@
   "fd8f43bc63f03412": "Substituído por",
   "eca8f0f5e82dca02": "Diagnóstico",
   "52057c74d550af7f": "Licenças de código aberto",
-  "473ea76fac6331f3": "Trilha de navegação das configurações",
   "57943d12141efe5b": "Pré-visualização da fonte do prompt",
   "854fe94fefc3a156": "Pré-visualização da fonte do terminal",
   "be28117a8a56a863": "Fonte da interface",
@@ -19111,7 +19110,6 @@
   "f969738f6417c716": "Adiar até os limites serem redefinidos",
   "d5110e041bd41b25": "Opções de adiamento",
   "ce4c1599719b5fd0": "Quebra de linha",
-  "50ae4184e50fc9f0": "Contexto do editor de mensagens",
   "5b0e2687bc15a535": "Linhas de thread da barra lateral",
   "7ab7e47220db2448": "Estado padrão dos arquivos no diff",
   "705185649eb930eb": "Alterações de espaço em branco no diff",
@@ -23589,5 +23587,35 @@
         "stopped": "Parou de pesquisar ferramentas do T3"
       }
     ]
-  ]
+  ],
+  "ece602ddecf3c857": [["window"], ": ", ["remaining"], "% restante"],
+  "3869294be57c5289": ["Uso de ", ["provider"], ": ", ["summary"]],
+  "9f8b1dc3189467cc": ["Uso de ", ["provider"]],
+  "df7265cb2f9169e1": [["window"], " · externo"],
+  "9ea1d1211cab585b": [["window"], " · interno"],
+  "06a08896ecaee477": "Mais ações para a mensagem na fila",
+  "202218c66cf95127": "Enviado pelo T3 Code",
+  "4eeba1a7119fcd24": [["percent"], "% da janela de contexto usada"],
+  "a18f083e7568a00a": [["percent"], "% de contexto"],
+  "8b99420a7d03ffa2": ["Nenhum projeto corresponde a “", ["query"], "”"],
+  "4f87305b42400b47": "Adicione a partir de uma pasta no disco ou clone-o.",
+  "0ad6e26fba455611": "Arquivos alterados",
+  "a7bda5b74327cc28": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " arquivo a mais"], "other": [["count"], " arquivos a mais"] }
+    ]
+  ],
+  "2db7449e397e6c65": "Voltar ao app",
+  "a026e1436e4929a9": "Voltar ao app (Esc)",
+  "8a135e63b19b5636": "Configurações",
+  "ae589d6338e686a9": "Thread compartilhada",
+  "d81ba9fd2327157a": "Alguém compartilhou uma thread com você. Digite seu nome para participar.",
+  "4ca6604763ab9ec4": "Responsável",
+  "4beca993956cc147": "Atualizado",
+  "8077d6efcae6cf94": "Carregando issues",
+  "c7f146548ba91e99": "Tente menos palavras ou pesquise pelo número da issue ou por etiqueta.",
+  "7caf512df95f64c2": "Incluir issues fechadas",
+  "5790e92d47208b33": "Pendências"
 }

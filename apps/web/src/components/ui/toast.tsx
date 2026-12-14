@@ -229,7 +229,7 @@ function ToastDescriptionAndExpandable({
   const descriptionTrigger = toastData?.expandableDescriptionTrigger ?? false;
   const gt = useGT();
   const descriptionClassName = cn(
-    "min-w-0 select-text wrap-break-word text-muted-foreground",
+    "min-w-0 select-text wrap-break-word text-2xs leading-2xs text-muted-foreground",
     errorDescriptionClampClass(toastType, toastDescription, toastData?.fullDescription),
   );
   const [open, setOpen] = useState(false);
@@ -343,7 +343,7 @@ function deriveToastBodyDescriptor(toast: {
     hasVisibleToastAction(toast.actionProps) ||
     hasAdditionalActions ||
     hasSecondaryAction;
-  const inlineContentEndPad = hasTrailingControls ? "pr-6" : "pr-3.5";
+  const inlineContentEndPad = hasTrailingControls ? "pr-6" : "pr-2.5";
   return {
     Icon,
     stackedActionLayout,
@@ -734,10 +734,10 @@ function Toasts({ position }: { position: ToastPosition }) {
                 className={cn(
                   // overflow-x:clip preserves visible vertical overflow; hidden would force overflow-y:auto
                   // and clip detail panels.
-                  "pointer-events-auto min-h-0 overflow-y-visible pl-3.5 text-sm transition-opacity duration-250 [overflow-x:clip] data-expanded:opacity-100",
+                  "pointer-events-auto min-h-0 overflow-y-visible pl-2.5 text-xs leading-xs transition-opacity duration-250 [overflow-x:clip] data-expanded:opacity-100",
                   stackedActionLayout
-                    ? "flex flex-col gap-2 py-2.5 pr-3.5"
-                    : cn("py-3", "flex items-center justify-between gap-1.5", inlineContentEndPad),
+                    ? "flex flex-col gap-2 py-2 pr-2.5"
+                    : cn("py-2", "flex items-center justify-between gap-1.5", inlineContentEndPad),
                   hideCollapsedContent &&
                     "not-data-expanded:pointer-events-none not-data-expanded:opacity-0",
                 )}
@@ -843,11 +843,11 @@ function AnchoredToasts() {
                     </div>
                     <Toast.Content
                       className={cn(
-                        "pointer-events-auto min-h-0 overflow-y-visible pl-3.5 text-sm [overflow-x:clip]",
+                        "pointer-events-auto min-h-0 overflow-y-visible pl-2.5 text-xs leading-xs [overflow-x:clip]",
                         stackedActionLayout
-                          ? "flex flex-col gap-2 py-2.5 pr-3.5"
+                          ? "flex flex-col gap-2 py-2 pr-2.5"
                           : cn(
-                              "py-3",
+                              "py-2",
                               "flex items-center justify-between gap-1.5",
                               inlineContentEndPad,
                             ),

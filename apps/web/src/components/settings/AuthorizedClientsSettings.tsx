@@ -402,6 +402,8 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
           <Button
             size="xs"
             variant="destructive-outline"
+            // Fork: Carbon draws revoke actions grey until hovered (Figma 35:2).
+            data-settings-revoke=""
             disabled={!canRevoke || revokingPairingLinkId === pairingLink.id}
             onClick={() => void onRevoke(pairingLink.id)}
           >
@@ -594,6 +596,8 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
             <Button
               size="xs"
               variant="destructive-outline"
+              // Fork: Carbon draws revoke actions grey until hovered (Figma 35:2).
+              data-settings-revoke=""
               disabled={!canRevoke || revokingClientSessionId === clientSession.sessionId}
               onClick={() => void onRevokeSession(clientSession.sessionId)}
             >
@@ -710,6 +714,8 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
         size="xs-multiline"
         className="max-w-full"
         variant="destructive-outline"
+        // Fork: Carbon draws revoke actions grey until hovered (Figma 35:2).
+        data-settings-revoke=""
         disabled={isRevokingOtherClients || !canRevokeOtherClients(clientSessions)}
         onClick={() => void onRevokeOtherClients()}
       >

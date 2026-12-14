@@ -35,7 +35,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  FolderSearchIcon,
+  FolderIcon,
   PlusIcon,
   SmartphoneIcon,
   TerminalIcon,
@@ -129,6 +129,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatRelativeTime } from "../../timestampFormat";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { BrandMark } from "~/fork/shell/BrandMark";
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
 const SCAN_LIMIT_MESSAGE = msg(
@@ -325,7 +326,8 @@ export function WelcomePage({
         {/* The desktop window only moves where CSS opts in, so keep a titlebar strip. */}
         {isElectron ? <WorkspacePageHeader electron /> : null}
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
-          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-7">
+            <BrandMark className="mb-4 hidden size-9 shrink-0 p-1.25 text-foreground sm:block" />
             <AgentsSection
               environmentId={environmentId}
               label={label}
@@ -490,7 +492,9 @@ function WelcomeSection({
   return (
     <section className="grid gap-x-10 border-b border-border/60 py-4 sm:grid-cols-[6rem_minmax(0,1fr)]">
       <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-start sm:justify-start">
-        <h2 className="text-sm leading-10 text-muted-foreground">{title}</h2>
+        <h2 className="text-sm leading-10 text-muted-foreground sm:text-ui sm:leading-sm">
+          {title}
+        </h2>
       </div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -781,7 +785,7 @@ function AgentsSection({
           ) : null
         }
       />
-      <div className="mt-10 border-t border-border/60">
+      <div className="mt-8 border-t border-border/60">
         <WelcomeSection title={gt`Agents`}>
           {firstClass.map((provider) => (
             <SetupAgentRow
@@ -834,14 +838,14 @@ function AgentsSection({
               </RowIcon>
               <span
                 className={cn(
-                  "text-sm group-hover:text-foreground",
+                  "text-ui group-hover:text-foreground",
                   listsAgents ? "text-muted-foreground" : "text-foreground",
                 )}
               >
                 {listsAgents ? gt`Add more agents` : gt`Set up an agent`}
               </span>
               {showMore ? null : <AgentLogoStack providers={available} acp={acpAllowed} />}
-              <ChevronDownIcon className="ml-auto size-4 text-muted-foreground group-data-panel-open:rotate-180" />
+              <ChevronDownIcon className="size-4 text-muted-foreground group-data-panel-open:rotate-180" />
             </CollapsibleTrigger>
             <CollapsiblePanel>
               <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
@@ -926,10 +930,10 @@ function AgentLogoStack({
           key={provider.instanceId}
           driverKind={provider.driver}
           displayName={agentName(provider)}
-          iconClassName="size-3.5"
+          iconClassName="size-4"
         />
       ))}
-      {acp ? <ACPRegistryIcon className="size-3.5" /> : null}
+      {acp ? <ACPRegistryIcon className="size-4" /> : null}
     </span>
   );
 }
@@ -978,13 +982,13 @@ function FindProjectsSection({
     <WelcomeSection title={gt`Projects`}>
       <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 py-1">
         <RowIcon>
-          <FolderSearchIcon className="size-4" />
+          <FolderIcon className="size-4" />
         </RowIcon>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-foreground">
+          <span className="block text-ui font-medium text-foreground">
             <T>Bring in your projects</T>
           </span>
-          <span className="block text-xs text-muted-foreground">
+          <span className="block text-2xs text-muted-foreground">
             <T>
               T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
               folders you worked in, and their git remotes.
@@ -995,7 +999,7 @@ function FindProjectsSection({
           <T>Find my projects</T>
         </Button>
       </div>
-      <label htmlFor={usageCheckboxId} className="flex items-center gap-3 py-1 ps-8 text-xs">
+      <label htmlFor={usageCheckboxId} className="flex items-center gap-3 py-1 ps-8 text-2xs">
         <RowIcon>
           <Checkbox
             id={usageCheckboxId}

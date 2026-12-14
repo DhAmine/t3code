@@ -1,0 +1,39 @@
+/*
+ * Fork: the UI rework's agent-turn look (Figma "Agent turn"). Scoped to Carbon so the
+ * other themes keep their markdown; user bubbles keep the upstream inline-code chip.
+ */
+html[data-theme-id="carbon"] div.chat-markdown:not(.user-message-markdown) {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+html[data-theme-id="carbon"] .chat-markdown h2 {
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
+}
+
+/* Prose inline code is bare mono text; table cells keep a chip so paths stay scannable. */
+html[data-theme-id="carbon"] .chat-markdown:not(.user-message-markdown) :not(pre, td, th) > code {
+  border-color: transparent;
+  background: transparent;
+  padding: 0;
+  color: var(--foreground);
+}
+
+html[data-theme-id="carbon"] .chat-markdown :is(td, th) > code {
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 10%);
+}
+
+html[data-theme-id="carbon"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
+  border-color: transparent;
+  background-color: rgb(255 255 255 / 4%);
+}
+
+html[data-theme-id="carbon"] .chat-markdown :is(thead th, tbody td) {
+  border-bottom-color: rgb(255 255 255 / 5%);
+}
+
+html[data-theme-id="carbon"] .chat-markdown table {
+  font-size: inherit;
+}

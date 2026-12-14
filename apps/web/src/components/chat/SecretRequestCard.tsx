@@ -233,7 +233,12 @@ function PendingSecretRequestForm(props: {
       }}
     >
       <div className="flex min-h-9 min-w-0 items-center gap-2 px-2.5 py-1.5">
-        <KeyRoundIcon aria-hidden className="size-4 shrink-0 text-warning" />
+        {/* Fork: Carbon draws the secret card's icon, reason and Decline in greys (Figma 166:19682). */}
+        <KeyRoundIcon
+          aria-hidden
+          className="size-4 shrink-0 text-warning"
+          data-secret-request-icon=""
+        />
         {multiple ? (
           <p className="flex-1 truncate text-sm font-medium text-foreground">{item.label}</p>
         ) : (
@@ -274,7 +279,10 @@ function PendingSecretRequestForm(props: {
       </div>
       <div className="flex min-w-0 flex-col gap-2.5 rounded-lg border border-border bg-background px-2.5 pt-2 pb-2.5">
         {reason.before !== "" || reason.link !== null ? (
-          <p className="min-w-0 px-1 text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">
+          <p
+            className="min-w-0 px-1 text-sm wrap-anywhere whitespace-pre-line text-muted-foreground"
+            data-secret-request-reason=""
+          >
             {reason.before}
             {reason.link !== null ? (
               <HostLink href={reason.link.href} host={reason.link.host} />
@@ -332,6 +340,7 @@ function PendingSecretRequestForm(props: {
             <Button
               type="button"
               variant="ghost-muted"
+              data-secret-request-decline=""
               disabled={submitting}
               onClick={() => void send({ type: "decline" })}
             >

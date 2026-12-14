@@ -1,6 +1,9 @@
 /* Clerk injects its component styles into the clerk layer (clerkAppearance.cssLayerName). */
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+@import "./fork/theme/tokens.css";
+@import "./fork/shell/shell.css";
+@import "./fork/composer/composer.css";
 
 /* Resizing changes this value every frame. Only width consumers opt into inheriting it. */
 @property --resizable-width {
@@ -1428,7 +1431,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 /* A diff header's copy button shows on file hover or focus. */
 @media (hover: hover) {
   diffs-container:not(:hover) [data-diff-copy-path]:not(:focus-within) {
-    opacity: 0;
+    /* Fork: a theme can keep it at rest (fork/theme/tokens.css). */
+    opacity: var(--diff-copy-path-rest-opacity, 0);
   }
 }
 

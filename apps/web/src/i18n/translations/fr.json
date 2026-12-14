@@ -4,6 +4,10 @@
   "fb3692e31c480e22": "Enregistrer un son",
   "e5b62c3f63ffccc9": "Joignez un enregistrement sans le transcrire si le modèle accepte les fichiers audio.",
   "50b334d6f70f8d11": "Audio brut",
+  "3d5f302de219d5cf": "Liste des tâches de l'agent",
+  "9f6c523d5c8281ea": "En cours",
+  "fcd9df5ef50dccf0": "Aucune tâche pour l'instant",
+  "d8acf698fe3d4340": [["completed"], " sur ", ["total"], " tâches terminées"],
   "58340a699c9ec941": "Discussion annexe",
   "80b5e637e4e2b99b": "Les commentaires doivent être rattachés à une ligne du diff.",
   "ee478f4526b4ca8f": "Fil",
@@ -5690,6 +5694,7 @@
   "91c3bfc16eff1f65": "Recherche de fichiers",
   "eb3d2650a8b6632a": "Recherche web",
   "1f04bb13e0cc55da": "Outil",
+  "19b5de43dfdebc14": "Outil",
   "58f82f7100dc158f": ["Vous avez arrêté après ", ["duration"]],
   "78c7ab410041fdc3": "Vous avez arrêté cette réponse",
   "5adf4a9b90f2f182": ["A travaillé pendant ", ["duration"]],
@@ -6868,7 +6873,6 @@
   "26561a1523aa23d3": "Changer l’apparence",
   "5e351fc3c9f2c301": "Afficher/masquer l’éditeur de thème",
   "02c340f8d0bb7649": "Actuel",
-  "2f385da7651ca4b1": ["Autorisations : ", ["label"]],
   "f0d4573b2e03e2a7": "Autorisations",
   "6443f220f6574402": ["Aperçu de ", ["path"]],
   "32fc3d65c651252d": "Confirmer l’action",
@@ -9878,8 +9882,8 @@
     " pour commencer"
   ],
   "99c183d2407cd36d": "Ajoutez un projet pour commencer",
-  "90f531e74be9f1ea": ["Que devons-nous construire dans ", ["project"], " ?"],
-  "e89f7d6b263386e0": "Que construit-on ?",
+  "e84c079c2d0c6ca8": ["Que devons-nous construire dans ", ["project"]],
+  "170fbf46a1c71602": "Que construit-on ?",
   "2c283e575bd29741": "Médias",
   "b03fcaabf3fbb5a4": "Afficher la capture d’écran",
   "f25f86888fdd2484": "Afficher le JSON d’accessibilité",
@@ -10422,7 +10426,6 @@
   "916d94493a523a44": "Annuler la modification du message en file d’attente",
   "a9c0add2f73225a3": ["Modifier dans la zone de saisie (", ["shortcut"], ")"],
   "36a859115a6595f4": "Modifier dans la zone de saisie",
-  "d636ea8968d17cf4": "Modifier le message en file d’attente",
   "2dc9aa6d357cd5bd": "Retirer le message de la file d’attente",
   "c40dd083ef2241c1": "Afficher moins",
   "a65ef296dab81f1b": [
@@ -15909,9 +15912,6 @@
   "2d88cd7fbd517a40": "Réinitialiser les animations des panneaux à la valeur par défaut",
   "8e7e8ecec78893de": "Réinitialiser l’identification de l’environnement à la valeur par défaut",
   "1c5bd1c48e01c189": "Identification de l’environnement",
-  "505798f02721ab9f": "Garder les commandes de branche et de worktree sous la zone de saisie une fois le fil démarré.",
-  "ce581268956c79c1": "Réinitialiser le contexte de la zone de saisie à la valeur par défaut",
-  "b5b841f1f227da08": "Garder le contexte de la zone de saisie visible dans les fils actifs",
   "23b9335e655cc1be": "Désarchiver",
   "da15b6249d6f5e8c": ["Désarchiver ", ["title"]],
   "ac6cda4a07280973": "Échec du désarchivage du fil",
@@ -19097,7 +19097,6 @@
   "fd8f43bc63f03412": "Remplacé par",
   "eca8f0f5e82dca02": "Diagnostics",
   "52057c74d550af7f": "Licences open source",
-  "473ea76fac6331f3": "Fil d’Ariane des paramètres",
   "57943d12141efe5b": "Aperçu de la police du prompt",
   "854fe94fefc3a156": "Aperçu de la police du terminal",
   "be28117a8a56a863": "Police de l’interface",
@@ -19181,7 +19180,6 @@
   "f969738f6417c716": "Reporter jusqu’à la réinitialisation des limites",
   "d5110e041bd41b25": "Options de report",
   "ce4c1599719b5fd0": "Retour à la ligne",
-  "50ae4184e50fc9f0": "Contexte de la zone de saisie",
   "5b0e2687bc15a535": "Lignes de fil de la barre latérale",
   "7ab7e47220db2448": "État par défaut des fichiers du diff",
   "705185649eb930eb": "Modifications d’espaces dans le diff",
@@ -23688,5 +23686,35 @@
         "stopped": "Arrêt de la recherche d’outils T3"
       }
     ]
-  ]
+  ],
+  "ece602ddecf3c857": [["window"], ": ", ["remaining"], " % restant"],
+  "3869294be57c5289": ["Utilisation de ", ["provider"], " : ", ["summary"]],
+  "9f8b1dc3189467cc": ["Utilisation de ", ["provider"]],
+  "df7265cb2f9169e1": [["window"], " · extérieur"],
+  "9ea1d1211cab585b": [["window"], " · intérieur"],
+  "06a08896ecaee477": "Autres actions pour le message en file d’attente",
+  "202218c66cf95127": "Envoyé par T3 Code",
+  "4eeba1a7119fcd24": [["percent"], " % de la fenêtre de contexte utilisés"],
+  "a18f083e7568a00a": [["percent"], " % de contexte"],
+  "8b99420a7d03ffa2": ["Aucun projet ne correspond à « ", ["query"], " »"],
+  "4f87305b42400b47": "Ajoutez-le depuis un dossier sur le disque ou clonez-le.",
+  "0ad6e26fba455611": "Fichiers modifiés",
+  "a7bda5b74327cc28": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " autre fichier"], "other": [["count"], " autres fichiers"] }
+    ]
+  ],
+  "2db7449e397e6c65": "Retour à l’app",
+  "a026e1436e4929a9": "Retour à l’app (Esc)",
+  "8a135e63b19b5636": "Paramètres",
+  "ae589d6338e686a9": "Fil partagé",
+  "d81ba9fd2327157a": "Quelqu’un a partagé un fil avec vous. Saisissez votre nom pour le rejoindre.",
+  "4ca6604763ab9ec4": "Assigné",
+  "4beca993956cc147": "Mis à jour",
+  "8077d6efcae6cf94": "Chargement des tickets",
+  "c7f146548ba91e99": "Essayez avec moins de mots, ou cherchez par numéro de ticket ou par label.",
+  "7caf512df95f64c2": "Inclure les tickets fermés",
+  "5790e92d47208b33": "À faire"
 }

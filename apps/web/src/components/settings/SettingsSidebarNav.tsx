@@ -50,7 +50,6 @@ import { PickerRowContent } from "../ui/picker-row-content";
 import {
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -132,6 +131,10 @@ const SETTINGS_DETAIL_PAGE_PARENTS: Readonly<Record<string, SettingsPath>> = {
   "/settings/diagnostics": "/settings/maintenance",
   "/settings/open-source-licenses": "/settings/about",
 };
+
+// Figma 124:744: 28px rows, 13px medium labels; the current section takes the secondary fill.
+const SETTINGS_NAV_ITEM_CLASS =
+  "flex h-7 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-lg px-2.5 text-start text-ui font-medium text-sidebar-muted-foreground/80 outline-hidden ring-ring hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset data-[active=true]:bg-secondary data-[active=true]:text-sidebar-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-(--sidebar-icon-color) hover:[&>svg]:text-sidebar-foreground data-[active=true]:[&>svg]:text-sidebar-foreground";
 
 function scrollResultIntoView(row: HTMLElement | null) {
   row?.scrollIntoView({ block: "nearest" });
@@ -328,21 +331,29 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         }
       }}
       className={cn(
-        "flex w-60 shrink-0 flex-col border-e bg-sidebar text-sidebar-foreground max-md:w-14",
+        "flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground max-md:w-14 max-md:border-e",
         compactSearchOpen &&
           "max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-10 max-md:w-full",
       )}
     >
       <SidebarContent className="overflow-x-hidden">
-        <SidebarGroup>
+        <div className="flex flex-col gap-2 px-2 pt-2.5 pb-2">
+          <h2
+            className={cn(
+              "px-0 text-lg leading-2xl font-semibold text-foreground",
+              !compactSearchOpen && "max-md:sr-only",
+            )}
+          >
+            <T>Settings</T>
+          </h2>
           <div className="flex flex-col gap-2">
             <div
               className={cn(
-                "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                "flex h-8 items-center gap-2 rounded-lg border border-input bg-secondary px-2 text-ui font-medium text-sidebar-muted-foreground",
                 !compactSearchOpen && "max-md:hidden",
               )}
             >
-              <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground/80" />
+              <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground" />
               {/* Native search inputs clear on Escape even during IME composition. */}
               <SidebarInput
                 ref={searchInputRef}
@@ -458,7 +469,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                     </SidebarMenuItem>
                   </SidebarMenu>
                 )}
-                <div onKeyDown={handleSettingsSectionKeyDown} className="flex flex-col gap-4">
+                <div onKeyDown={handleSettingsSectionKeyDown} className="flex flex-col gap-2">
                   {mcpIssues.map(({ environmentId, label, failures }) => {
                     const count = new Set(
                       failures.map(({ definedBy, projectId, name }) =>
@@ -513,12 +524,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                   {navGroups.map((group, index) => (
                     <div
                       key={group.heading}
-                      className="flex flex-col gap-1 max-md:border-t max-md:border-sidebar-border max-md:pt-4 max-md:first:border-t-0 max-md:first:pt-0"
+                      className="flex flex-col gap-1 max-md:border-t max-md:border-sidebar-border max-md:pt-2 max-md:first:border-t-0 max-md:first:pt-0"
                     >
                       <h3
                         id={`settings-nav-group-${index}`}
                         className={cn(
-                          "px-2 text-xs font-medium text-sidebar-muted-foreground/80",
+                          "px-2 text-2xs leading-2xs font-medium text-sidebar-muted-foreground/80",
                           group.headingHidden ? "sr-only" : !compactSearchOpen && "max-md:sr-only",
                         )}
                       >
@@ -526,16 +537,21 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                       </h3>
                       {/* The heading stays outside the group it names so NVDA does not read the name twice. */}
                       <div role="group" aria-labelledby={`settings-nav-group-${index}`}>
-                        <SidebarMenu>
+                        <ul className="flex flex-col gap-0.5">
                           {group.paths.map((to) => {
                             const Icon = SETTINGS_SECTION_ICONS[to];
                             const isActive = activePath === to || activePath.startsWith(`${to}/`);
                             return (
-                              <SidebarMenuItem key={to}>
-                                <SidebarMenuButton
+                              <li key={to}>
+                                <button
+                                  type="button"
                                   data-settings-section={to}
+                                  data-active={isActive}
                                   aria-current={isActive ? "page" : undefined}
-                                  isActive={isActive}
+                                  className={cn(
+                                    SETTINGS_NAV_ITEM_CLASS,
+                                    !compactSearchOpen && "max-md:justify-center max-md:px-0",
+                                  )}
                                   onPointerEnter={() => preloadSection(to)}
                                   onFocus={() => preloadSection(to)}
                                   onClick={() => handleSectionClick(to)}
@@ -549,11 +565,11 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                                   >
                                     {m(SETTINGS_NAV_LABELS[to])}
                                   </span>
-                                </SidebarMenuButton>
-                              </SidebarMenuItem>
+                                </button>
+                              </li>
                             );
                           })}
-                        </SidebarMenu>
+                        </ul>
                       </div>
                     </div>
                   ))}
@@ -561,7 +577,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
               </div>
             )}
           </div>
-        </SidebarGroup>
+        </div>
       </SidebarContent>
       <SidebarFooter className="max-md:hidden">
         <Suspense fallback={null}>

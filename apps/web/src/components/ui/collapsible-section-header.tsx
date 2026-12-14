@@ -18,7 +18,8 @@ export function CollapsibleSectionHeader({
 }: Omit<ComponentProps<"button">, "className" | "style" | "aria-expanded"> & {
   expanded: boolean;
   tone?: keyof typeof tones;
-  variant?: "default" | "panel";
+  // Fork: "shelf" is the sidebar's Working/Snoozed/Settled rows (Figma 124:548).
+  variant?: "default" | "panel" | "shelf";
   accessory?: ReactNode;
 }) {
   return (
@@ -27,7 +28,8 @@ export function CollapsibleSectionHeader({
       type="button"
       aria-expanded={expanded}
       className={cn(
-        "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md text-left text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        "flex w-full cursor-pointer items-center gap-2 text-left font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        variant === "shelf" ? "h-7 rounded-md text-2xs" : "h-8 rounded-md text-xs",
         variant === "panel" ? "ps-2 pe-2.5" : "px-2",
         tones[tone].label,
       )}
@@ -41,7 +43,11 @@ export function CollapsibleSectionHeader({
       {accessory}
       <ChevronDownIcon
         aria-hidden
-        className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
+        className={cn(
+          "shrink-0 transition-transform",
+          variant === "shelf" ? "size-4" : "size-3",
+          !expanded && "-rotate-90",
+        )}
       />
     </button>
   );

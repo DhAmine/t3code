@@ -2,19 +2,24 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
 
-const base = {
-  matchesDefault: true,
-  collapsed: false,
-  measuredHiddenBlockCount: 0,
-};
-
 describe("resolveComposerControlsOwnership", () => {
-  it("shows a labelled chip that owns composer.mode when the mode differs", () => {
-    const result = resolveComposerControlsOwnership({ ...base, matchesDefault: false });
-    expect(result).toMatchObject({
+  it("labels the chip in the expanded footer and keeps it out of the overflow", () => {
+    expect(
+      resolveComposerControlsOwnership({ collapsed: false, measuredHiddenBlockCount: 0 }),
+    ).toMatchObject({
       accessDisplay: "label",
-      showModeBlock: true,
-      pickerOwnsModeShortcut: false,
+      hiddenBlockCount: 0,
+      overflowShowsPermissions: false,
+    });
+  });
+
+  it("moves permissions into the overflow when the chip no longer fits", () => {
+    expect(
+      resolveComposerControlsOwnership({ collapsed: true, measuredHiddenBlockCount: 1 }),
+    ).toMatchObject({
+      accessDisplay: "icon",
+      hiddenBlockIds: ["mode"],
+      overflowShowsPermissions: true,
     });
   });
 });

@@ -97,8 +97,8 @@ export function PairingRouteSurface({
       />
 
       <form className="mt-6 space-y-4" onSubmit={(event) => void handleSubmit(event)}>
-        <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="pairing-token">
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium" htmlFor="pairing-token">
             <T>Pairing token</T>
           </label>
           <Input
@@ -122,13 +122,12 @@ export function PairingRouteSurface({
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button disabled={isSubmitting} size="sm" type="submit">
+          <Button disabled={isSubmitting} type="submit">
             {isSubmitting ? gt`Pairing...` : gt`Continue`}
           </Button>
           <Button
             disabled={isSubmitting}
             onClick={() => window.location.reload()}
-            size="sm"
             variant="outline"
           >
             <T>Reload app</T>

@@ -107,11 +107,16 @@ export function AgentRowLayout({
         />
       </RowIcon>
       <div className="min-w-0 flex-1">
-        <span className={cn("block truncate text-sm text-foreground", !compact && "font-medium")}>
+        <span
+          className={cn(
+            "block truncate text-ui leading-5 text-foreground",
+            !compact && "font-medium",
+          )}
+        >
           {name}
         </span>
         {detail ? (
-          <div className="line-clamp-2 text-xs leading-relaxed break-words text-muted-foreground">
+          <div className="mt-0.5 line-clamp-2 text-2xs leading-2xs-relaxed break-words text-muted-foreground">
             {detail}
           </div>
         ) : null}
@@ -123,8 +128,8 @@ export function AgentRowLayout({
 
 export function ReadyMark() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-foreground">
-      <CheckIcon className="size-3.5" />
+    <span className="inline-flex items-center gap-1.5 text-2xs font-medium text-secondary-foreground">
+      <CheckIcon className="size-4 text-muted-foreground" />
       <T context="agent status">Ready</T>
     </span>
   );

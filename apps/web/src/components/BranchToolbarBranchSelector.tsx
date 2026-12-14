@@ -81,6 +81,7 @@ import { MiddleTruncate } from "./ui/middle-truncate";
 import { closeOpenPopups } from "./ui/open-popups";
 import { PickerRowContent } from "./ui/picker-row-content";
 import { BranchPicker, BranchPickerRefItem } from "./BranchPicker";
+import { resolveChangesTotals } from "./GitActionsControl.logic";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 
 export interface BranchToolbarBranchSelectorHandle {
@@ -777,6 +778,9 @@ export function BranchToolbarBranchSelector({
     [handleOpenChange, isBranchActionPending, isBranchMenuOpen, isInitialBranchesLoadPending],
   );
 
+  // Fork: the row under the composer shows the branch's line counts from the status it already has.
+  const branchTotals =
+    displayMode === "panel" ? null : resolveChangesTotals(branchStatusQuery.data);
   const triggerLabel = resolveBranchTriggerLabel(
     {
       activeWorktreePath,
@@ -992,6 +996,7 @@ export function BranchToolbarBranchSelector({
               )
             }
             className="min-w-0 max-w-full active:scale-100"
+            data-composer-context-control={displayMode === "panel" ? undefined : ""}
             disabled={isInitialBranchesLoadPending || isBranchActionPending}
             // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
             aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
@@ -1010,6 +1015,15 @@ export function BranchToolbarBranchSelector({
                 aria-hidden
               />
             </ComposerContextLabel>
+            {branchTotals && (branchTotals.insertions > 0 || branchTotals.deletions > 0) ? (
+              <span
+                aria-label={gt`${{ additions: branchTotals.insertions }} additions, ${{ deletions: branchTotals.deletions }} deletions`}
+                className="flex shrink-0 gap-1 font-medium text-2xs tabular-nums"
+              >
+                <span className="text-status-success">+{branchTotals.insertions}</span>
+                <span className="text-status-danger">−{branchTotals.deletions}</span>
+              </span>
+            ) : null}
           </ComboboxTrigger>
         </span>
         {displayMode === "panel" ? (

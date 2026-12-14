@@ -4,8 +4,15 @@ import {
   PUSH_HOOKS_APPROVAL_LABEL,
   PUSH_HOOKS_APPROVAL_QUESTION,
 } from "@t3tools/client-runtime/state/thread-requests";
-import { msg, T, useMessages, type Msg } from "gt-react";
-import { ShieldIcon } from "lucide-react";
+import { msg, T, useGT, useMessages, type Msg } from "gt-react";
+import {
+  FileSearchIcon,
+  FilePenLineIcon,
+  GitBranchIcon,
+  ShieldCheckIcon,
+  SquareTerminalIcon,
+} from "lucide-react";
+import { ToolApproval } from "~/fork/approval/ToolApproval";
 import { memo, use } from "react";
 import { type PendingApproval } from "../../session-logic";
 import { InlineButton } from "../ui/button";
@@ -35,88 +42,101 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
   const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
     use(TimelineRowCtx);
   const m = useMessages();
+  const gt = useGT();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.
   const { pushHooks } = approval;
   const label = pushHooks ? PUSH_HOOKS_APPROVAL_LABEL : presentation.label;
   const canRespond = approval.responseCapability === "live";
+  // Fork: the card is the design's tool-approval card (fork/approval/ToolApproval).
   return (
-    <div
-      role="group"
+    <ToolApproval
       aria-label={m(label)}
       data-v2-item-type="approval_request"
-      className="my-1.5 flex min-w-0 flex-col gap-2.5 rounded-xl border border-border/60 bg-card p-3 text-xs"
-    >
-      <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1">
-        <div className="flex min-w-0 flex-1 items-start gap-2">
-          <ShieldIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="min-w-0 text-sm font-medium text-foreground wrap-anywhere">
-              {m(label)}
-            </span>
-            {approval.appName ? (
-              <span className="min-w-0 truncate text-muted-foreground">{approval.appName}</span>
-            ) : null}
-          </div>
-        </div>
-        {approval.fullAccessOverride ? (
-          <span className="ms-auto">
-            <Popover>
-              <PopoverTrigger openOnHover render={<InlineButton tone="muted" />}>
-                {m(FULL_ACCESS_OVERRIDE_QUESTION)}
-              </PopoverTrigger>
-              <PopoverPopup
-                aria-label={m(FULL_ACCESS_OVERRIDE_QUESTION)}
-                tooltipStyle
-                side="top"
-                className="max-w-[min(22rem,calc(100vw-2rem))] whitespace-normal"
-              >
-                {fullAccessOverrideExplanation(approval.fullAccessOverride, m)}
-              </PopoverPopup>
-            </Popover>
-          </span>
-        ) : null}
-      </div>
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
-        {pushHooks ? (
-          <>
-            <span className="block min-w-0 text-foreground select-text! wrap-anywhere">
-              {m(PUSH_HOOKS_APPROVAL_QUESTION)}
-            </span>
-            <PushHooksApprovalDetails pushHooks={pushHooks} />
-          </>
+      className="my-1.5"
+      icon={<ApprovalKindIcon kind={approval.requestKind} pushHooks={Boolean(pushHooks)} />}
+      title={
+        pushHooks ? (
+          m(PUSH_HOOKS_APPROVAL_QUESTION)
         ) : (
+          <>
+            {m(label)}
+            {approval.appName ? (
+              <span className="ms-2 font-normal text-muted-foreground">{approval.appName}</span>
+            ) : null}
+          </>
+        )
+      }
+      tool={
+        pushHooks ? undefined : (
           <ApprovalText
             text={approval.detail || m(presentation.label)}
             label={m(presentation.detailLabel)}
-            {...(approval.requestKind === "command"
-              ? {}
-              : { className: "font-sans text-muted-foreground" })}
+            className="text-muted-foreground"
           />
-        )}
-      </div>
-      {approval.reason ? (
-        <p className="text-muted-foreground select-text wrap-anywhere">{approval.reason}</p>
-      ) : null}
-      {canRespond ? (
-        onRespondToApproval ? (
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <ComposerPendingApprovalActions
-              environmentId={activeThreadEnvironmentId}
-              requestId={approval.requestId}
-              disabled={!canOperateThread}
-              isResponding={respondingRequestIds.includes(approval.requestId)}
-              canRespond={canRespond}
-              options={approval.options}
-              onRespondToApproval={onRespondToApproval}
-            />
-          </div>
+        )
+      }
+      status={gt`Needs approval`}
+      aside={
+        approval.fullAccessOverride ? (
+          <Popover>
+            <PopoverTrigger openOnHover render={<InlineButton tone="muted" />}>
+              {m(FULL_ACCESS_OVERRIDE_QUESTION)}
+            </PopoverTrigger>
+            <PopoverPopup
+              aria-label={m(FULL_ACCESS_OVERRIDE_QUESTION)}
+              tooltipStyle
+              side="top"
+              className="max-w-[min(22rem,calc(100vw-2rem))] whitespace-normal"
+            >
+              {fullAccessOverrideExplanation(approval.fullAccessOverride, m)}
+            </PopoverPopup>
+          </Popover>
         ) : null
-      ) : (
-        <p className="text-warning-foreground">
-          <T>Provider process is gone. Interrupt or restart the run to respond.</T>
-        </p>
-      )}
-    </div>
+      }
+      description={approval.reason}
+      detailRows={
+        pushHooks ? [] : [{ id: "tool", label: gt`Tool`, value: m(presentation.detailLabel) }]
+      }
+      defaultOpen={Boolean(pushHooks)}
+      details={pushHooks ? <PushHooksApprovalDetails pushHooks={pushHooks} /> : null}
+      detailsLabel={gt`Details`}
+      hideDetailsLabel={gt`Hide details`}
+      actions={
+        canRespond && onRespondToApproval ? (
+          <ComposerPendingApprovalActions
+            appearance="card"
+            environmentId={activeThreadEnvironmentId}
+            requestId={approval.requestId}
+            disabled={!canOperateThread}
+            isResponding={respondingRequestIds.includes(approval.requestId)}
+            canRespond={canRespond}
+            options={approval.options}
+            onRespondToApproval={onRespondToApproval}
+          />
+        ) : null
+      }
+      footerNote={
+        canRespond ? null : (
+          <p className="text-xs text-warning-foreground">
+            <T>Provider process is gone. Interrupt or restart the run to respond.</T>
+          </p>
+        )
+      }
+    />
   );
 });
+
+function ApprovalKindIcon({
+  kind,
+  pushHooks,
+}: {
+  kind: PendingApproval["requestKind"];
+  pushHooks: boolean;
+}) {
+  if (pushHooks) return <GitBranchIcon />;
+  if (kind === "command") return <SquareTerminalIcon />;
+  if (kind === "file-change") return <FilePenLineIcon />;
+  if (kind === "file-read") return <FileSearchIcon />;
+  return <ShieldCheckIcon />;
+}

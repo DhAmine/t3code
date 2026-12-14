@@ -143,14 +143,19 @@ function SourceControlItemMark({
     return <span className={cn("size-2 shrink-0 rounded-full", dotClassName)} aria-hidden />;
   }
 
+  // Fork: a theme can draw the mark in greys (fork/theme/tokens.css).
   return (
-    <span className="relative inline-flex size-5 shrink-0 items-center justify-center">
+    <span
+      className="relative inline-flex size-5 shrink-0 items-center justify-center"
+      data-source-control-mark
+    >
       {icon}
       <span
         className={cn(
           "pointer-events-none absolute -left-0.5 -top-0.5 size-2 rounded-full ring-2 ring-background",
           dotClassName,
         )}
+        data-source-control-ready={dotClassName === "bg-success" ? "" : undefined}
         aria-hidden
       />
     </span>
@@ -311,7 +316,7 @@ function DiscoveryItemRow({
               <span className="truncate text-sm font-medium text-foreground">{item.label}</span>
               {version ? <code className="text-xs text-muted-foreground">{version}</code> : null}
               {isVcsNotReady(item) ? (
-                <Badge variant="warning" size="sm">
+                <Badge variant="warning" size="sm" data-source-control-soon>
                   <T>Coming Soon</T>
                 </Badge>
               ) : null}

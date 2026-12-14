@@ -419,8 +419,9 @@ function Sidebar({
           className={cn(
             "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) md:flex",
             "[[data-panel-animations=true]_&]:transition-[left,right,width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
+            // Fork: a left sidebar starts after the shortcut rail (0 when there is none).
             side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
+              ? "left-(--app-rail-width,0px) group-data-[collapsible=offcanvas]:left-[calc(var(--app-rail-width,0px)-var(--sidebar-width))]"
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -446,9 +447,17 @@ function Sidebar({
   );
 }
 
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+// Fork: `open` and `onToggle` let a page with its own nav (Settings) drive the trigger.
+function SidebarTrigger({
+  className,
+  onClick,
+  open,
+  onToggle,
+  ...props
+}: React.ComponentProps<typeof Button> & { open?: boolean | undefined; onToggle?: () => void }) {
   const { toggleSidebar } = useSidebar();
-  const isOpen = useSidebarVisibility();
+  const sidebarVisible = useSidebarVisibility();
+  const isOpen = open ?? sidebarVisible;
 
   return (
     <Button
@@ -461,7 +470,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       aria-pressed={isOpen}
       onClick={(event) => {
         onClick?.(event);
-        toggleSidebar();
+        (onToggle ?? toggleSidebar)();
       }}
       size="icon"
       variant="ghost"
@@ -521,7 +530,9 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
           wrapper.dataset.sidebarDragState = restorePending ? "expanded" : "collapsed";
         }
         const width = clampSidebarWidth(nextWidth, options);
-        container.style.left = restorePending ? "0px" : `${-width}px`;
+        container.style.left = restorePending
+          ? "var(--app-rail-width, 0px)"
+          : `calc(var(--app-rail-width, 0px) - ${width}px)`;
         for (const element of [container, gap]) {
           element.style.width = `${restorePending || element === container ? width : 0}px`;
           element.style.transitionDuration = "0ms";
@@ -548,7 +559,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
   const { ref: handleRef, ...drag } = resize;
   return (
     <div
-      className="fixed top-1/2 left-[8px] z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]"
+      className="fixed top-1/2 left-[calc(var(--app-rail-width,0px)+8px)] z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]"
       data-slot="sidebar-restore-edge"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setNear(true);
@@ -631,7 +642,10 @@ function SidebarRail({
         );
       });
       // Match the offcanvas left offset so releasing a drag cannot restart the slide.
-      if (canCollapse) sidebarContainer.style.left = collapsePending ? `${-value}px` : "0px";
+      if (canCollapse)
+        sidebarContainer.style.left = collapsePending
+          ? `calc(var(--app-rail-width, 0px) - ${value}px)`
+          : "var(--app-rail-width, 0px)";
     };
     widthTargets.forEach((element) => {
       element.style.setProperty("transition-duration", "0ms");

@@ -185,12 +185,13 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
   };
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/70 p-4 sm:p-5">
+    // Fork: the design's plan card surface and 13px title (Figma 184:19170).
+    <div className="rounded-2xl border border-foreground/8 bg-foreground/2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="secondary">{gt({ context: "badge, noun" })`Plan`}</Badge>
           {}
-          <h3 data-thread-find-text="true" className="truncate text-sm font-medium text-foreground">
+          <h3 data-thread-find-text="true" className="truncate text-ui font-medium text-foreground">
             {title}
           </h3>
         </div>
@@ -216,10 +217,12 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
           </MenuPopup>
         </Menu>
       </div>
-      <div className="mt-4">
+      {/* Fork: plan steps are spaced as in Figma 185:22625; see fork/shell/shell.css. */}
+      <div className="mt-3" data-proposed-plan-body="">
         <div
           ref={revealRef}
-          className={cn("relative", isCollapsed && "max-h-104 overflow-hidden")}
+          // Fork: a mask fades the collapsed plan on any card surface.
+          className={cn("relative", isCollapsed && "max-h-104 overflow-hidden mask-b-from-60%")}
           data-thread-find-text="true"
           data-thread-find-fold={isCollapsed ? "" : undefined}
         >
@@ -253,12 +256,9 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
               headingLevelOffset={3}
             />
           )}
-          {isCollapsed ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-card/95 via-card/80 to-transparent" />
-          ) : null}
         </div>
         {canCollapse ? (
-          <div className="mt-4 flex justify-center">
+          <div className="mt-3 flex justify-center">
             <Button
               size="sm"
               variant="outline"

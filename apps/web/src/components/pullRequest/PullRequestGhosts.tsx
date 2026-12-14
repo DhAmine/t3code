@@ -47,6 +47,25 @@ export function GhostBar({ className }: { className?: string | undefined }) {
 
 const TITLE_WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3", "w-2/5", "w-3/5", "w-1/2"];
 const META_WIDTHS = ["w-2/5", "w-1/3", "w-2/5", "w-1/4", "w-1/3", "w-2/5", "w-1/3"];
+// Row shapes from the design's loading list (Figma 120:3701), as shares of the title column.
+const LIST_TITLE_WIDTHS = [
+  "w-[38%]",
+  "w-[53%]",
+  "w-[33%]",
+  "w-[46%]",
+  "w-[41%]",
+  "w-[51%]",
+  "w-[36%]",
+];
+const LIST_META_WIDTHS = [
+  "w-[23%]",
+  "w-[19%]",
+  "w-[25%]",
+  "w-[22%]",
+  "w-[18%]",
+  "w-[24%]",
+  "w-[20%]",
+];
 const DEFAULT_DETAIL_TABS = [
   { value: "summary", label: msg({ context: "pull request tab" })`Summary` },
   { value: "timeline", label: msg({ context: "pull request tab" })`Timeline` },
@@ -56,26 +75,25 @@ const DEFAULT_DETAIL_TABS = [
 export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; caption?: string }) {
   const gt = useGT();
   return (
-    <div role="status" aria-label={caption ?? gt`Loading pull requests`} className="space-y-0.5">
+    <div role="status" aria-label={caption ?? gt`Loading pull requests`}>
       {/* Outside the pulse so the explanation stays readable. */}
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5">
+      <div className="motion-safe:animate-skeleton">
         {Array.from({ length: rows }, (_, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2.5"
-          >
+          <div key={index} className="flex items-center gap-3 border-b border-border p-3">
             <GhostBar className="size-4 rounded-full" />
-            <div className="min-w-0 space-y-1.5">
-              <GhostBar className={cn("h-4", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
-              <GhostBar className={cn("h-3.5", META_WIDTHS[index % META_WIDTHS.length])} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <GhostBar
+                className={cn("h-2.5", LIST_TITLE_WIDTHS[index % LIST_TITLE_WIDTHS.length])}
+              />
+              <GhostBar
+                className={cn("h-2 opacity-70", LIST_META_WIDTHS[index % LIST_META_WIDTHS.length])}
+              />
             </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <GhostBar className="w-12" />
-              <GhostBar className="w-16" />
-            </div>
+            <GhostBar className="h-4.5 w-16 rounded-md" />
+            <GhostBar className="h-2.5 w-6" />
           </div>
         ))}
       </div>

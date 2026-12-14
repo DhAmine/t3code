@@ -1,0 +1,228 @@
+/*
+ * Fork: tokens added by the UI rework. Defaults derive from the existing palette so every
+ * built-in and custom theme keeps its look; the Carbon theme (carbonTheme.ts) sets the
+ * design's values for the tokens no theme color role carries.
+ */
+:root {
+  --button-primary-bg: var(--primary);
+  --button-primary-fg: var(--primary-foreground);
+  --composer: var(--card);
+  --composer-border: var(--border);
+  --composer-input: transparent;
+  --composer-shadow: rgb(0 0 0 / 5%);
+  --status-success-fg: var(--success-foreground);
+  --status-success-bg: color-mix(in srgb, var(--success) 12%, transparent);
+  --status-progress-fg: var(--color-violet-600);
+  --status-progress-bg: color-mix(in srgb, var(--color-violet-500) 12%, transparent);
+  --status-warning-fg: var(--warning-foreground);
+  --status-warning-bg: color-mix(in srgb, var(--warning) 12%, transparent);
+  --status-danger-fg: var(--error-foreground);
+  --status-danger-bg: var(--error-surface);
+  --status-online: var(--success);
+  /* Primitive control fills (inputs, selects, outline buttons, unchecked checkboxes and switches). */
+  --button-primary-highlight: rgb(255 255 255 / 16%);
+  --control-surface: var(--background);
+  --control-border: var(--contrast-input);
+  --switch-track: var(--contrast-input);
+  --switch-thumb: var(--background);
+  --switch-thumb-checked: var(--background);
+  --kbd-surface: color-mix(in srgb, var(--foreground) 7%, transparent);
+  /* Resting fill of a sidebar thread row. */
+  --sidebar-row-rest: transparent;
+  --composer-radius: 1.375rem;
+}
+
+.dark {
+  --status-progress-fg: var(--color-violet-400);
+  --control-surface: color-mix(in srgb, var(--contrast-input) 32%, transparent);
+  --switch-thumb: var(--contrast-muted-foreground);
+}
+
+html[data-theme-id="carbon"] {
+  /* The design's surfaces are flat fills. */
+  --surface-grain: none;
+  --sidebar-row-rest: rgb(255 255 255 / 2%);
+  --button-primary-bg: #ededed;
+  --button-primary-fg: #141414;
+  --composer: #141414;
+  --composer-border: #303030;
+  --composer-input: #111111cc;
+  --composer-shadow: #000000bf;
+  --status-success-fg: #4ade80;
+  --status-success-bg: #13251a;
+  --status-progress-fg: #a78bfa;
+  --status-progress-bg: #221d3a;
+  --status-warning-fg: #f5c74d;
+  --status-warning-bg: #2b240d;
+  --status-danger-fg: #f87171;
+  --status-danger-bg: #ef44441a;
+  --status-online: #3cb066;
+  --button-primary-highlight: transparent;
+  --control-surface: rgb(255 255 255 / 4%);
+  --control-border: rgb(255 255 255 / 10%);
+  --switch-track: #1c1c1c;
+  --switch-thumb: #f5f5f5;
+  --switch-thumb-checked: #141414;
+  --kbd-surface: rgb(255 255 255 / 8%);
+}
+
+/* The composer card and the trays over it are solid composer fills, not page-tinted glass.
+   The command tray is portaled out of the shell, so the tray surface is targeted directly. */
+html[data-theme-id="carbon"] :is([data-slot="composer-shell"], [data-composer-banner-surface]) {
+  --glass-opacity: 100%;
+  --chat-composer-glass-surface: var(--composer);
+  --chat-composer-outline: var(--composer-border);
+  --chat-composer-contrast-outline: var(--composer-border);
+  --chat-composer-highlight: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-id="carbon"] [data-composer-banner-surface] {
+  --chat-composer-attached-surface: var(--composer);
+  --chat-composer-attached-outline: var(--composer-border);
+  --chat-composer-attached-tint: transparent;
+}
+
+html[data-theme-id="carbon"] [data-slot="composer-host"] {
+  box-shadow: 0 10px 28px -14px var(--composer-shadow);
+}
+
+/* The diff panel is a black surface whose file rows carry no change icon, keep their copy button
+   at rest and are ruled at 5% (Figma 13:2). The rows live in the viewer's shadow root, which
+   reads these properties. */
+html[data-theme-id="carbon"] [data-diff-panel-shell] {
+  --background: #000000;
+  --code-background: #000000;
+  --diff-header-rule: rgb(255 255 255 / 5%);
+  --diff-header-change-icon: none;
+  --diff-copy-path-rest-opacity: 1;
+}
+
+/* Dialogs are solid #141414 panels in Figma 16:2, 17:2, 19:2 and 26:2. */
+html[data-theme-id="carbon"] .dialog-glass {
+  background: var(--popover);
+}
+
+/* The routed Usage dialog is a #141414 panel like the other dialogs (Figma 26:2). */
+html[data-theme-id="carbon"] [data-app-modal] {
+  --background: var(--popover);
+}
+
+/* Settings notes about what this client cannot do are informational: muted in Figma 45:2 and 53:2. */
+html[data-theme-id="carbon"] [data-settings-unavailable-icon] {
+  color: var(--muted-foreground);
+}
+
+/* Source control tools are drawn in greys: a white dot when ready, a neutral "Coming Soon"
+   badge (Figma 54:2). */
+html[data-theme-id="carbon"] [data-source-control-mark] > svg {
+  filter: grayscale(1);
+}
+html[data-theme-id="carbon"] [data-source-control-mark] > [data-source-control-ready] {
+  background-color: var(--foreground);
+}
+html[data-theme-id="carbon"] [data-source-control-soon] {
+  background-color: rgb(255 255 255 / 10%);
+  color: var(--secondary-foreground);
+}
+
+/* File picker rows draw their type icons in one neutral tone (Figma 17:2). */
+html[data-theme-id="carbon"] [data-testid="project-file-picker"] [data-pierre-icon] {
+  color: #d4d4d4 !important;
+}
+
+/* The thread details card is a solid #111 card in Figma 10:2 and 14:2, not tinted glass. */
+html[data-theme-id="carbon"] [data-thread-details-card] {
+  background: #111111;
+}
+
+@theme inline {
+  --color-button-primary: var(--button-primary-bg);
+  --color-button-primary-foreground: var(--button-primary-fg);
+  --color-composer: var(--composer);
+  --color-composer-border: var(--composer-border);
+  --color-composer-input: var(--composer-input);
+  --color-status-success: var(--status-success-fg);
+  --color-status-success-surface: var(--status-success-bg);
+  --color-status-online: var(--status-online);
+  --color-status-progress: var(--status-progress-fg);
+  --color-status-progress-surface: var(--status-progress-bg);
+  --color-status-warning: var(--status-warning-fg);
+  --color-status-warning-surface: var(--status-warning-bg);
+  --color-status-danger: var(--status-danger-fg);
+  --color-status-danger-surface: var(--status-danger-bg);
+  --color-control-surface: var(--control-surface);
+  --color-control-border: var(--control-border);
+  --color-switch-track: var(--switch-track);
+  --color-switch-thumb: var(--switch-thumb);
+  --color-switch-thumb-checked: var(--switch-thumb-checked);
+  --color-kbd-surface: var(--kbd-surface);
+  --shadow-composer: 0 8px 24px var(--composer-shadow);
+
+  /* Design type scale: 13px UI text and its named line heights. */
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.125rem;
+  --text-ui-lg: 0.9375rem;
+  --text-ui-lg--line-height: 1.375rem;
+  --leading-2xs: 0.9375rem;
+  --leading-2xs-relaxed: 1rem;
+  --leading-xs: 1.0625rem;
+  --leading-xs-relaxed: 1.125rem;
+  --leading-sm: 1.125rem;
+  --leading-sm-tight: 0.9375rem;
+  --leading-prose: 1.25rem;
+  --leading-lg: 1.375rem;
+  --leading-2xl: 1.5625rem;
+  --leading-3xl: 2rem;
+  --leading-code: 1.0625rem;
+}
+
+/* Revoke actions in Sharing & access rest grey and turn red on hover (Figma 35:2). */
+html[data-theme-id="carbon"] [data-settings-revoke]:not(:hover):not([data-pressed]) {
+  color: var(--muted-foreground);
+}
+
+/* Diagnostics draws healthy sources, the live dot, meters and counters in greys and the sans face (Figma 42:2). */
+html[data-theme-id="carbon"] [data-resource-health="default"] {
+  border-color: rgb(255 255 255 / 14%);
+  background-color: rgb(255 255 255 / 8%);
+  color: var(--secondary-foreground);
+}
+html[data-theme-id="carbon"] [data-resource-health="default"] > span {
+  background-color: var(--foreground);
+}
+html[data-theme-id="carbon"] [data-resource-live] {
+  background-color: var(--foreground);
+}
+html[data-theme-id="carbon"] [data-resource-accent] {
+  background-color: rgb(255 255 255 / 60%);
+}
+html[data-theme-id="carbon"] [data-resource-value] {
+  font-family: var(--font-sans);
+}
+
+/* The secret request card is neutral: grey icon, light reason, outlined Decline (Figma 166:19682). */
+html[data-theme-id="carbon"] [data-secret-request-icon] {
+  color: var(--secondary-foreground);
+}
+html[data-theme-id="carbon"] [data-secret-request-reason] {
+  color: var(--secondary-foreground);
+}
+html[data-theme-id="carbon"] [data-secret-request-decline] {
+  border-color: var(--control-border);
+  color: var(--foreground);
+}
+html[data-theme-id="carbon"] [data-secret-request-decline]:not(:hover) {
+  background-color: var(--control-surface);
+}
+
+/* Plan step numbers are muted (Figma 185:22625). */
+html[data-theme-id="carbon"] [data-proposed-plan-body] .chat-markdown ol > li::marker {
+  color: var(--muted-foreground);
+}
+
+/* Approval details are a black inset panel (Figma 185:19838). */
+html[data-theme-id="carbon"] [data-tool-approval-details] {
+  border-color: transparent;
+  border-radius: 0.625rem;
+  background-color: #000;
+}

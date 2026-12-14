@@ -39,6 +39,8 @@ export function useLogicalProjectEnvironments(
       isPrimary: environmentId === primaryEnvironmentId,
       pinned: environment?.pinned === true,
       machine: resolveEnvironmentMachineKind(environment?.serverConfig ?? null),
+      // Fork: the machine chip under the composer shows whether this environment is online.
+      online: environment?.connection.phase === "connected",
     });
   };
   if (scratchDraft) {

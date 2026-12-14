@@ -1,4 +1,4 @@
-import { WorkflowIcon } from "lucide-react";
+import { Settings2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
@@ -15,7 +15,7 @@ export function WorkflowsEmpty({
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <WorkflowIcon />
+            <Settings2Icon />
           </EmptyMedia>
           <EmptyTitle>{title}</EmptyTitle>
           <EmptyDescription>{description}</EmptyDescription>

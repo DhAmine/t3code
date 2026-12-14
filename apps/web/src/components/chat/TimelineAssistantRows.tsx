@@ -1,3 +1,4 @@
+import { ChangedFilesCard } from "~/fork/timeline/ChangedFilesCard";
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -42,6 +43,9 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   );
   const text = liveText ?? row.message.text;
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
+  const changedFilesSummary = row.message.streaming
+    ? undefined
+    : ctx.changedFiles.get(row.message.id);
   const messageText =
     !row.message.streaming && !row.suppressEmptyResponse && text.trim().length === 0
       ? gt`(empty response)`
@@ -102,6 +106,20 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           <div className="mt-1.5 flex">
             <AssistantStatusBadge status="interrupted" />
           </div>
+        ) : null}
+        {changedFilesSummary ? (
+          <ChangedFilesCard
+            summary={changedFilesSummary}
+            undo={
+              ctx.changedFilesUndoAssistantId === row.message.id &&
+              ctx.changedFilesUndoMessageId !== null
+                ? {
+                    turnCount: ctx.changedFilesUndoTurnCount,
+                    messageId: ctx.changedFilesUndoMessageId,
+                  }
+                : undefined
+            }
+          />
         ) : null}
         {row.showAssistantMeta ? (
           <AssistantMessageMeta

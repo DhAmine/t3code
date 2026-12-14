@@ -1,3 +1,4 @@
+import type { TurnDiffSummary } from "~/types";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/models";
@@ -47,6 +48,11 @@ export interface TurnItemSource {
 }
 
 export interface TimelineRowSharedState {
+  /** Fork: changed files of finished turns, keyed by the reply that ended each turn. */
+  changedFiles: ReadonlyMap<MessageId, TurnDiffSummary>;
+  changedFilesUndoAssistantId: MessageId | null;
+  changedFilesUndoTurnCount: number;
+  changedFilesUndoMessageId: MessageId | null;
   pendingApprovals: ReadonlyMap<RuntimeRequestId, PendingApproval>;
   respondingRequestIds: ReadonlyArray<RuntimeRequestId>;
   canOperateThread: boolean;

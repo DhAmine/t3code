@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
-import { T3Wordmark } from "../T3Wordmark";
+import { BrandMark } from "~/fork/shell/BrandMark";
 
 export function StandalonePage({ children }: { readonly children: ReactNode }) {
   return (
     // The page owns scrolling because root cannot scroll; safe centering keeps oversized cards top-aligned.
     <div className="flex h-full items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background px-4 py-10 text-foreground sm:px-6">
-      <section className="dialog-glass w-full max-w-xl rounded-2xl border p-6">{children}</section>
+      <section className="w-full max-w-xl rounded-2xl border border-input bg-popover px-6 py-5 shadow-[0_12px_32px_rgb(0_0_0/25%)]">
+        {children}
+      </section>
     </div>
   );
 }
@@ -22,16 +24,15 @@ export function StandalonePageHeader({
 }) {
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-        <span className="flex items-baseline gap-1.5" role="img" aria-label="T3 Code">
-          <T3Wordmark className="h-3 w-auto shrink-0 text-foreground" aria-hidden />
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-          <span className="text-lg font-medium tracking-tight">Code</span>
+      <div className="flex items-center justify-between gap-3 text-muted-foreground">
+        <span className="flex items-center gap-2 text-foreground">
+          <BrandMark className="size-5 shrink-0" />
+          <span className="text-ui-lg font-medium">T3 Code</span>
         </span>
-        {context ? <span className="text-sm">{context}</span> : null}
+        {context ? <span className="text-xs">{context}</span> : null}
       </div>
-      <h1 className="mt-6 text-xl leading-tight font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+      <h1 className="mt-6 text-xl leading-6.5 font-semibold">{title}</h1>
+      <p className="mt-2 text-ui text-muted-foreground">{description}</p>
     </>
   );
 }

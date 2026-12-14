@@ -160,6 +160,15 @@ const NO_TURN_DIFF_SECTIONS: ReadonlyArray<TurnDiffSection> = [];
 const EMPTY_FILE_TREE_ENTRIES: ReturnType<typeof diffFileTreeEntries> = [];
 const DIFF_FILE_TREE_STORAGE_KEY = "t3code.diffFileTreeOpen";
 
+// The panel's file rows follow the design: 11px names, sans counts and a faint row rule.
+// Fork: a theme can hide the change icon and set the row rule (fork/theme/tokens.css).
+const DIFF_PANEL_FILE_HEADER_CSS = `[data-diffs-header] { border-bottom-color: var(--diff-header-rule, color-mix(in srgb, var(--border) 50%, transparent)) !important; }
+[data-diffs-header] [data-change-icon] { display: var(--diff-header-change-icon, block) !important; }
+[data-diffs-header] :is([data-title], [data-prev-name]) { font-size: 11px !important; }
+[data-diffs-header] :is([data-additions-count], [data-deletions-count]) { font-family: var(--font-sans) !important; }`;
+const DIFF_PANEL_LAZY_FILE_HEADER_CSS = `${DIFF_PANEL_FILE_HEADER_CSS}
+[data-additions-count], [data-deletions-count] { display: none; }`;
+
 const EMPTY_COLLAPSED_DIFF_FILE_KEYS: ReadonlySet<string> = new Set();
 
 // The diff view calls its header slots again for every file whenever the panel renders;
@@ -1323,7 +1332,7 @@ export default function DiffPanel({
           }}
         >
           <DropdownMenuTrigger
-            render={<Button size="xs" variant="secondary" />}
+            render={<Button size="xs" variant="outline" />}
             className={cn(
               "max-w-full",
               headerCommitSha !== null && "min-w-0 shrink",
@@ -1335,7 +1344,7 @@ export default function DiffPanel({
             <span className="truncate" dir={textDirection(selectedScopeLabel)}>
               {selectedScopeLabel}
             </span>
-            <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
+            <ChevronDownIcon className="size-4 shrink-0 opacity-70" />
           </DropdownMenuTrigger>
           {headerCommitSha !== null ? (
             selectedCommitUrl ? (
@@ -1749,7 +1758,7 @@ export default function DiffPanel({
             <DiffStatLabel
               additions={diffLineStat.additions}
               deletions={diffLineStat.deletions}
-              className="mr-1 text-2xs"
+              className="mr-1 text-2xs [&>span]:font-sans [&>span:first-child]:text-secondary-foreground [&>span:last-child]:text-muted-foreground"
               layout="inline"
             />
           </span>
@@ -1784,9 +1793,9 @@ export default function DiffPanel({
             label={allDiffFilesCollapsed ? gt`Expand all files` : gt`Collapse all files`}
           >
             {allDiffFilesCollapsed ? (
-              <ChevronsUpDownIcon className="size-3.5" />
+              <ChevronsUpDownIcon className="size-4" />
             ) : (
-              <ChevronsDownUpIcon className="size-3.5" />
+              <ChevronsDownUpIcon className="size-4" />
             )}
           </SharedTooltipTrigger>
         )}
@@ -1804,10 +1813,10 @@ export default function DiffPanel({
             }}
           >
             <Toggle aria-label={gt`Stacked diff view`} value="stacked">
-              <Rows3Icon className="size-3.5" />
+              <Rows3Icon className="size-4" />
             </Toggle>
             <Toggle aria-label={gt`Split diff view`} value="split">
-              <Columns2Icon className="size-3.5" />
+              <Columns2Icon className="size-4" />
             </Toggle>
           </ToggleGroup>
         </span>
@@ -1825,7 +1834,7 @@ export default function DiffPanel({
           }
           label={wordWrap ? gt`Disable line wrapping` : gt`Enable line wrapping`}
         >
-          <TextWrapIcon className="size-3.5" />
+          <TextWrapIcon className="size-4" />
         </SharedTooltipTrigger>
         <SharedTooltipTrigger
           render={
@@ -1843,7 +1852,7 @@ export default function DiffPanel({
           }
           label={diffIgnoreWhitespace ? gt`Show whitespace changes` : gt`Hide whitespace changes`}
         >
-          <PilcrowIcon className="size-3.5" />
+          <PilcrowIcon className="size-4" />
         </SharedTooltipTrigger>
         {testFileCount > 0 && (
           <SharedTooltipTrigger
@@ -1868,7 +1877,7 @@ export default function DiffPanel({
                 : gt`Hide test files`
             }
           >
-            <FlaskConicalOffIcon className="size-3.5" />
+            <FlaskConicalOffIcon className="size-4" />
           </SharedTooltipTrigger>
         )}
         {diffFileKeys.length > 0 && (
@@ -1884,7 +1893,7 @@ export default function DiffPanel({
             }
             label={fileTreeOpen ? gt`Hide file tree` : gt`Show file tree`}
           >
-            <FolderTreeIcon className="size-3.5" />
+            <FolderTreeIcon className="size-4" />
           </SharedTooltipTrigger>
         )}
       </div>
@@ -2043,6 +2052,7 @@ export default function DiffPanel({
                     sectionId={reviewSectionId}
                     sectionTitle={reviewSectionTitle}
                     composerDraftTarget={composerDraftTarget}
+                    unsafeCSSExtra={DIFF_PANEL_FILE_HEADER_CSS}
                     renderHeaderFilenameSuffix={(fileDiff) => {
                       const path = resolveFileDiffPath(fileDiff);
                       const state = fileStates.get(path);
@@ -2059,8 +2069,7 @@ export default function DiffPanel({
                     }}
                     {...(lazySource
                       ? {
-                          unsafeCSSExtra:
-                            "[data-additions-count], [data-deletions-count] { display: none; }",
+                          unsafeCSSExtra: DIFF_PANEL_LAZY_FILE_HEADER_CSS,
                           renderHeaderMetadata: (fileDiff: FileDiffMetadata) => {
                             const path = resolveFileDiffPath(fileDiff);
                             const stat = repeatedStatPaths.has(path)
@@ -2070,6 +2079,7 @@ export default function DiffPanel({
                               <DiffStatLabel
                                 additions={stat.additions}
                                 deletions={stat.deletions}
+                                className="[&>span]:font-sans"
                               />
                             ) : null;
                           },

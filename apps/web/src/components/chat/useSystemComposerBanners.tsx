@@ -226,7 +226,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
             {disconnectAction}
             <Button
               size="xs"
-              variant="ghost"
+              variant="outline"
               disabled={unavailableConnection.phase === "connecting"}
               onClick={() =>
                 void handleReconnectActiveEnvironmentStable(

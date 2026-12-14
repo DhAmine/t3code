@@ -174,14 +174,15 @@ function adjacentModelPickerProvider(input: {
 }
 
 const EMPTY_MODEL_JUMP_LABELS = new Map<string, string>();
-const MODEL_LIST_ESTIMATED_ITEM_SIZE = 32;
+// Fork: rows sit 34px apart, as in Figma 19:2.
+const MODEL_LIST_ESTIMATED_ITEM_SIZE = 34;
 // Rendered heights in `--spacing` units. Chrome is the search box and list padding, plus a 1px border.
 const ROW_UNITS = 8;
-const ROW_SEPARATOR_UNITS = 0.5;
+const ROW_SEPARATOR_UNITS = 1;
 const LIST_CHROME_UNITS = 15.5;
 
 function ModelListSeparator() {
-  return <div className="h-0.5" />;
+  return <div className="h-1" />;
 }
 
 function modelJumpLabelsByKey(

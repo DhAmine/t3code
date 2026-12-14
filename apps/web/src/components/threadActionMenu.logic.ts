@@ -359,7 +359,7 @@ function lockForReadOnly(
 }
 
 /**
- * The sidebar row menu: text only, in four groups (status, edit and organize, transfer and copy,
+ * The sidebar row menu, in four groups (status, edit and organize, transfer and copy,
  * remove). Header-only actions such as New thread on branch and Auto-settle stay in the thread
  * header and command palette, and project settings and filters stay in the project controls.
  */
@@ -374,8 +374,13 @@ export function buildSidebarThreadMenuItems(
             ? {
                 id: "unpin" as const,
                 label: resolve(msg({ context: "verb, unpin the thread" })`Unpin`),
+                icon: "pin-off",
               }
-            : { id: "pin" as const, label: resolve(msg({ context: "verb, pin the thread" })`Pin`) },
+            : {
+                id: "pin" as const,
+                label: resolve(msg({ context: "verb, pin the thread" })`Pin`),
+                icon: "pin",
+              },
         ]
       : []),
     ...(state.supports.snooze
@@ -384,10 +389,12 @@ export function buildSidebarThreadMenuItems(
             ? {
                 id: "unsnooze" as const,
                 label: resolve(msg({ context: "verb, wake a snoozed thread" })`Wake`),
+                icon: "clock",
               }
             : {
                 id: "snooze" as const,
                 label: resolve(msg({ context: "verb, snooze the thread" })`Snooze`),
+                icon: "clock",
                 disabled: !state.canSnoozeNow,
                 children: snoozeChildren(state.snoozePresets, resolve),
               },
@@ -399,15 +406,17 @@ export function buildSidebarThreadMenuItems(
             ? {
                 id: "unsettle" as const,
                 label: resolve(msg({ context: "verb, un-settle the thread" })`Un-settle`),
+                icon: "circle-check",
               }
             : {
                 id: "settle" as const,
                 label: resolve(msg({ context: "verb, settle the thread" })`Settle`),
+                icon: "circle-check",
               },
         ]
       : []),
     ...(state.hasCompletedRun && !state.isRunning
-      ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")) }]
+      ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")), icon: "mail-open" }]
       : []),
   ];
   const organize: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
@@ -416,9 +425,16 @@ export function buildSidebarThreadMenuItems(
           {
             id: "group" as const,
             label: state.grouped ? resolve(msg("Move to group…")) : resolve(msg("Add to group…")),
+            icon: "list-tree",
           },
           ...(state.grouped
-            ? [{ id: "ungroup" as const, label: resolve(msg("Remove from group")) }]
+            ? [
+                {
+                  id: "ungroup" as const,
+                  label: resolve(msg("Remove from group")),
+                  icon: "ungroup",
+                },
+              ]
             : []),
         ]
       : []),
@@ -427,6 +443,7 @@ export function buildSidebarThreadMenuItems(
           {
             id: "move-workspace" as const,
             label: resolve(msg("Move to project…")),
+            icon: "folder",
             disabled: state.isRunning,
           },
         ]
@@ -436,6 +453,7 @@ export function buildSidebarThreadMenuItems(
           {
             id: "turn-into-project" as const,
             label: resolve(msg("Turn into project")),
+            icon: "folder-plus",
             disabled: state.isRunning,
           },
         ]
@@ -447,13 +465,20 @@ export function buildSidebarThreadMenuItems(
           {
             id: "continue-elsewhere" as const,
             label: resolve(msg("Continue on another machine…")),
+            icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
           },
         ]
       : []),
     ...(state.canShareWithGuest
-      ? [{ id: "share-guest" as const, label: resolve(msg("Share with guest…")) }]
+      ? [
+          {
+            id: "share-guest" as const,
+            label: resolve(msg("Share with guest…")),
+            icon: "user-plus",
+          },
+        ]
       : []),
   ];
   const groupedItems = joinMenuGroups([
@@ -462,6 +487,7 @@ export function buildSidebarThreadMenuItems(
       {
         id: "rename",
         label: resolve(msg("Rename…")),
+        icon: "pencil",
         disabled: state.canRename === false,
       },
       ...(state.supports.titleRegeneration
@@ -471,6 +497,7 @@ export function buildSidebarThreadMenuItems(
               label: state.isRegeneratingTitle
                 ? resolve(msg("Regenerating…"))
                 : resolve(msg("Regenerate title")),
+              icon: "refresh-cw",
               disabled: state.isRegeneratingTitle,
             },
           ]
@@ -479,6 +506,7 @@ export function buildSidebarThreadMenuItems(
         {
           id: "organize",
           label: resolve(msg({ context: "submenu, organize the thread" })`Organize`),
+          icon: "folder-tree",
         },
         organize,
       ),
@@ -498,20 +526,23 @@ export function buildSidebarThreadMenuItems(
         {
           id: "hand-off",
           label: resolve(msg({ context: "submenu, move or share the thread" })`Hand off`),
+          icon: "monitor-up",
         },
         handOff,
       ),
-      { id: "copy-thread", label: resolve(msg("Copy link")) },
+      { id: "copy-thread", label: resolve(msg("Copy link")), icon: "message-square" },
       {
         id: "copy",
         label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),
-        children: copyChildren(state.branch, resolve).map(({ icon: _icon, ...child }) => child),
+        icon: "copy",
+        children: copyChildren(state.branch, resolve),
       },
     ],
     [
       {
         id: "archive",
         label: resolve(msg({ context: "verb, archive the thread" })`Archive`),
+        icon: "archive",
         disabled: state.isRunning,
       },
       {
@@ -520,6 +551,7 @@ export function buildSidebarThreadMenuItems(
           ? resolve(msg({ context: "verb, delete the thread" })`Delete…`)
           : resolve(msg({ context: "verb, delete the thread" })`Delete`),
         destructive: true,
+        icon: "trash",
       },
     ],
   ]);
