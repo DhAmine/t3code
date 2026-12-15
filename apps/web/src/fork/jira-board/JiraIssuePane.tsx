@@ -166,7 +166,7 @@ function PaneShell({
  */
 function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
   const messages = useMessages();
-  const bar = "rounded-md bg-muted-foreground/15";
+  const bar = "rounded-sm bg-muted-foreground/15";
   return (
     <div role="status" aria-label="Loading issue" className="relative flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto" data-pull-request-summary-scroll="">
@@ -274,7 +274,7 @@ function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
         </PullRequestSection>
 
         <PullRequestSection name="comment" title="Add a comment">
-          <div className="h-11 rounded-2xl border bg-card" />
+          <div className="h-11 rounded-xl border bg-card" />
         </PullRequestSection>
 
         <PullRequestSection
@@ -298,7 +298,7 @@ function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
 function MetaBar({ width }: { width: string }) {
   return (
     <span data-fork-shimmer="" className="block">
-      <span className="block h-3.5 rounded-md bg-muted-foreground/15" style={{ width }} />
+      <span className="block h-3.5 rounded-sm bg-muted-foreground/15" style={{ width }} />
     </span>
   );
 }
@@ -593,7 +593,7 @@ function DrawerCard({
   return (
     <section
       className={cn(
-        "flex w-full flex-col rounded-xl border border-input bg-secondary px-4",
+        "flex w-full flex-col rounded-lg border border-input bg-secondary px-4",
         title ? "gap-2 py-3" : "gap-0.5 py-2",
       )}
     >

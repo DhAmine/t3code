@@ -34,7 +34,7 @@ import {
   RefreshCwIcon,
   SettingsIcon,
 } from "lucide-react";
-import { useMessages } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useContext, useRef, useState } from "react";
 
 import { JiraCreateIssueDialog } from "./JiraCreateIssueDialog";
@@ -52,6 +52,7 @@ import { PullRequestSearchInput } from "~/components/pullRequest/PullRequestList
 import { PullRequestActorAvatar } from "~/components/pullRequest/pullRequestPresentation";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
+import { IssueSourceSwitch } from "~/fork/issues/IssueSourceSwitch";
 import { JiraIcon } from "~/components/Icons";
 import { Button } from "~/components/ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
@@ -163,18 +164,22 @@ function BoardShell({
   pane?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const gt = useGT();
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <WorkspacePageHeader electron={isElectron} className="relative bg-background">
-          <WorkspaceBreadcrumb ariaLabel="Jira board breadcrumb">
+          <WorkspaceBreadcrumb ariaLabel={gt`Issues breadcrumb`}>
             <WorkspaceBreadcrumbItem current>
-              <h1 className="truncate">Jira board</h1>
+              <h1 className="truncate">
+                <T context="page title, list of issues">Issues</T>
+              </h1>
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
-          {project ? (
-            <div className="ml-2 flex items-center [-webkit-app-region:no-drag]">{project}</div>
-          ) : null}
+          <div className="ml-2 flex items-center gap-3 [-webkit-app-region:no-drag]">
+            <IssueSourceSwitch value="jira" />
+            {project}
+          </div>
           <div className="min-w-0 flex-1" />
           <div
             className="flex items-center gap-1.5 [-webkit-app-region:no-drag]"

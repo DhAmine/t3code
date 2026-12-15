@@ -2,34 +2,40 @@
 // the sidebar sheet keeps these entries in its footer instead.
 import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { ChartNoAxesColumnIcon, SettingsIcon, TargetIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import { useGT } from "gt-react";
 import type { ReactNode } from "react";
 
-import { JiraIcon } from "~/components/Icons";
-import { readIssueListPreferences } from "~/components/issue/issueListPreferences";
+import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
+import { SidebarJunction } from "~/components/sidebar/SidebarChrome";
+import { useNavigateToMainApp } from "~/components/sidebar/mainAppLocation";
+import { useSidebar } from "~/components/ui/sidebar";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { isElectron } from "~/env";
 import { useHiddenNavigationEntries } from "~/hooks/useHiddenNavigationEntries";
 import { cn } from "~/lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "~/state/environments";
 import { hasMcpFailuresAtom } from "~/state/presentation";
+import home from "../icons/figma/home.svg?raw";
 import programmingArrows from "../icons/figma/programming-arrows.svg?raw";
 import { figmaIcon } from "../icons/figmaIcon";
+import { useOpenIssues } from "../issues/IssueSourceSwitch";
 import { RailUsageRings } from "./RailUsageRings";
 
 /** Matches `--app-rail-width` in ./shell.css. */
 export const SHORTCUT_RAIL_WIDTH = 56;
 
+const HomeIcon = figmaIcon("House", home);
 const PullRequestsIcon = figmaIcon("GitCompareArrows", programmingArrows);
 
-type RailPage = "pullRequests" | "issues" | "jira" | "usage" | "settings";
+type RailPage = "pullRequests" | "issues" | "usage" | "settings";
 
 function railPageFor(pathname: string): RailPage | null {
   if (pathname === "/pull-requests") return "pullRequests";
   if (pathname === "/issues") return "issues";
-  if (pathname === "/jira") return "jira";
+  // Fork: Jira is a source of the Issues page.
+  if (pathname === "/jira") return "issues";
   if (pathname === "/usage") return "usage";
   if (/^\/settings(\/|$)/.test(pathname)) return "settings";
   return null;
@@ -71,12 +77,18 @@ function RailButton({
 export function ShortcutRail() {
   const gt = useGT();
   const navigate = useNavigate();
+  const openIssues = useOpenIssues();
+  const navigateToMainApp = useNavigateToMainApp();
   const page = useLocation({ select: (location) => railPageFor(location.pathname) });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const showIssues = issuesSupported && !hiddenEntries.includes("issues");
+  const { open: threadSidebarOpen } = useSidebar();
+  // Settings draws its own corners beside its nav.
+  const onRailTab = page === "pullRequests" || page === "issues";
+  const showContentJunctions = (!threadSidebarOpen || onRailTab) && page !== "settings";
 
   return (
     <nav
@@ -88,6 +100,12 @@ export function ShortcutRail() {
       )}
       data-shortcut-rail=""
     >
+      {showContentJunctions ? (
+        <>
+          <SidebarJunction edge="top" className="top-(--workspace-topbar-height) left-full" />
+          <SidebarJunction edge="bottom" className="left-full" />
+        </>
+      ) : null}
       {/* The sidebar toggle floats over this band (see SidebarControl). */}
       <div
         aria-hidden
@@ -97,6 +115,13 @@ export function ShortcutRail() {
         )}
       />
       <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-2.5 [scrollbar-width:none]">
+        <RailButton
+          label={gt({ context: "rail link back to threads and chat" })`Home`}
+          active={page === null}
+          onClick={() => void navigateToMainApp()}
+        >
+          <HomeIcon />
+        </RailButton>
         {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
           <RailButton
             label={gt`Pull requests`}
@@ -112,19 +137,9 @@ export function ShortcutRail() {
           <RailButton
             label={gt({ context: "sidebar link to the list of issues" })`Issues`}
             active={page === "issues"}
-            onClick={() => void navigate({ to: "/issues", search: readIssueListPreferences() })}
+            onClick={() => void openIssues()}
           >
-            <TargetIcon />
-          </RailButton>
-        ) : null}
-        {/* Fork: Jira board, wherever Issues is shown. */}
-        {showIssues ? (
-          <RailButton
-            label="Jira board"
-            active={page === "jira"}
-            onClick={() => void navigate({ to: "/jira" })}
-          >
-            <JiraIcon />
+            <IssueGlyph.page />
           </RailButton>
         ) : null}
         {!hiddenEntries.includes("usage") ? (
