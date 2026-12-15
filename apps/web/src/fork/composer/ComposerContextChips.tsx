@@ -1,22 +1,6 @@
-import { FolderIcon } from "lucide-react";
 import { useGT } from "gt-react";
 
 import { cn } from "~/lib/utils";
-
-/** The project this thread runs in, first in the row under the composer. */
-export function ComposerProjectChip({ title }: { title: string }) {
-  return (
-    <span className="order-first flex min-w-0" data-composer-context-control>
-      <FolderIcon aria-hidden="true" />
-      <span
-        data-composer-label
-        className="min-w-0 truncate group-data-[compact]/composer-context:hidden"
-      >
-        {title}
-      </span>
-    </span>
-  );
-}
 
 const RING_RADIUS = 5;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;

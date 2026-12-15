@@ -1,6 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
-import { ComposerProjectChip } from "../fork/composer/ComposerContextChips";
 import {
   ClipboardApiUnavailableError,
   ClipboardWriteError,
@@ -907,7 +906,6 @@ export const BranchToolbar = memo(function BranchToolbar({
         "justify-center gap-1.5 text-xs font-normal text-foreground/70 dark:text-muted-foreground",
       )}
     >
-      <ComposerProjectChip title={activeProject.title} />
       {showGitControls ? (
         <div className="contents @xl/composer-surface:hidden">
           <RunContextSelector {...runContextProps} />
