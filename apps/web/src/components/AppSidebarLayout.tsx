@@ -547,6 +547,7 @@ export function AppSidebarLayout({
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
         data-app-rail={showSidebar ? "" : undefined}
+        data-rail-tab={showSidebar && onRailTab ? "" : undefined}
       >
         {showSidebar ? (
           <>

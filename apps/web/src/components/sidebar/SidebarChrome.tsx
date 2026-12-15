@@ -68,7 +68,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
       className={cn(
         // Fork: the brand bar (Figma 124:365) shares the shortcut rail's toolbar colour. On md it
         // also covers the sidebar's right border, so the top band has no seam into the header.
-        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3 md:-mr-px md:bg-(--toolbar-background)",
+        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3 md:-mr-px md:grid md:grid-cols-[minmax(max-content,1fr)_auto_1fr] md:bg-(--toolbar-background)",
         isElectron && "drag-region",
       )}
     >
@@ -80,7 +80,6 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         </div>
       ) : null}
       <SidebarJunction edge="top" />
-      <SidebarBrand />
       <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
         <SidebarTrigger
           variant={backdropVariant ? "media-navigation" : "ghost"}
@@ -105,6 +104,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      <SidebarBrand />
     </div>
   );
 });
@@ -202,8 +202,8 @@ function SidebarBrand() {
   return (
     <Link
       aria-label={gt`T3 Code home`}
-      // Fork: the logo mark sits 7px left of the sidebar's centre (Figma 124:365).
-      className="absolute top-1/2 left-1/2 z-10 -ml-1.75 hidden h-7 shrink-0 -translate-1/2 items-center justify-center rounded-sm px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex"
+      // Fork: the first grid track grows to clear the history controls on narrow sidebars.
+      className="relative z-10 hidden h-7 shrink-0 items-center justify-center rounded-sm px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex"
       to="/"
     >
       <BrandMark className="size-5 shrink-0" />
