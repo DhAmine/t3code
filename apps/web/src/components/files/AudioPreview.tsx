@@ -225,7 +225,7 @@ function AudioChip(props: AudioPreviewProps) {
             aria-hidden
           />
         </button>
-        <span className="relative flex h-8 min-w-0 flex-1 items-center justify-between rounded-sm has-focus-visible:outline-2">
+        <span className="relative flex h-8 min-w-0 flex-1 items-center justify-between rounded-xs has-focus-visible:outline-2">
           {waveformBars.map((id, i) => (
             <span
               key={id}
@@ -260,7 +260,7 @@ function AudioChip(props: AudioPreviewProps) {
           }}
           disabled={!open}
           aria-label={gt`Audio preview`}
-          className="shrink-0 cursor-pointer rounded-sm text-xs tabular-nums"
+          className="shrink-0 cursor-pointer rounded-xs text-xs tabular-nums"
         >
           {props.failed ? gt`Unavailable` : audioTime(Math.max(1, Math.round(total - position)))}
         </button>

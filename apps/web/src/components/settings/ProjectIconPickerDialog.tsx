@@ -33,7 +33,7 @@ import { Toggle, ToggleGroup } from "../ui/toggle-group";
 
 const DEFAULT_ICON = "folder-code";
 const OPTION_CLASS_NAME =
-  "flex size-9 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-pressed:-outline-offset-2 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-dashed forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-pressed:focus-visible:outline-4 forced-colors:aria-pressed:focus-visible:outline-double forced-colors:aria-pressed:focus-visible:-outline-offset-4";
+  "flex size-9 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-pressed:-outline-offset-2 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-dashed forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-pressed:focus-visible:outline-4 forced-colors:aria-pressed:focus-visible:outline-double forced-colors:aria-pressed:focus-visible:-outline-offset-4";
 const SELECTED_OPTION_CLASS_NAME = "bg-accent ring-1 ring-inset ring-border";
 const GRID_CLASS_NAME = "grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-0.5";
 
@@ -501,8 +501,8 @@ function ProjectIconPickerBody({
           onDraftChange={setDraft}
           onEnter={save}
           preview={
-            <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border bg-background">
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xs border bg-background">
                 <ProjectIconGlyph
                   icon={shown}
                   className={shown.kind === "monogram" ? "size-8" : "size-6"}

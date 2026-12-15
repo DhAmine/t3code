@@ -64,7 +64,7 @@ export default function ThreadGroupIconEditor(props: {
             </div>
             <div
               aria-hidden
-              className="flex h-9 items-center gap-2 rounded-lg border border-border/60 px-2 text-sm font-medium"
+              className="flex h-9 items-center gap-2 rounded-md border border-border/60 px-2 text-sm font-medium"
             >
               {props.icon ? (
                 <ThreadGroupIcon icon={props.icon} className="size-4 shrink-0" />
