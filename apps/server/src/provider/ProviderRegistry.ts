@@ -270,9 +270,11 @@ const shouldRetainMissingProviderModels = (provider: ServerProvider): boolean =>
     );
   }
 
-  if (provider.driver === ProviderDriverKind.make("kiro")) {
-    // Kiro is ready once `whoami` confirms the account, even when `--list-models` failed and
-    // the snapshot fell back to the built-in list.
+  if (
+    provider.driver === ProviderDriverKind.make("kiro") ||
+    provider.driver === ProviderDriverKind.make("deepseek")
+  ) {
+    // Ready once auth is confirmed, even when live model listing failed and fell back to the built-in default.
     return true;
   }
 
