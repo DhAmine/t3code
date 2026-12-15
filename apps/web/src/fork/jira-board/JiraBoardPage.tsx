@@ -17,7 +17,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { RegistryContext } from "@effect/atom-react";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type {
   EnvironmentId,
@@ -27,11 +27,13 @@ import type {
   IssueState,
 } from "@t3tools/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { AsyncResult } from "effect/reactivity";
 import {
   ChevronsUpDownIcon,
   ExternalLinkIcon,
   PlusIcon,
   RefreshCwIcon,
+  ServerIcon,
   SettingsIcon,
 } from "lucide-react";
 import { T, useGT, useMessages } from "gt-react";
@@ -47,6 +49,7 @@ import {
   mockReachableStates,
   mockStateNamed,
 } from "./jiraBoardMock";
+import { boundIssueFilterText } from "~/components/issue/issueListPreferences";
 import { readableFailure } from "~/components/pullRequest/pullRequestDetail.logic";
 import { PullRequestSearchInput } from "~/components/pullRequest/PullRequestListFilters";
 import { PullRequestActorAvatar } from "~/components/pullRequest/pullRequestPresentation";
@@ -66,32 +69,39 @@ import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
 import { workspaceAreaProps } from "~/lib/workspaceFocus";
+import { environmentAtomList, environmentIdsKey } from "~/state/environmentAtomList";
 import { useEnvironments } from "~/state/environments";
 import { issueEnvironment, refreshIssueLists, useIssueList } from "~/state/issues";
 import { issueTrackerEnvironment } from "~/state/issueTrackers";
-import { useEnvironmentQuery } from "~/state/query";
+import { useDebouncedValue } from "~/state/queries";
+import { formatEnvironmentQueryError, useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 
 import {
   boardEntryKey,
   buildJiraBoardColumns,
+  isJiraBoardTruncated,
   type JiraBoardColumn,
   type JiraDropVerdict,
   jiraBoardColumnDropId,
   jiraColumnDropVerdict,
+  jiraTruncationNotice,
   parseJiraBoardColumnDropId,
   type PendingMove,
+  resolveJiraEnvironment,
   withPendingMoves,
 } from "./jiraBoard.logic";
 import { JiraIssueTypeIcon, JiraPriorityIcon, JiraStatusPill } from "./JiraIssueIcons";
 
 export interface JiraBoardSearch {
+  /** Which environment's Jira board is shown when several have Jira connected. */
+  readonly env?: EnvironmentId | undefined;
   /** `all` shows every open issue; absent means the current sprint. */
   readonly sprint?: "all" | undefined;
   /** A Jira project key; absent shows every bound project. */
   readonly project?: string | undefined;
-  /** Matches an issue's key or title. */
+  /** Free-text or issue-key query sent to Jira. */
   readonly q?: string | undefined;
   /** Only issues assigned to the signed-in Jira account. */
   readonly mine?: true | undefined;
@@ -101,19 +111,29 @@ export interface JiraBoardSearch {
   readonly mock?: true | undefined;
 }
 
-export const jiraBoardSearchFromUrl = (raw: Record<string, unknown>): JiraBoardSearch => ({
-  sprint: raw.sprint === "all" ? "all" : undefined,
-  view: raw.view === "list" ? "list" : undefined,
-  mine: raw.mine === 1 || raw.mine === "1" || raw.mine === true ? true : undefined,
-  project: typeof raw.project === "string" && raw.project.trim() ? raw.project.trim() : undefined,
-  q: typeof raw.q === "string" && raw.q.trim() ? raw.q : undefined,
-  mock:
-    import.meta.env.DEV && (raw.mock === 1 || raw.mock === "1" || raw.mock === true)
-      ? true
-      : undefined,
-});
+export const jiraBoardSearchFromUrl = (raw: Record<string, unknown>): JiraBoardSearch => {
+  const rawQuery = typeof raw.q === "number" ? String(raw.q) : raw.q;
+  return {
+    env:
+      typeof raw.env === "string" && raw.env.trim() ? (raw.env.trim() as EnvironmentId) : undefined,
+    sprint: raw.sprint === "all" ? "all" : undefined,
+    view: raw.view === "list" ? "list" : undefined,
+    mine: raw.mine === 1 || raw.mine === "1" || raw.mine === true ? true : undefined,
+    project: typeof raw.project === "string" && raw.project.trim() ? raw.project.trim() : undefined,
+    q: typeof rawQuery === "string" && rawQuery.trim() ? boundIssueFilterText(rawQuery) : undefined,
+    mock:
+      import.meta.env.DEV && (raw.mock === 1 || raw.mock === "1" || raw.mock === true)
+        ? true
+        : undefined,
+  };
+};
 
 const BOARD_LIMIT = 200;
+
+const issueTrackerConnectionsListAtom = environmentAtomList(
+  "fork:jira-board:connections",
+  (environmentId) => issueTrackerEnvironment.connections({ environmentId, input: {} }),
+);
 
 const collisionDetection: CollisionDetection = (args) => {
   const pointerCollisions = pointerWithin(args);
@@ -122,28 +142,127 @@ const collisionDetection: CollisionDetection = (args) => {
 
 export function JiraBoardPage() {
   const mock = useSearch({ from: "/_chat/jira", select: (search) => search.mock === true });
-  const { environments } = useEnvironments();
-  const environmentId =
-    environments.find(
-      (environment) => environment.serverConfig?.environment.capabilities.issues === true,
-    )?.environmentId ?? null;
   return (
     <SidebarInset
       {...workspaceAreaProps("issues", 1)}
       className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
-        {mock ? (
-          <MockJiraBoardView />
-        ) : environmentId === null ? (
-          <BoardShell>
-            <BoardNotice>No connected environment can read issues.</BoardNotice>
-          </BoardShell>
-        ) : (
-          <JiraBoardForEnvironment key={environmentId} environmentId={environmentId} />
-        )}
+        {mock ? <MockJiraBoardView /> : <LiveJiraBoardPage />}
       </div>
     </SidebarInset>
+  );
+}
+
+function LiveJiraBoardPage() {
+  const { environments } = useEnvironments();
+  const { search, update } = useBoardSearch();
+  const resolve = useMessages();
+  const registry = useContext(RegistryContext);
+  const capableIds = environments.flatMap((environment) =>
+    environment.serverConfig?.environment.capabilities.issues === true
+      ? [environment.environmentId]
+      : [],
+  );
+  const connectionResults = useAtomValue(
+    issueTrackerConnectionsListAtom(environmentIdsKey(capableIds)),
+  );
+  const capableEnvironments = environments.filter(
+    (environment) => environment.serverConfig?.environment.capabilities.issues === true,
+  );
+  if (capableEnvironments.length === 0) {
+    return (
+      <BoardShell>
+        <BoardNotice>No connected environment can read issues.</BoardNotice>
+      </BoardShell>
+    );
+  }
+  const candidates = capableEnvironments.map((environment, index) => {
+    const result = connectionResults[index]!;
+    const data = AsyncResult.getOrElse(result, () => null);
+    const jira =
+      [...(data?.trackers ?? []), ...(data?.accounts ?? [])].find(
+        (tracker) => tracker.tracker === "jira" && tracker.connected,
+      ) ?? null;
+    const error =
+      result._tag === "Failure" ? formatEnvironmentQueryError(result.cause, resolve) : null;
+    return {
+      environmentId: environment.environmentId,
+      label: environment.label,
+      jira,
+      isPending: result.waiting || (data === null && error === null),
+      error,
+    };
+  });
+  const resolution = resolveJiraEnvironment(candidates, search.env);
+  if (resolution.kind === "loading") {
+    return (
+      <BoardShell>
+        <BoardNotice>Loading…</BoardNotice>
+      </BoardShell>
+    );
+  }
+  if (resolution.kind === "error") {
+    return (
+      <BoardShell>
+        <BoardNotice>
+          <span className="flex max-w-md flex-col items-center gap-3 text-center">
+            <span>Could not check Jira connection.</span>
+            {resolution.failed.map((item) => (
+              <span key={item.environmentId} className="text-xs text-destructive">
+                {capableEnvironments.length > 1 ? `${item.label}: ${item.error}` : item.error}
+              </span>
+            ))}
+            <Button
+              variant="outline"
+              size="compact"
+              onClick={() => {
+                for (const item of resolution.failed) {
+                  registry.refresh(
+                    issueTrackerEnvironment.connections({
+                      environmentId: item.environmentId,
+                      input: {},
+                    }),
+                  );
+                }
+              }}
+            >
+              Retry
+            </Button>
+          </span>
+        </BoardNotice>
+      </BoardShell>
+    );
+  }
+  if (resolution.kind === "disconnected") {
+    return (
+      <BoardShell>
+        <BoardNotice>
+          <span className="flex flex-col items-center gap-3">
+            Connect Jira under Settings, Issue trackers, and bind a project to see its board.
+            {import.meta.env.DEV ? (
+              <Button variant="outline" size="compact" onClick={() => update({ mock: true })}>
+                Show sample board
+              </Button>
+            ) : null}
+          </span>
+        </BoardNotice>
+      </BoardShell>
+    );
+  }
+  return (
+    <JiraBoardForEnvironment
+      key={resolution.active.environmentId}
+      environmentId={resolution.active.environmentId}
+      jiraHost={resolution.active.jira.host}
+      environmentPicker={
+        <EnvironmentPicker
+          environments={resolution.connected}
+          value={resolution.active.environmentId}
+          onChange={(env) => update({ env, project: undefined })}
+        />
+      }
+    />
   );
 }
 
@@ -152,12 +271,14 @@ export function JiraBoardPage() {
  * height, so it opens from the top of the window rather than under the header.
  */
 function BoardShell({
+  environment,
   project,
   actions,
   toolbar,
   pane,
   children,
 }: {
+  environment?: React.ReactNode;
   project?: React.ReactNode;
   actions?: React.ReactNode;
   toolbar?: React.ReactNode;
@@ -178,6 +299,7 @@ function BoardShell({
           </WorkspaceBreadcrumb>
           <div className="ml-2 flex items-center gap-3 [-webkit-app-region:no-drag]">
             <IssueSourceSwitch value="jira" />
+            {environment}
             {project}
           </div>
           <div className="min-w-0 flex-1" />
@@ -201,6 +323,43 @@ function BoardNotice({ children }: { children: React.ReactNode }) {
     <div className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
       {children}
     </div>
+  );
+}
+
+function EnvironmentPicker({
+  environments,
+  value,
+  onChange,
+}: {
+  environments: ReadonlyArray<{ readonly environmentId: EnvironmentId; readonly label: string }>;
+  value: EnvironmentId;
+  onChange: (environmentId: EnvironmentId) => void;
+}) {
+  if (environments.length < 2) return null;
+  const current = environments.find((environment) => environment.environmentId === value);
+  const label = current?.label ?? value;
+  return (
+    <Menu>
+      <MenuTrigger aria-label={`Environment: ${label}`} render={<Button variant="outline" />}>
+        <ServerIcon aria-hidden />
+        <span className="truncate font-normal">{label}</span>
+        <ChevronsUpDownIcon aria-hidden />
+      </MenuTrigger>
+      <MenuPopup align="start">
+        <MenuRadioGroup
+          value={value}
+          onValueChange={(next) => {
+            if (typeof next === "string" && next) onChange(next as EnvironmentId);
+          }}
+        >
+          {environments.map((environment) => (
+            <MenuRadioItem key={environment.environmentId} value={environment.environmentId}>
+              {environment.label}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuPopup>
+    </Menu>
   );
 }
 
@@ -313,10 +472,12 @@ function BoardToolbar({
   search,
   update,
   count,
+  searchBusy = false,
 }: {
   search: JiraBoardSearch;
   update: (patch: Partial<JiraBoardSearch>) => void;
   count: number | null;
+  searchBusy?: boolean;
 }) {
   const currentSprint = search.sprint !== "all";
   return (
@@ -356,6 +517,7 @@ function BoardToolbar({
       <div className="flex w-70 min-w-40 shrink">
         <PullRequestSearchInput
           value={search.q ?? ""}
+          busy={searchBusy}
           label="Search issues"
           placeholder="Search issues"
           onChange={(q) => update({ q: q || undefined })}
@@ -556,27 +718,32 @@ function useLiveJiraBoardActions(
   };
 }
 
-function JiraBoardForEnvironment({ environmentId }: { environmentId: EnvironmentId }) {
+function JiraBoardForEnvironment({
+  environmentId,
+  jiraHost,
+  environmentPicker,
+}: {
+  environmentId: EnvironmentId;
+  jiraHost: string;
+  environmentPicker: React.ReactNode;
+}) {
   const { search, update } = useBoardSearch();
-  const connections = useEnvironmentQuery(
-    issueTrackerEnvironment.connections({ environmentId, input: {} }),
-  );
-  const jira = [...(connections.data?.trackers ?? []), ...(connections.data?.accounts ?? [])].find(
-    (tracker) => tracker.tracker === "jira" && tracker.connected,
-  );
+  const canCreate = useAtomValue(issueEnvironment.create.permissionAtom(environmentId));
+  const canMove = useAtomValue(issueEnvironment.setState.permissionAtom(environmentId));
+  const trimmedQuery = boundIssueFilterText((search.q ?? "").trim());
+  const debouncedQuery = useDebouncedValue(trimmedQuery, 300);
   const currentSprint = search.sprint !== "all";
   // The sprint filter only means anything to Jira, so the listing names Jira's host; the closed
   // lane is shown for a sprint (its Done column), not across every issue ever finished.
-  const input: IssueListInput | null = jira
-    ? {
-        state: currentSprint ? "all" : "open",
-        involvement: search.mine ? "assigned" : "all",
-        limit: BOARD_LIMIT,
-        host: jira.host,
-        ...(currentSprint ? { sprint: "current" as const } : {}),
-      }
-    : null;
-  const targets = input ? [{ environmentId, input }] : [];
+  const input: IssueListInput = {
+    state: currentSprint ? "all" : "open",
+    involvement: search.mine ? "assigned" : "all",
+    limit: BOARD_LIMIT,
+    host: jiraHost,
+    ...(currentSprint ? { sprint: "current" as const } : {}),
+    ...(debouncedQuery ? { query: debouncedQuery } : {}),
+  };
+  const targets = [{ environmentId, input }];
   const list = useIssueList(targets);
   useLiveRefresh(
     () => {
@@ -603,21 +770,31 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
     }
   }
   const projects = [...scopes.keys()].toSorted();
-  const entries = filterBoardEntries(allEntries, search);
-  const truncated = answer !== null && Object.keys(answer.nextCursors).length > 0;
+  const entries = search.project
+    ? allEntries.filter((entry) => entry.scope === search.project)
+    : allEntries;
+  const truncated = answer !== null && isJiraBoardTruncated(answer.nextCursors, search.project);
 
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const selected = allEntries.find((entry) => boardEntryKey(entry) === selectedKey) ?? null;
-  const actions = useLiveJiraBoardActions(environmentId, (entry) =>
-    setSelectedKey(boardEntryKey(entry)),
-  );
+  // Keep the last known entry for the opened issue so the drawer stays open when a state or
+  // assignee change drops the issue from the current list, while preferring fresh list data.
+  const [opened, setOpened] = useState<IssueListEntry | null>(null);
+  const selectedKey = opened ? boardEntryKey(opened) : null;
+  const freshSelected = selectedKey
+    ? allEntries.find((entry) => boardEntryKey(entry) === selectedKey)
+    : undefined;
+  if (freshSelected !== undefined && freshSelected !== opened) {
+    setOpened(freshSelected);
+  }
+  const selected = freshSelected ?? opened;
+  const actions = useLiveJiraBoardActions(environmentId, setOpened);
   const createIssue = useAtomCommand(issueEnvironment.create, { reportFailure: false });
   const [createOpen, setCreateOpen] = useState(false);
   const [createProject, setCreateProject] = useState<string | null>(null);
   const openingProject =
     search.project && projects.includes(search.project) ? search.project : projects[0];
   const createTarget = createProject ?? openingProject;
-  const createScope = createOpen && createTarget ? scopes.get(createTarget) : undefined;
+  const createScope =
+    createOpen && canCreate && createTarget ? scopes.get(createTarget) : undefined;
   const candidates = useEnvironmentQuery(
     createScope ? issueEnvironment.candidates({ environmentId, input: createScope }) : null,
   );
@@ -630,32 +807,12 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
           id: person.id,
           label: person.name ?? person.login,
         }));
+  const searchBusy =
+    trimmedQuery !== debouncedQuery || (debouncedQuery.length > 0 && list.isPending);
 
-  if (connections.data === null && connections.isPending) {
-    return (
-      <BoardShell>
-        <BoardNotice>Loading…</BoardNotice>
-      </BoardShell>
-    );
-  }
-  if (!jira) {
-    return (
-      <BoardShell>
-        <BoardNotice>
-          <span className="flex flex-col items-center gap-3">
-            Connect Jira under Settings, Issue trackers, and bind a project to see its board.
-            {import.meta.env.DEV ? (
-              <Button variant="outline" size="compact" onClick={() => update({ mock: true })}>
-                Show sample board
-              </Button>
-            ) : null}
-          </span>
-        </BoardNotice>
-      </BoardShell>
-    );
-  }
   return (
     <BoardShell
+      environment={environmentPicker}
       project={
         <ProjectPicker
           projects={projects}
@@ -666,24 +823,30 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
       actions={
         <HeaderActions
           onNewIssue={() => {
+            if (!canCreate) return;
             setCreateProject(null);
             setCreateOpen(true);
           }}
-          newIssueDisabled={projects.length === 0}
+          newIssueDisabled={!canCreate || projects.length === 0}
           onRefresh={() => list.reload()}
           refreshing={list.isPending}
         />
       }
       toolbar={
-        <BoardToolbar search={search} update={update} count={answer ? entries.length : null} />
+        <BoardToolbar
+          search={search}
+          update={update}
+          count={answer ? entries.length : null}
+          searchBusy={searchBusy}
+        />
       }
       pane={
-        <JiraIssueDrawer open={selected !== null} onClose={() => setSelectedKey(null)}>
+        <JiraIssueDrawer open={selected !== null} onClose={() => setOpened(null)}>
           {selected ? (
             <LiveJiraIssuePane
               environmentId={environmentId}
               entry={selected}
-              onClose={() => setSelectedKey(null)}
+              onClose={() => setOpened(null)}
             />
           ) : null}
         </JiraIssueDrawer>
@@ -699,8 +862,13 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
           ))}
           {truncated ? (
             <p className="text-muted-foreground">
-              Showing the {BOARD_LIMIT} most recently updated issues. Narrow the filters to see
-              others.
+              {jiraTruncationNotice({
+                limit: BOARD_LIMIT,
+                perProject: projects.length > 1 && !search.project,
+                hasQuery: debouncedQuery.length > 0,
+                mine: search.mine === true,
+                currentSprint,
+              })}
             </p>
           ) : null}
         </div>
@@ -713,10 +881,11 @@ function JiraBoardForEnvironment({ environmentId }: { environmentId: Environment
           entries={entries}
           actions={actions}
           selectedKey={selectedKey}
+          canMove={canMove}
         />
       )}
       <JiraCreateIssueDialog
-        open={createOpen}
+        open={createOpen && canCreate}
         onOpenChange={setCreateOpen}
         projects={projects}
         defaultProject={search.project}
@@ -772,10 +941,12 @@ function JiraBoard({
   entries: listed,
   actions,
   selectedKey = null,
+  canMove = true,
 }: {
   entries: ReadonlyArray<IssueListEntry>;
   actions: JiraBoardActions;
   selectedKey?: string | null;
+  canMove?: boolean;
 }) {
   const [pending, setPending] = useState<ReadonlyMap<string, PendingMove>>(new Map());
   const [active, setActive] = useState<IssueListEntry | null>(null);
@@ -827,6 +998,7 @@ function JiraBoard({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    if (!canMove) return;
     const entry = entries.find((candidate) => boardEntryKey(candidate) === event.active.id) ?? null;
     setActive(entry);
     setReachable(null);
@@ -847,7 +1019,7 @@ function JiraBoard({
     const states = activeStates;
     setActive(null);
     releaseClickSuppression();
-    if (!entry || !event.over) return;
+    if (!canMove || !entry || !event.over) return;
     const name = parseJiraBoardColumnDropId(String(event.over.id));
     const column = columns.find((candidate) => candidate.name === name);
     if (!column) return;
@@ -900,6 +1072,7 @@ function JiraBoard({
               column={column}
               verdict={active ? jiraColumnDropVerdict(active, column, activeStates) : null}
               handlers={handlers}
+              canMove={canMove}
             />
           </div>
         ))}
@@ -915,12 +1088,17 @@ function JiraBoardColumnView({
   column,
   verdict,
   handlers,
+  canMove,
 }: {
   column: JiraBoardColumn;
   verdict: JiraDropVerdict | null;
   handlers: CardHandlers;
+  canMove: boolean;
 }) {
-  const { isOver, setNodeRef } = useDroppable({ id: jiraBoardColumnDropId(column) });
+  const { isOver, setNodeRef } = useDroppable({
+    id: jiraBoardColumnDropId(column),
+    disabled: !canMove,
+  });
   const target = verdict === "allowed" || verdict === "pending";
   const blocked = verdict === "blocked";
   return (
@@ -952,7 +1130,12 @@ function JiraBoardColumnView({
         )}
       >
         {column.entries.map((entry) => (
-          <DraggableJiraCard key={boardEntryKey(entry)} entry={entry} handlers={handlers} />
+          <DraggableJiraCard
+            key={boardEntryKey(entry)}
+            entry={entry}
+            handlers={handlers}
+            disabled={!canMove}
+          />
         ))}
         {column.entries.length === 0 ? (
           <li className="flex h-12 list-none items-center justify-center rounded-lg border border-dashed border-input text-2xs text-muted-foreground">
@@ -964,12 +1147,27 @@ function JiraBoardColumnView({
   );
 }
 
-function DraggableJiraCard({ entry, handlers }: { entry: IssueListEntry; handlers: CardHandlers }) {
+function DraggableJiraCard({
+  entry,
+  handlers,
+  disabled,
+}: {
+  entry: IssueListEntry;
+  handlers: CardHandlers;
+  disabled: boolean;
+}) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: boardEntryKey(entry),
+    disabled,
   });
   return (
-    <li ref={setNodeRef} className="list-none" {...attributes} {...listeners} tabIndex={-1}>
+    <li
+      ref={setNodeRef}
+      className="list-none"
+      {...(disabled ? {} : attributes)}
+      {...(disabled ? {} : listeners)}
+      tabIndex={-1}
+    >
       <JiraBoardCard entry={entry} isDragSource={isDragging} handlers={handlers} />
     </li>
   );
@@ -1074,16 +1272,18 @@ function JiraIssues({
   entries,
   actions,
   selectedKey,
+  canMove = true,
 }: {
   view: JiraBoardSearch["view"];
   entries: ReadonlyArray<IssueListEntry>;
   actions: JiraBoardActions;
   selectedKey: string | null;
+  canMove?: boolean;
 }) {
   return view === "list" ? (
     <JiraIssueList entries={entries} onOpen={actions.open} selectedKey={selectedKey} />
   ) : (
-    <JiraBoard entries={entries} actions={actions} selectedKey={selectedKey} />
+    <JiraBoard entries={entries} actions={actions} selectedKey={selectedKey} canMove={canMove} />
   );
 }
 

@@ -1,7 +1,121 @@
 // Pure rules for the fork's Jira board (ported from Synara's jiraBoard.logic): which lanes show,
 // in what order, which lane a card sits in, and whether a lane accepts the card being dragged.
-import type { IssueListEntry, IssueState } from "@t3tools/contracts";
+import type { EnvironmentId, IssueListEntry, IssueState } from "@t3tools/contracts";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
+
+export interface JiraEnvironmentCandidate<T = unknown> {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+  readonly jira: T | null;
+  readonly isPending: boolean;
+  readonly error: string | null;
+}
+
+export type ConnectedJiraEnvironment<T = unknown> = JiraEnvironmentCandidate<T> & {
+  readonly jira: T;
+};
+
+export type FailedJiraEnvironment<T = unknown> = JiraEnvironmentCandidate<T> & {
+  readonly error: string;
+};
+
+export type JiraEnvironmentResolution<T = unknown> =
+  | { readonly kind: "loading" }
+  | {
+      readonly kind: "ready";
+      readonly active: ConnectedJiraEnvironment<T>;
+      readonly connected: ReadonlyArray<ConnectedJiraEnvironment<T>>;
+    }
+  | {
+      readonly kind: "error";
+      readonly failed: ReadonlyArray<FailedJiraEnvironment<T>>;
+    }
+  | { readonly kind: "disconnected" };
+
+/**
+ * Picks which capable environment's Jira board to show: honors a requested environment (waiting
+ * while it is still loading), otherwise takes the first environment with Jira connected, and
+ * reports connection read errors separately from a truly disconnected state.
+ */
+export function resolveJiraEnvironment<T>(
+  candidates: ReadonlyArray<JiraEnvironmentCandidate<T>>,
+  requestedEnvironmentId: EnvironmentId | undefined,
+): JiraEnvironmentResolution<T> {
+  const connected = candidates.filter(
+    (candidate): candidate is ConnectedJiraEnvironment<T> => candidate.jira !== null,
+  );
+  if (requestedEnvironmentId !== undefined) {
+    const requested = candidates.find(
+      (candidate) => candidate.environmentId === requestedEnvironmentId,
+    );
+    if (requested !== undefined) {
+      if (requested.jira !== null) {
+        return {
+          kind: "ready",
+          active: requested as ConnectedJiraEnvironment<T>,
+          connected,
+        };
+      }
+      if (requested.isPending) {
+        return { kind: "loading" };
+      }
+    }
+  }
+  const first = connected[0];
+  if (first !== undefined) {
+    return { kind: "ready", active: first, connected };
+  }
+  if (candidates.some((candidate) => candidate.isPending)) {
+    return { kind: "loading" };
+  }
+  const failed = candidates.filter(
+    (candidate): candidate is FailedJiraEnvironment<T> => candidate.error !== null,
+  );
+  if (failed.length > 0) {
+    return { kind: "error", failed };
+  }
+  return { kind: "disconnected" };
+}
+
+/** Cursor keys are `"<host> <scope>"` or `"<host> <accountId>/<scope>"`, lower-cased. */
+export function isJiraBoardTruncated(
+  nextCursors: Readonly<Record<string, string>>,
+  project: string | undefined,
+): boolean {
+  const keys = Object.keys(nextCursors);
+  if (keys.length === 0) return false;
+  if (!project) return true;
+  const target = project.trim().toLowerCase();
+  return keys.some((key) => {
+    const space = key.indexOf(" ");
+    if (space === -1) return false;
+    const scope = key
+      .slice(space + 1)
+      .split("/")
+      .at(-1);
+    return scope === target;
+  });
+}
+
+export function jiraTruncationNotice(options: {
+  readonly limit: number;
+  readonly perProject: boolean;
+  readonly hasQuery: boolean;
+  readonly mine: boolean;
+  readonly currentSprint: boolean;
+}): string {
+  const actions: string[] = [options.hasQuery ? "Refine your search" : "Search"];
+  if (!options.mine) actions.push("switch to Assigned to me");
+  if (!options.currentSprint) actions.push("turn on Current sprint");
+  const advice =
+    actions.length === 1
+      ? `${actions[0]} to see others.`
+      : actions.length === 2
+        ? `${actions[0]} or ${actions[1]} to see others.`
+        : `${actions[0]}, ${actions[1]}, or ${actions[2]} to see others.`;
+  const scope = options.perProject ? " per project" : "";
+  return `Showing the ${options.limit} most recently updated issues${scope}. ${advice}`;
+}
 
 export type JiraStage = NonNullable<IssueState["stage"]>;
 

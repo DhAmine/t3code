@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { IssueListEntry, IssueState, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, IssueListEntry, IssueState, ProjectId } from "@t3tools/contracts";
 
 import {
   boardEntryKey,
   buildJiraBoardColumns,
+  isJiraBoardTruncated,
   jiraColumnDropVerdict,
+  jiraTruncationNotice,
   parseJiraBoardColumnDropId,
   jiraBoardColumnDropId,
+  resolveJiraEnvironment,
   withPendingMoves,
 } from "./jiraBoard.logic";
 
@@ -113,5 +116,108 @@ describe("withPendingMoves", () => {
     expect(withPendingMoves([card], pending)[0]?.state.name).toBe("Done");
     const refreshed = { ...card, updatedAt: "2026-12-02T00:00:00.000Z" };
     expect(withPendingMoves([refreshed], pending)[0]?.state.name).toBe("To Do");
+  });
+});
+
+describe("resolveJiraEnvironment", () => {
+  const env = (
+    id: string,
+    overrides: Partial<{
+      jira: string | null;
+      isPending: boolean;
+      error: string | null;
+    }> = {},
+  ) => ({
+    environmentId: id as EnvironmentId,
+    label: id.toUpperCase(),
+    jira: null,
+    isPending: false,
+    error: null,
+    ...overrides,
+  });
+
+  it("picks an environment where Jira is connected and honors a requested one", () => {
+    const candidates = [env("local"), env("remote", { jira: "atlassian.net" })];
+    const picked = resolveJiraEnvironment(candidates, undefined);
+    expect(picked).toMatchObject({
+      kind: "ready",
+      active: { environmentId: "remote" },
+    });
+
+    const both = [
+      env("local", { jira: "atlassian.net" }),
+      env("remote", { jira: "atlassian.net" }),
+    ];
+    expect(resolveJiraEnvironment(both, "remote" as EnvironmentId)).toMatchObject({
+      kind: "ready",
+      active: { environmentId: "remote" },
+    });
+    expect(resolveJiraEnvironment(both, "missing" as EnvironmentId)).toMatchObject({
+      kind: "ready",
+      active: { environmentId: "local" },
+    });
+  });
+
+  it("waits while a requested or remaining environment is still loading", () => {
+    expect(
+      resolveJiraEnvironment(
+        [env("local", { jira: "atlassian.net" }), env("remote", { isPending: true })],
+        "remote" as EnvironmentId,
+      ),
+    ).toEqual({ kind: "loading" });
+
+    expect(
+      resolveJiraEnvironment([env("local"), env("remote", { isPending: true })], undefined),
+    ).toEqual({ kind: "loading" });
+  });
+
+  it("reports connection read errors instead of treating them as disconnected", () => {
+    const failed = resolveJiraEnvironment(
+      [env("local"), env("remote", { error: "Connection refused" })],
+      undefined,
+    );
+    expect(failed).toMatchObject({
+      kind: "error",
+      failed: [{ environmentId: "remote", error: "Connection refused" }],
+    });
+
+    expect(resolveJiraEnvironment([env("local"), env("remote")], undefined)).toEqual({
+      kind: "disconnected",
+    });
+  });
+});
+
+describe("isJiraBoardTruncated", () => {
+  it("matches cursor keys with or without an account prefix against the chosen project", () => {
+    expect(isJiraBoardTruncated({}, undefined)).toBe(false);
+    expect(isJiraBoardTruncated({ "atlassian.net eng": "p2" }, undefined)).toBe(true);
+    expect(isJiraBoardTruncated({ "atlassian.net eng": "p2" }, "ENG")).toBe(true);
+    expect(isJiraBoardTruncated({ "atlassian.net eng": "p2" }, "OPS")).toBe(false);
+    expect(isJiraBoardTruncated({ "atlassian.net work/ops": "p2" }, "OPS")).toBe(true);
+  });
+});
+
+describe("jiraTruncationNotice", () => {
+  it("only suggests server-side filters that can reveal more issues", () => {
+    const notice = jiraTruncationNotice({
+      limit: 200,
+      perProject: true,
+      hasQuery: false,
+      mine: false,
+      currentSprint: false,
+    });
+    expect(notice).toBe(
+      "Showing the 200 most recently updated issues per project. Search, switch to Assigned to me, or turn on Current sprint to see others.",
+    );
+
+    expect(
+      jiraTruncationNotice({
+        limit: 200,
+        perProject: false,
+        hasQuery: true,
+        mine: true,
+        currentSprint: true,
+      }),
+    ).toBe("Showing the 200 most recently updated issues. Refine your search to see others.");
   });
 });
