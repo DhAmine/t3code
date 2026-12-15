@@ -23617,5 +23617,8 @@
   "8077d6efcae6cf94": "Carregando issues",
   "c7f146548ba91e99": "Tente menos palavras ou pesquise pelo número da issue ou por etiqueta.",
   "7caf512df95f64c2": "Incluir issues fechadas",
-  "5790e92d47208b33": "Pendências"
+  "5790e92d47208b33": "Pendências",
+  "4664bc74668eba7f": "Pergunta",
+  "495fcf43280549d1": [["provider"], " precisa de uma resposta"],
+  "f2491d1cd8ba6272": "O agente precisa de uma resposta"
 }

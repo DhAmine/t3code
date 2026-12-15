@@ -25297,5 +25297,8 @@
   "8077d6efcae6cf94": "Wczytywanie zgłoszeń",
   "c7f146548ba91e99": "Użyj mniej słów albo szukaj po numerze zgłoszenia lub etykiecie.",
   "7caf512df95f64c2": "Uwzględnij zamknięte zgłoszenia",
-  "5790e92d47208b33": "Do zrobienia"
+  "5790e92d47208b33": "Do zrobienia",
+  "4664bc74668eba7f": "Pytanie",
+  "495fcf43280549d1": [["provider"], " potrzebuje odpowiedzi"],
+  "f2491d1cd8ba6272": "Agent potrzebuje odpowiedzi"
 }

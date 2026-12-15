@@ -23716,5 +23716,8 @@
   "8077d6efcae6cf94": "Chargement des tickets",
   "c7f146548ba91e99": "Essayez avec moins de mots, ou cherchez par numéro de ticket ou par label.",
   "7caf512df95f64c2": "Inclure les tickets fermés",
-  "5790e92d47208b33": "À faire"
+  "5790e92d47208b33": "À faire",
+  "4664bc74668eba7f": "Question",
+  "495fcf43280549d1": [["provider"], " attend une réponse"],
+  "f2491d1cd8ba6272": "L’agent attend une réponse"
 }

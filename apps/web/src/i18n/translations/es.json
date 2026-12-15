@@ -23608,5 +23608,8 @@
   "8077d6efcae6cf94": "Cargando incidencias",
   "c7f146548ba91e99": "Prueba con menos palabras o busca por número de incidencia o etiqueta.",
   "7caf512df95f64c2": "Incluir incidencias cerradas",
-  "5790e92d47208b33": "Pendientes"
+  "5790e92d47208b33": "Pendientes",
+  "4664bc74668eba7f": "Pregunta",
+  "495fcf43280549d1": [["provider"], " necesita una respuesta"],
+  "f2491d1cd8ba6272": "El agente necesita una respuesta"
 }
