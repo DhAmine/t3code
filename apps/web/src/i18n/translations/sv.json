@@ -23434,6 +23434,7 @@
   "a7bda5b74327cc28": [
     ["count", "plural", { "one": [["count"], " fil till"], "other": [["count"], " filer till"] }]
   ],
+  "31377eda556eaace": "Genererar bild",
   "2db7449e397e6c65": "Tillbaka till appen",
   "a026e1436e4929a9": "Tillbaka till appen (Esc)",
   "8a135e63b19b5636": "Inställningar",
