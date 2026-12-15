@@ -77,12 +77,23 @@ import {
 import { type Unresolved } from "~/i18n/messages";
 import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
 import { IssueFiltersMenu } from "./IssueListFilterPickers";
-import { issueFilterProjects, issueListTargets, issueProjectKeys } from "./issuesSearch.logic";
+import {
+  errorMatchesIssueSource,
+  issueFilterProjects,
+  issueListTargets,
+  issueProjectKeys,
+  requestedIssueSource,
+  resolveIssuesPageSource,
+} from "./issuesSearch.logic";
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
-import { IssueSourceSwitch, trackerInIssueSource } from "~/fork/issues/IssueSourceSwitch";
+import {
+  IssueSourceSwitch,
+  trackerInIssueSource,
+  useOpenIssues,
+} from "~/fork/issues/IssueSourceSwitch";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
@@ -129,8 +140,8 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
 
 export interface IssuesSearch extends IssueListPreferences {
-  /** Fork: which source switch segment is shown; absent is GitHub. Jira lives at /jira. */
-  readonly source?: "linear" | undefined;
+  /** Fork: which source switch segment is shown; absent picks an available source. Jira lives at /jira. */
+  readonly source?: "github" | "linear" | undefined;
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
   readonly selectedProjectId?: ProjectId | undefined;
   /** Part of the panel tab's identity, so a link reopens the tab a row press opened. */
@@ -184,6 +195,7 @@ export function IssuesPage() {
   const resolve = useMessages();
   const navigate = useNavigate({ from: "/issues" });
   const navigateTo = useNavigate();
+  const openIssues = useOpenIssues();
   const search = useSearch({ from: "/_chat/issues" });
   const { environments } = useEnvironments();
   const projects = useProjects();
@@ -194,15 +206,14 @@ export function IssuesPage() {
     (environment) => environment.serverConfig?.environment.capabilities.issues === true,
   );
   const environmentLabels = new Map(environments.map((e) => [e.environmentId, e.label] as const));
-  const filterProjects = issueFilterProjects(
-    projects.filter((project) =>
-      capableEnvironments.some((e) => e.environmentId === project.environmentId),
-    ),
-    environmentLabels,
+  const capableProjects = projects.filter((project) =>
+    capableEnvironments.some((e) => e.environmentId === project.environmentId),
   );
+  const filterProjects = issueFilterProjects(capableProjects, environmentLabels);
   const hiddenProjects = issueProjectKeys(search.hideProjects);
 
   const debouncedQuery = useDebouncedValue(search.q ?? "", 300);
+  const requestedSource = requestedIssueSource(search);
   const listInput: IssueListInput = {
     state: search.status,
     involvement: search.who,
@@ -219,9 +230,10 @@ export function IssuesPage() {
     ? []
     : issueListTargets(
         capableEnvironments.map((e) => e.environmentId),
-        filterProjects,
+        capableProjects,
         search.hideProjects,
         listInput,
+        requestedSource,
       );
   const list = useIssueList(targets);
   // Refreshing a list still loading would cancel it and start over, losing the scopes already read.
@@ -286,11 +298,17 @@ export function IssuesPage() {
   // would be, and each tracker's rows carry on from their own cursors.
   // A server older than `excludeProjectIds` still answers for hidden projects.
   // Fork: the source switch shows one source's trackers; Jira has its own page (the Jira board).
-  const source = search.source ?? "github";
+  const allTrackers = [...held.values()].flatMap((page) => page.answer.trackers);
+  const source = resolveIssuesPageSource(requestedSource, allTrackers);
   const inSource = (tracker: string) => trackerInIssueSource(tracker, source);
   const shown =
     hiddenProjects.size > 0 ||
-    [...held.values()].some((page) => page.answer.trackers.some((t) => !inSource(t.tracker)))
+    [...held.values()].some(
+      (page) =>
+        page.answer.trackers.some((t) => !inSource(t.tracker)) ||
+        page.entries.some((e) => !inSource(e.tracker)) ||
+        (page.answer.scopes?.some((s) => !inSource(s.tracker)) ?? false),
+    )
       ? new Map(
           [...held].map(([environmentId, page]) => [
             environmentId,
@@ -307,6 +325,14 @@ export function IssuesPage() {
                 (error) =>
                   !hiddenProjects.has(
                     pullRequestProjectKey({ environmentId, id: error.projectId }),
+                  ) &&
+                  errorMatchesIssueSource(
+                    error,
+                    page.answer,
+                    projects.find(
+                      (p) => p.environmentId === environmentId && p.id === error.projectId,
+                    ),
+                    source,
                   ),
               ),
               answer: {
@@ -543,6 +569,13 @@ export function IssuesPage() {
 
   const showTracker = groups.length > 1;
   const noneAnswered = list.answers.length === 0;
+  const otherGitTracker = allTrackers.find((t) => trackerInIssueSource(t.tracker, "github"));
+  const otherGitProviderName = otherGitTracker
+    ? issueTrackerPresentation(otherGitTracker.tracker).providerName
+    : null;
+  const linearProviderName = issueTrackerPresentation("linear").providerName;
+  const hasLinearTracker = allTrackers.some((t) => trackerInIssueSource(t.tracker, "linear"));
+  const hasJiraTracker = allTrackers.some((t) => t.tracker === "jira");
   const noMatches =
     debouncedQuery.length > 0 &&
     groups.every(
@@ -583,19 +616,88 @@ export function IssuesPage() {
       </EmptyContent>
     </Empty>
   ) : groups.length === 0 ? (
-    <Empty>
-      <EmptyMedia variant="icon">
-        <IssueGlyph.page />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>No trackers to read</T>
-        </EmptyTitle>
-        <EmptyDescription>
-          <T>Add a project whose remote is on a supported tracker.</T>
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    allTrackers.length === 0 ? (
+      <Empty>
+        <EmptyMedia variant="icon">
+          <IssueGlyph.page />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>
+            <T>No trackers to read</T>
+          </EmptyTitle>
+          <EmptyDescription>
+            <T>Add a project whose remote is on a supported tracker.</T>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    ) : source === "linear" ? (
+      <Empty>
+        <EmptyMedia variant="icon">
+          <IssueGlyph.page />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>
+            <T>No Linear teams linked</T>
+          </EmptyTitle>
+          <EmptyDescription>
+            <T>
+              Connect Linear and link a project to a team in settings, or switch to another tracker.
+            </T>
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row flex-wrap justify-center">
+          {otherGitProviderName ? (
+            <Button variant="outline" size="sm" onClick={() => void openIssues("github")}>
+              <T>
+                View <Var>{otherGitProviderName}</Var> issues
+              </T>
+            </Button>
+          ) : null}
+          {hasJiraTracker ? (
+            <Button variant="outline" size="sm" onClick={() => void openIssues("jira")}>
+              <T>Open Jira board</T>
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void navigateTo({ to: "/settings/source-control" })}
+          >
+            <T>Open settings</T>
+          </Button>
+        </EmptyContent>
+      </Empty>
+    ) : (
+      <Empty>
+        <EmptyMedia variant="icon">
+          <IssueGlyph.page />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>
+            <T>No git host trackers to read</T>
+          </EmptyTitle>
+          <EmptyDescription>
+            <T>
+              Add a project whose remote is on a supported git host, or switch to another tracker.
+            </T>
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row flex-wrap justify-center">
+          {hasLinearTracker ? (
+            <Button variant="outline" size="sm" onClick={() => void openIssues("linear")}>
+              <T>
+                View <Var>{linearProviderName}</Var> issues
+              </T>
+            </Button>
+          ) : null}
+          {hasJiraTracker ? (
+            <Button variant="outline" size="sm" onClick={() => void openIssues("jira")}>
+              <T>Open Jira board</T>
+            </Button>
+          ) : null}
+        </EmptyContent>
+      </Empty>
+    )
   ) : (
     <div className="flex flex-col">
       {list.error ? (

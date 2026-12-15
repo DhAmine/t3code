@@ -21,12 +21,12 @@ function isIssueSource(value: unknown): value is IssueSource {
   return ISSUE_SOURCES.includes(value as IssueSource);
 }
 
-function readIssueSource(): IssueSource {
+function readIssueSource(): IssueSource | undefined {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isIssueSource(stored) ? stored : "github";
+    return isIssueSource(stored) ? stored : undefined;
   } catch {
-    return "github";
+    return undefined;
   }
 }
 
@@ -39,14 +39,15 @@ function writeIssueSource(source: IssueSource) {
 /** Opens the Issues page on the given source, or the one last picked. */
 export function useOpenIssues() {
   const navigate = useNavigate();
-  return (source: IssueSource = readIssueSource()) => {
-    writeIssueSource(source);
-    if (source === "jira") return navigate({ to: "/jira" });
+  return (source?: IssueSource) => {
+    const chosen = source ?? readIssueSource();
+    if (source !== undefined) writeIssueSource(source);
+    if (chosen === "jira") return navigate({ to: "/jira" });
     return navigate({
       to: "/issues",
       search: {
         ...readIssueListPreferences(),
-        ...(source === "linear" ? { source: "linear" as const } : {}),
+        ...(chosen ? { source: chosen } : {}),
       },
     });
   };
