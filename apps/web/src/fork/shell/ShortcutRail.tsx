@@ -26,6 +26,25 @@ import { RailUsageRings } from "./RailUsageRings";
 
 /** Matches `--app-rail-width` in ./shell.css. */
 export const SHORTCUT_RAIL_WIDTH = 56;
+/** Matches `--app-frame-gutter` in ./shell.css. */
+export const APP_FRAME_GUTTER = 8;
+
+/**
+ * The content's top-right corner, where the title bar meets the right gutter (Figma "App shell").
+ * Fixed to the window because every page draws its own title bar inside its inset.
+ */
+export function AppFrameJunction() {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none fixed top-(--workspace-topbar-height) right-(--app-frame-gutter) z-20 hidden size-3.5 md:block"
+      style={{
+        background:
+          "radial-gradient(circle at 0 100%, transparent 14px, var(--toolbar-background) 14.5px)",
+      }}
+    />
+  );
+}
 
 const HomeIcon = figmaIcon("House", home);
 const PullRequestsIcon = figmaIcon("GitCompareArrows", programmingArrows);
@@ -106,7 +125,7 @@ export function ShortcutRail() {
       {showContentJunctions ? (
         <>
           <SidebarJunction edge="top" className="top-(--workspace-topbar-height) left-full" />
-          <SidebarJunction edge="bottom" className="left-full" />
+          <SidebarJunction edge="bottom" className="bottom-(--app-frame-gutter) left-full" />
         </>
       ) : null}
       {/* The sidebar toggle floats over this band (see SidebarControl). */}

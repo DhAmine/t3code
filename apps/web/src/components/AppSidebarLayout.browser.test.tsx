@@ -12,7 +12,13 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import "~/index.css";
 
 import { render } from "../../test/render";
-import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./ui/sidebar";
+import {
+  SidebarFooter,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "./ui/sidebar";
 import { __setClientSettingsForTests } from "../hooks/useSettings";
 
 vi.mock(import("../state/server"), async (original) => {
@@ -167,5 +173,68 @@ describe("sidebar toggle shortcut", () => {
       document.documentElement.classList.remove("wco");
       document.documentElement.style.fontSize = previousFontSize;
     }
+  });
+});
+
+describe("app frame", () => {
+  function FramedPage() {
+    return (
+      <SidebarInset className="h-dvh min-h-0 overflow-hidden" data-testid="inset">
+        <header data-chat-header="" className="h-[var(--workspace-topbar-height)] shrink-0" />
+        <div className="flex-1" />
+      </SidebarInset>
+    );
+  }
+
+  it("insets the content by a gutter on the right and bottom from md up", async () => {
+    await page.viewport(1280, 800);
+    localStorage.removeItem("chat_thread_sidebar_open");
+    await using screen = await render(
+      <AppSidebarLayout>
+        <FramedPage />
+      </AppSidebarLayout>,
+    );
+    const wrapper = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-wrapper"]')!;
+    const inset = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-inset"]')!;
+    const sidebar = screen.container.querySelector<HTMLElement>(
+      '[data-slot="sidebar"][data-side="left"] [data-slot="sidebar-container"]',
+    )!;
+    const expectFramed = () => {
+      const rect = inset.getBoundingClientRect();
+      expect(rect.right).toBe(1280 - 8);
+      expect(rect.bottom).toBe(800 - 8);
+      expect(getComputedStyle(inset).borderBottomRightRadius).toBe("14px");
+    };
+
+    await vi.waitFor(expectFramed);
+    expect(sidebar.getBoundingClientRect().bottom).toBe(800 - 8);
+    expect(getComputedStyle(wrapper).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector("[data-shortcut-rail]")!).backgroundColor,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Toggle main sidebar" }));
+    await vi.waitFor(() => expect(wrapper.getAttribute("data-sidebar-state")).toBe("collapsed"));
+    expectFramed();
+    expect(inset.getBoundingClientRect().left).toBe(56);
+
+    await page.viewport(375, 800);
+    await vi.waitFor(() => {
+      const rect = inset.getBoundingClientRect();
+      expect(rect.right).toBe(375);
+      expect(rect.bottom).toBe(800);
+    });
+  });
+
+  it("leaves pages without the shell chrome unframed", async () => {
+    await page.viewport(1280, 800);
+    await using screen = await render(
+      <AppSidebarLayout showSidebar={false}>
+        <FramedPage />
+      </AppSidebarLayout>,
+    );
+    const inset = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-inset"]')!;
+    const rect = inset.getBoundingClientRect();
+    expect(rect.right).toBe(1280);
+    expect(rect.bottom).toBe(800);
   });
 });

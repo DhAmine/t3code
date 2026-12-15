@@ -76,7 +76,12 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-import { SHORTCUT_RAIL_WIDTH, ShortcutRail } from "~/fork/shell/ShortcutRail";
+import {
+  APP_FRAME_GUTTER,
+  AppFrameJunction,
+  SHORTCUT_RAIL_WIDTH,
+  ShortcutRail,
+} from "~/fork/shell/ShortcutRail";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
@@ -499,10 +504,12 @@ export function AppSidebarLayout({
   const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
   const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
-  // Fork: the shortcut rail takes its width from the window on md and wider.
-  const railWidth = showSidebar && viewportWidth >= 768 ? SHORTCUT_RAIL_WIDTH : 0;
+  // Fork: the shortcut rail and the frame's right gutter take their width from the window on md
+  // and wider.
+  const frameChromeWidth =
+    showSidebar && viewportWidth >= 768 ? SHORTCUT_RAIL_WIDTH + APP_FRAME_GUTTER : 0;
   const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(
-    viewportWidth - railWidth,
+    viewportWidth - frameChromeWidth,
     sidebarMinimumWidth,
   );
   const resetSidebarWidth = () => {
@@ -545,6 +552,7 @@ export function AppSidebarLayout({
           <>
             <div aria-hidden className="hidden w-(--app-rail-width) shrink-0 md:block" />
             <ShortcutRail />
+            <AppFrameJunction />
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
           </>
         ) : null}
@@ -563,7 +571,8 @@ export function AppSidebarLayout({
                 minWidth: sidebarMinimumWidth,
                 shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
                   nextWidth <= currentWidth ||
-                  wrapper.clientWidth - railWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+                  wrapper.clientWidth - frameChromeWidth - nextWidth >=
+                    THREAD_MAIN_CONTENT_MIN_WIDTH,
                 storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
                 onResize: setSidebarWidth,
               }}
