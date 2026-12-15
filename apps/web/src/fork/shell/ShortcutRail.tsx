@@ -12,6 +12,7 @@ import { SidebarJunction } from "~/components/sidebar/SidebarChrome";
 import { useNavigateToMainApp } from "~/components/sidebar/mainAppLocation";
 import { useSidebar } from "~/components/ui/sidebar";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { SlidingIndicator } from "~/components/ui/sliding-indicator";
 import { isElectron } from "~/env";
 import { useHiddenNavigationEntries } from "~/hooks/useHiddenNavigationEntries";
 import { cn } from "~/lib/utils";
@@ -60,8 +61,10 @@ function RailButton({
           aria-label={label}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex size-10 shrink-0 items-center justify-center rounded-(--rail-button-radius) text-(--toolbar-foreground) outline-none [-webkit-app-region:no-drag] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-4",
-            active ? "bg-(--toolbar-control)" : "hover:bg-(--toolbar-control-hover)",
+            "relative z-1 flex size-10 shrink-0 items-center justify-center rounded-(--rail-button-radius) text-(--toolbar-foreground) outline-none transition-colors duration-(--ui-animation-duration-fast) ease-out [-webkit-app-region:no-drag] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none [&_svg]:size-4 [&_svg]:transition-transform [&_svg]:duration-(--ui-animation-duration-fast) [&_svg]:ease-out active:[&_svg]:scale-90 motion-reduce:[&_svg]:transition-none motion-reduce:active:[&_svg]:scale-100",
+            active
+              ? "bg-(--toolbar-control) in-data-indicator-active:bg-transparent"
+              : "hover:bg-(--toolbar-control-hover)",
           )}
           onClick={onClick}
         />
@@ -114,7 +117,8 @@ export function ShortcutRail() {
           isElectron && "drag-region",
         )}
       />
-      <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-2.5 [scrollbar-width:none]">
+      <div className="relative flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-2.5 [scrollbar-width:none]">
+        <SlidingIndicator activeSelector='[aria-current="page"]' variant="rail" />
         <RailButton
           label={gt({ context: "rail link back to threads and chat" })`Home`}
           active={page === null}

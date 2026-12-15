@@ -58,6 +58,7 @@ export function IssueSourceSwitch({ value }: { readonly value: IssueSource }) {
   return (
     <ToggleGroup
       aria-label={gt`Issue source`}
+      data-indicator-id="issue-source-switch"
       variant="segmented"
       value={[value]}
       onValueChange={(next) => {

@@ -36,6 +36,7 @@ export function figmaIcon(lucideName: string, source: string): LucideIcon {
         height={size}
         viewBox="0 0 16 16"
         fill="none"
+        data-fork-icon=""
         aria-hidden={rest["aria-label"] ? undefined : true}
         {...(color === undefined ? {} : { color })}
         className={className ? `${iconClass} ${className}` : iconClass}

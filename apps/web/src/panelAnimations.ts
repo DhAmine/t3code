@@ -32,6 +32,14 @@ export function usePanelNavigationSuppression(navigationKey: string, animated: b
   return suppressed;
 }
 
+export function useSyncAnimationDuration(): void {
+  const durationMs = useClientSettings((settings) => settings.panelAnimationDurationMs);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Syncs the user's animation duration setting to the document root so portaled popups and UI controls inherit it.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--panel-animation-duration", `${durationMs}ms`);
+  }, [durationMs]);
+}
+
 export function usePanelAnimationSettings(): {
   active: boolean;
   durationMs: PanelAnimationDurationMs;

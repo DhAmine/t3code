@@ -83,6 +83,10 @@ export function CommandPaletteResults(props: CommandPaletteResultsProps) {
   );
 }
 
+function CommandPaletteRowGap({ leadingItem }: { leadingItem: CommandPaletteRow }) {
+  return leadingItem.kind === "label" ? null : <div className="h-1" />;
+}
+
 export function scrollCommandPaletteRowIntoView(
   list: LegendListRef | null,
   rowIndex: number,
@@ -157,7 +161,7 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
         extraData={rowInputs}
         renderItem={({ item: row }) =>
           row.kind === "label" ? (
-            <div className={row.first ? undefined : "pt-1.5"}>
+            <div className={row.first ? undefined : "pt-0.5"}>
               <CommandListHeading>{row.label}</CommandListHeading>
             </div>
           ) : row.itemIndex === null ? (
@@ -172,7 +176,8 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
             />
           )
         }
-        estimatedItemSize={40}
+        estimatedItemSize={44}
+        ItemSeparatorComponent={CommandPaletteRowGap}
         drawDistance={400}
         onLayout={updateScrollFade}
         onScroll={updateScrollFade}

@@ -398,7 +398,7 @@ function ScopeMenu({
               return (
                 <Fragment key={option.value}>
                   {showPinnedBreakAt(index) ? (
-                    <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
+                    <div aria-hidden="true" className="mx-2 mb-1 h-px bg-border" />
                   ) : null}
                   <ComboboxItem
                     index={index}

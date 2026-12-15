@@ -13,6 +13,7 @@ import {
   ComboboxEmpty,
   ComboboxSearchInput,
   ComboboxItem,
+  ComboboxItemGap,
   ComboboxListVirtualized,
   ComboboxPopup,
   ComboboxTrigger,
@@ -228,7 +229,8 @@ export function FontFamilyPicker({
                 extraData={extraData}
                 keyExtractor={(item) => item}
                 renderItem={({ item, index }) => renderItem(item, index)}
-                estimatedItemSize={30}
+                estimatedItemSize={34}
+                ItemSeparatorComponent={ComboboxItemGap}
                 drawDistance={360}
                 onScroll={handleMetricsChange}
                 onLayout={handleMetricsChange}

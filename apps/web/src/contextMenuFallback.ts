@@ -501,6 +501,9 @@ export function showContextMenuFallback<T extends string>(
             : `${rowBase} text-foreground hover:bg-accent hover:text-accent-foreground`;
         button.style.cssText =
           "display:flex;width:100%;min-height:1.625rem;align-items:center;gap:0.5rem;border:0;border-radius:var(--radius-sm);background:transparent;padding:0.1875rem 0.5rem;color:var(--contrast-foreground);font-family:var(--font-sans,system-ui,sans-serif);font-size:0.8125rem;line-height:1.125rem;text-align:left;cursor:default;";
+        if (inner.lastElementChild?.getAttribute("role")?.startsWith("menuitem")) {
+          button.style.marginTop = "0.25rem";
+        }
         if (isLeafDestructive) {
           button.style.color = "var(--destructive-foreground)";
         }

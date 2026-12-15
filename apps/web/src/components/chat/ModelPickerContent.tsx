@@ -45,6 +45,7 @@ import {
   ComboboxEmpty,
   ComboboxSearchInput,
   ComboboxItem,
+  ComboboxItemGap,
   ComboboxListVirtualized,
 } from "../ui/combobox";
 import { ModelEsque } from "./providerIconUtils";
@@ -181,10 +182,6 @@ const ROW_UNITS = 8;
 const ROW_SEPARATOR_UNITS = 1;
 const LIST_CHROME_UNITS = 15.5;
 
-function ModelListSeparator() {
-  return <div className="h-1" />;
-}
-
 function modelJumpLabelsByKey(
   modelKeys: ReadonlyArray<string>,
   keybindings: ResolvedKeybindingsConfig,
@@ -315,7 +312,7 @@ function ModelPickerList({
           drawDistance={480}
           recycleItems
           contentContainerClassName="pl-2 pr-px"
-          ItemSeparatorComponent={ModelListSeparator}
+          ItemSeparatorComponent={ComboboxItemGap}
           onLayout={updateScrollFades}
           onScroll={updateScrollFades}
           onReady={updateScrollFades}

@@ -89,6 +89,7 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { Button } from "~/components/ui/button";
 import { AndroidIcon, AppleIcon } from "~/components/Icons";
 import { Kbd } from "~/components/ui/kbd";
+import { SlidingIndicator } from "~/components/ui/sliding-indicator";
 import {
   Menu,
   MenuItem,
@@ -1237,6 +1238,7 @@ function RightPanelTab(
     <div
       data-active-tab={props.active}
       data-selected-tab={props.selected || undefined}
+      data-dragging={isDragging || undefined}
       onClick={(event) => {
         if (event.target === event.currentTarget) onActivate(surface, event.shiftKey);
       }}
@@ -1248,10 +1250,13 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: translation, transition }}
       className={cn(
-        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-panel-tab pr-2 pl-1 text-xs",
+        "cursor-pointer group/tab relative z-1 isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-panel-tab pr-2 pl-1 text-xs transition-colors duration-(--ui-animation-duration-fast) ease-out motion-reduce:transition-none",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
-          ? "bg-accent text-foreground"
+          ? cn(
+              "bg-accent text-foreground",
+              !props.selected && "in-data-indicator-active:bg-transparent",
+            )
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         props.selected &&
           "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
@@ -1751,7 +1756,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
               clearSelection();
             }}
           >
-            <div className="flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
+            <div className="relative flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
+              <SlidingIndicator
+                activeSelector='[data-active-tab="true"]'
+                pauseSelector='[data-dragging="true"]'
+                variant="panel-tab"
+              />
               <SortableTabList
                 key={props.selectionScope}
                 surfaces={props.surfaces}

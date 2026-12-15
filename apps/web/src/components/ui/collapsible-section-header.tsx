@@ -28,7 +28,7 @@ export function CollapsibleSectionHeader({
       type="button"
       aria-expanded={expanded}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-2 text-left font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        "flex w-full cursor-pointer items-center gap-2 text-left font-medium transition-colors duration-(--ui-animation-duration-fast) ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
         variant === "shelf" ? "h-7 rounded-sm text-2xs" : "h-8 rounded-sm text-xs",
         variant === "panel" ? "ps-2 pe-2.5" : "px-2",
         tones[tone].label,
@@ -44,7 +44,7 @@ export function CollapsibleSectionHeader({
       <ChevronDownIcon
         aria-hidden
         className={cn(
-          "shrink-0 transition-transform",
+          "shrink-0 transition-transform duration-(--ui-animation-duration-fast) ease-out motion-reduce:transition-none",
           variant === "shelf" ? "size-4" : "size-3",
           !expanded && "-rotate-90",
         )}

@@ -11,11 +11,12 @@ import {
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { cn } from "~/lib/utils";
-import { ComboboxListVirtualized } from "./ui/combobox";
+import { ComboboxItemGap, ComboboxListVirtualized } from "./ui/combobox";
 import { getVirtualizedScrollFadeClassName } from "./ui/scroll-area";
 
 const LIST_VERTICAL_PADDING = 4;
 const DEFAULT_ESTIMATED_ITEM_SIZE = 32;
+const ITEM_GAP = 4;
 const MAX_LIST_HEIGHT = 320;
 const DEFAULT_DRAW_DISTANCE = 160;
 const LIST_STYLE = {
@@ -168,7 +169,8 @@ function VirtualizedComboboxListInner({
   );
   const pinnedIndex = resolvePinnedIndex(items, highlight);
 
-  const estimatedContentHeight = items.length * estimatedItemSize + LIST_VERTICAL_PADDING * 2;
+  const estimatedContentHeight =
+    items.length * (estimatedItemSize + ITEM_GAP) - ITEM_GAP + LIST_VERTICAL_PADDING * 2;
   const estimatedHeight = Math.min(estimatedContentHeight, MAX_LIST_HEIGHT);
   const [initialScrollIndex] = useState(() =>
     initialSelectedIndex !== undefined && initialSelectedIndex > 0 && items.length > 5
@@ -252,7 +254,8 @@ function VirtualizedComboboxListInner({
           {...(pinnedIndex >= 0 ? { alwaysRender: { indices: [pinnedIndex] } } : {})}
           extraData={combinedExtraData}
           renderItem={({ item, index }) => renderItem(item, index)}
-          estimatedItemSize={estimatedItemSize}
+          estimatedItemSize={estimatedItemSize + ITEM_GAP}
+          ItemSeparatorComponent={ComboboxItemGap}
           drawDistance={DEFAULT_DRAW_DISTANCE}
           recycleItems={false}
           onScroll={updateMetrics}

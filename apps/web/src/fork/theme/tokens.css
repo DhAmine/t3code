@@ -4,6 +4,10 @@
  * design's values for the tokens no theme color role carries.
  */
 :root {
+  --panel-animation-duration: 0ms;
+  --ui-animation-duration: var(--panel-animation-duration);
+  --ui-animation-duration-fast: calc(var(--panel-animation-duration) * 0.75);
+  --ui-animation-duration-snappy: calc(var(--panel-animation-duration) * 0.5);
   --button-primary-bg: var(--primary);
   --button-primary-fg: var(--primary-foreground);
   --composer: var(--card);
@@ -225,4 +229,21 @@ html[data-theme-id="carbon"] [data-tool-approval-details] {
   border-color: transparent;
   border-radius: var(--radius-sm);
   background-color: #000;
+}
+
+/* Keep every icon at the same 1px-on-16px visual weight as the Figma glyph set
+   (1px in 16x16 = 1.5px in 24x24), overriding Lucide's default 2px and Tailwind's stroke-2. */
+svg.lucide[data-fork-icon] {
+  stroke-width: 1;
+}
+svg.lucide:not([data-fork-icon]):not([class*="paint-order"]) {
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-animation-duration: 0ms;
+    --ui-animation-duration-fast: 0ms;
+    --ui-animation-duration-snappy: 0ms;
+  }
 }
