@@ -1,3 +1,4 @@
+import { ThinkingOrb } from "thinking-orbs";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
@@ -396,11 +397,12 @@ export function WorkDisclosure({
 }
 
 export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "working" }> }) {
-  const { onToggleWorkGroup } = use(TimelineRowCtx);
-  const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
+  const { onToggleWorkGroup, resolvedTheme } = use(TimelineRowCtx);
+  const { awaitingUser, isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
   const shimmer = isPreparingWorktree || compacting;
+  const orbState = awaitingUser ? "listening" : shimmer ? "working" : (row.orbState ?? "working");
   const label = isPreparingWorktree ? (
     <T>Setting up worktree…</T>
   ) : compacting ? (
@@ -418,9 +420,17 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
       <div
         className={cn(
           "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
-          agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",
+          agents ? "min-h-6 items-center" : "h-6 items-center px-1",
         )}
       >
+        <ThinkingOrb
+          state={orbState}
+          size={20}
+          theme={resolvedTheme}
+          aria-hidden="true"
+          className="shrink-0"
+          data-activity-orb={orbState}
+        />
         {agents ? (
           <WorkDisclosure
             label={label}

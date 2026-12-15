@@ -1,3 +1,4 @@
+import type { OrbState } from "thinking-orbs";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
 import {
@@ -101,6 +102,21 @@ export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
     return entry.runId;
   }
   return entry.kind === "work" ? (entry.entry.runId ?? null) : null;
+}
+
+function workOrbState(entry: WorkLogEntry): OrbState {
+  if (entry.itemType === "reasoning" || entry.tone === "thinking") return "solving";
+  switch (toolGroupAction(entry)) {
+    case "read":
+    case "file-search":
+    case "code-search":
+    case "search":
+      return "searching";
+    case "edit":
+      return "shaping";
+    default:
+      return "working";
+  }
 }
 
 function workEntryIsActiveTurnActivity(entry: WorkLogEntry): boolean {
@@ -608,6 +624,7 @@ type MessagesTimelineRowContent =
     }
   | {
       kind: "working";
+      orbState?: OrbState;
       agents?: TurnAgents & { groupId: string; expanded: boolean };
       id: string;
       createdAt: string | null;
@@ -2264,11 +2281,22 @@ export function deriveMessagesTimelineRows(
     compactionOnlyRunFinished ||
     zenAnswerLanded ||
     (runningCompactionRunId !== null && activeCompactionRunId === null);
+  const latestTimelineEntry = timelineEntries.at(-1);
+  const replyIsStreaming =
+    latestTimelineEntry?.kind === "message" &&
+    latestTimelineEntry.message.role === "assistant" &&
+    latestTimelineEntry.message.streaming;
   const appendWorkingRow = () => {
     if (workingRowSuppressed) return;
     nextRows.push({
       kind: "working",
       id: "working-indicator-row",
+      orbState:
+        replyIsStreaming || latestTimelineEntry?.kind === "proposed-plan"
+          ? "composing"
+          : activeWorkRow?.active
+            ? workOrbState(activeWorkRow.entry)
+            : "solving",
       ...(workingAgents ? { agents: workingAgents } : {}),
       createdAt:
         (compactsOnReturn ? undefined : resumeCompactionEntry?.entry.createdAt) ??
@@ -2804,11 +2832,6 @@ export function deriveMessagesTimelineRows(
     }
   }
 
-  const latestTimelineEntry = timelineEntries.at(-1);
-  const replyIsStreaming =
-    latestTimelineEntry?.kind === "message" &&
-    latestTimelineEntry.message.role === "assistant" &&
-    latestTimelineEntry.message.streaming;
   const hasWorkingRow = nextRows.some((row) => row.kind === "working");
   if (input.isWorking && !hasWorkingRow && activeTurnHeaderIndex === timelineEntries.length) {
     appendWorkingRow();
@@ -3215,6 +3238,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
     case "working":
       return (
         a.createdAt === (b as typeof a).createdAt &&
+        a.orbState === (b as typeof a).orbState &&
         a.compacting === (b as typeof a).compacting &&
         shallow(a.agents, (b as typeof a).agents)
       );
