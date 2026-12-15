@@ -19,7 +19,7 @@ export function ChatGptSharingControl({ provider }: { provider: ServerProvider |
             <span
               aria-describedby={speedNoticeId}
               tabIndex={0}
-              className="flex items-center gap-2 rounded-sm text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="flex items-center gap-2 rounded-xs text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             />
           }
         >

@@ -519,7 +519,7 @@ function DraggableChip(props: {
       data-layout-item-line={props.line}
       aria-label={gt`Move ${{ item: name }}`}
       className={cn(
-        "cursor-grab touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing",
+        "cursor-grab touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing",
         props.token.id === "spacer" && "min-w-16 flex-1",
         props.dragging && props.token.form === null && "opacity-40",
       )}
@@ -538,7 +538,7 @@ function DraggableChip(props: {
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-center rounded-md border border-border bg-background pe-0.5",
+        "inline-flex h-7 items-center rounded-sm border border-border bg-background pe-0.5",
         props.dragging && "opacity-40",
       )}
     >
@@ -609,7 +609,7 @@ function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken;
 function ItemChip(props: { token: SidebarRowToken; lifted?: boolean; joined?: boolean }) {
   if (props.token.id === "spacer") {
     return (
-      <span className="flex h-7 w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/35 text-xs text-muted-foreground/60">
+      <span className="flex h-7 w-full items-center justify-center rounded-sm border border-dashed border-muted-foreground/35 text-xs text-muted-foreground/60">
         <T context="flexible empty space in a layout">space</T>
       </span>
     );
@@ -617,7 +617,7 @@ function ItemChip(props: { token: SidebarRowToken; lifted?: boolean; joined?: bo
   return (
     <span
       className={cn(
-        "inline-flex h-7 max-w-56 items-center gap-1.5 rounded-md border border-border bg-background ps-1 pe-2 text-xs",
+        "inline-flex h-7 max-w-56 items-center gap-1.5 rounded-sm border border-border bg-background ps-1 pe-2 text-xs",
         props.lifted && "shadow-md",
         props.joined && "h-6 border-0 bg-transparent pe-0.5",
       )}
@@ -757,7 +757,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
       {/* The whole box scrolls, so the wheel works anywhere over the preview. */}
       <div className="flex max-h-96 justify-center overflow-y-auto overscroll-contain rounded-lg border border-border/60 bg-muted/60 px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div
-          className="relative h-fit max-w-full shrink-0 rounded-md bg-sidebar text-sidebar-foreground"
+          className="relative h-fit max-w-full shrink-0 rounded-xs bg-sidebar text-sidebar-foreground"
           style={{ width }}
         >
           {/* Rows hover like the sidebar's, but a click only selects one: caught here before
@@ -928,12 +928,12 @@ function HeightSketch(props: { same: boolean }) {
   return (
     <span
       aria-hidden
-      className="flex w-24 shrink-0 flex-col gap-1 rounded-md bg-muted p-1.5 ring-1 ring-border ring-inset"
+      className="flex w-24 shrink-0 flex-col gap-1 rounded-xs bg-muted p-1.5 ring-1 ring-border ring-inset"
     >
       {SKETCH_ROWS.map(({ key, lines }) => (
         <span
           key={key}
-          className="flex flex-col gap-1 rounded-sm bg-background px-2 py-1.5 ring-1 ring-border/70"
+          className="flex flex-col gap-1 rounded-xs bg-background px-2 py-1.5 ring-1 ring-border/70"
         >
           {SKETCH_LINES.map((name, line) =>
             lines[line] || props.same ? (

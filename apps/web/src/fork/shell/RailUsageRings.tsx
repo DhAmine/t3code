@@ -227,7 +227,7 @@ function UsageCard({
         <button
           type="button"
           aria-expanded={showDetails}
-          className="inline-flex w-fit items-center gap-1 rounded-md text-2xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="inline-flex w-fit items-center gap-1 rounded-sm text-2xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={() => setShowDetails((value) => !value)}
         >
           {gt`Details`}

@@ -37,6 +37,7 @@ const projectPairs = (raw: unknown): IssuesSearch["hideProjects"] => {
 // Every optional key is an own key, even when undefined: the router lays these over the parent
 // route's unvalidated search, where a key left out would keep its raw value.
 export const issuesSearchFromUrl = (raw: Record<string, unknown>): IssuesSearch => ({
+  source: raw.source === "linear" ? "linear" : undefined,
   who:
     raw.who === "assigned" || raw.who === "authored" || raw.who === "mentioned" ? raw.who : "all",
   status: raw.status === "closed" || raw.status === "all" ? raw.status : "open",

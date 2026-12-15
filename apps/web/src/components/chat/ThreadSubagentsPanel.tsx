@@ -288,7 +288,7 @@ function SubagentRowLayout(props: {
       ) : clampedDepth > 0 ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-0 h-1/2 w-2 rounded-bl-sm border-b border-l border-border/70"
+          className="pointer-events-none absolute top-0 h-1/2 w-2 rounded-bl-xs border-b border-l border-border/70"
           style={{ left: `${1.25 + (clampedDepth - 1) * 1.25}rem` }}
         />
       ) : null}
@@ -785,7 +785,7 @@ function SubagentRowItem(props: {
                     setPhaseOpen((current) => new Map(current).set(phase.index, !isOpen))
                   }
                   style={{ paddingLeft: `${0.5 + Math.min(depth + 1, 3) * 1.25}rem` }}
-                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-sm pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                 >
                   <span aria-hidden className="-ml-2 h-5 w-px shrink-0 bg-border/70" />
                   <ChevronDownIcon

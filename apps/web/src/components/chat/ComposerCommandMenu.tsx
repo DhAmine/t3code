@@ -242,7 +242,7 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
             aria-label={
               props.triggerKind ? m(LISTBOX_LABEL_BY_TRIGGER[props.triggerKind]) : undefined
             }
-            className="min-h-0 scroll-pb-6"
+            className="m-1 min-h-0 scroll-pb-6"
             scrollAreaClassName="max-h-72"
           >
             <CommandGroup>

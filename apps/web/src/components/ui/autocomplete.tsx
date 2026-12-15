@@ -209,7 +209,7 @@ function AutocompleteList({
       scrollFade
     >
       <AutocompletePrimitive.List
-        className={cn("not-empty:scroll-py-1 not-empty:p-1", className)}
+        className={cn("not-empty:scroll-py-2 not-empty:p-2", className)}
         data-slot="autocomplete-list"
         {...props}
       />

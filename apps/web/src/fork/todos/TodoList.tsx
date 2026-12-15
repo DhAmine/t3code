@@ -43,7 +43,7 @@ function TodoHeaderIcon({ complete }: { complete: boolean }) {
   const reduce = useReducedMotion() ?? false;
 
   return (
-    <span aria-hidden="true" className="relative grid size-6 shrink-0 place-items-center">
+    <span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
       <AnimatePresence initial={false} mode="popLayout">
         {complete ? (
           <motion.svg
@@ -53,7 +53,7 @@ function TodoHeaderIcon({ complete }: { complete: boolean }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={reduce ? { duration: 0 } : SPRING_SWAP}
-            className="absolute size-5.5 overflow-visible text-status-success"
+            className="absolute size-4 overflow-visible text-status-success"
           >
             <circle cx="12" cy="12" r="9" fill="currentColor" />
             <motion.path
@@ -77,7 +77,7 @@ function TodoHeaderIcon({ complete }: { complete: boolean }) {
             transition={reduce ? { duration: 0 } : SPRING_SWAP}
             className="absolute grid place-items-center text-muted-foreground"
           >
-            <ListTodo className="size-4" />
+            <ListTodo className="size-3.5" />
           </motion.span>
         )}
       </AnimatePresence>
@@ -105,7 +105,7 @@ function TodoStatusIcon({
       // Fork: Motion 15 does not run an infinite rotate on an SVG child, so the repo's paused-when-hidden CSS spin turns the icon.
       ref={spinning ? observeVisibleAnimation : undefined}
       className={cn(
-        "mx-0.5 size-5 shrink-0 overflow-visible text-muted-foreground",
+        "mx-px size-3.5 shrink-0 overflow-visible text-muted-foreground",
         spinning && "motion-safe:visible-animate-spin",
         status === "in-progress" && "text-foreground",
         status === "cancelled" && "text-status-danger",
@@ -181,7 +181,7 @@ export function TodoList({
   defaultOpen = true,
   onOpenChange,
   collapseOnComplete = true,
-  maxHeight = 248,
+  maxHeight = 168,
   className,
 }: TodoListProps) {
   const gt = useGT();
@@ -237,7 +237,7 @@ export function TodoList({
   return (
     <section
       aria-label={gt`Agent task list`}
-      className={cn("w-full overflow-hidden rounded-2xl border border-border/70", className)}
+      className={cn("w-full overflow-hidden rounded-xl border border-border/70", className)}
     >
       <button
         id={triggerId}
@@ -245,15 +245,15 @@ export function TodoList({
         aria-expanded={currentOpen}
         aria-controls={contentId}
         onClick={() => setOpen(!currentOpen)}
-        className="group flex h-11 w-full items-center gap-2.5 rounded-2xl px-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="group flex h-7 w-full items-center gap-2 rounded-[inherit] px-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <TodoHeaderIcon complete={allComplete} />
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-foreground/90">
+        <h3 className="min-w-0 flex-1 truncate text-xs font-medium text-foreground/90">
           {title ?? gt`To-dos`}
         </h3>
         <span
           className={cn(
-            "shrink-0 text-xs font-medium tabular-nums text-muted-foreground",
+            "shrink-0 text-2xs font-medium tabular-nums text-muted-foreground",
             allComplete && "text-status-success",
           )}
         >
@@ -272,14 +272,14 @@ export function TodoList({
           transition={reduce ? { duration: 0 } : SPRING_SWAP}
           className="text-muted-foreground/50 transition-colors group-hover:text-muted-foreground"
         >
-          <ChevronDown className="size-3.5" />
+          <ChevronDown className="size-3" />
         </motion.span>
       </button>
 
       <AgentDisclosure id={contentId} role="region" aria-labelledby={triggerId} open={currentOpen}>
         <div
           ref={viewportRef}
-          className="overflow-y-auto px-2 pb-2"
+          className="overflow-y-auto pt-0.5 pb-0.5"
           style={{ maxHeight, scrollbarWidth: "none" }}
         >
           {items.length ? (
@@ -303,13 +303,13 @@ export function TodoList({
                               layout: SPRING_LAYOUT,
                             }
                       }
-                      className="flex min-h-9 items-center gap-2.5 rounded-xl px-1.5 py-1"
+                      className="flex min-h-6 items-center gap-2 rounded-sm px-1.5 py-0.5"
                     >
                       <TodoStatusIcon status={status} progress={item.progress} />
                       <span className="sr-only">{statusLabel(status)}: </span>
                       <span
                         className={cn(
-                          "min-w-0 flex-1 truncate text-sm leading-5",
+                          "min-w-0 flex-1 truncate text-xs leading-4",
                           status === "pending" && "text-muted-foreground/65",
                           status === "in-progress" && "text-foreground",
                           status === "completed" && "text-muted-foreground/60",
@@ -335,7 +335,7 @@ export function TodoList({
                         </span>
                       </span>
                       {item.detail ? (
-                        <span className="shrink-0 text-sm text-muted-foreground/55">
+                        <span className="shrink-0 text-2xs text-muted-foreground/55">
                           {item.detail}
                         </span>
                       ) : null}
@@ -345,7 +345,7 @@ export function TodoList({
               </AnimatePresence>
             </ol>
           ) : (
-            <p className="px-1.5 py-2 text-sm text-muted-foreground">{gt`No tasks yet`}</p>
+            <p className="px-1.5 py-1 text-xs text-muted-foreground">{gt`No tasks yet`}</p>
           )}
         </div>
       </AgentDisclosure>

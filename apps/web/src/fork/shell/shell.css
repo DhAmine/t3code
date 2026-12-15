@@ -2,7 +2,7 @@
    thread sidebar is a sheet, so its width is zero there. */
 [data-app-rail] {
   --app-rail-width: 0px;
-  --rail-button-radius: 10px;
+  --rail-button-radius: var(--radius-md);
 }
 
 @media (min-width: 768px) {

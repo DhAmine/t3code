@@ -6,7 +6,7 @@ export function StandalonePage({ children }: { readonly children: ReactNode }) {
   return (
     // The page owns scrolling because root cannot scroll; safe centering keeps oversized cards top-aligned.
     <div className="flex h-full items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background px-4 py-10 text-foreground sm:px-6">
-      <section className="w-full max-w-xl rounded-2xl border border-input bg-popover px-6 py-5 shadow-[0_12px_32px_rgb(0_0_0/25%)]">
+      <section className="w-full max-w-xl rounded-xl border border-input bg-popover px-6 py-5 shadow-[0_12px_32px_rgb(0_0_0/25%)]">
         {children}
       </section>
     </div>

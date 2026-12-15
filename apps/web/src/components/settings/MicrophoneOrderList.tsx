@@ -120,7 +120,7 @@ function MicrophoneRow(props: {
       </span>
       <span className="col-start-2 flex @min-[32rem]/settings-row:col-start-auto">
         {props.inUse ? (
-          <span className="rounded-sm bg-success/12 px-1 text-2xs text-success-foreground">
+          <span className="rounded-xs bg-success/12 px-1 text-2xs text-success-foreground">
             <T>In use</T>
           </span>
         ) : props.notConnected ? (
@@ -133,7 +133,7 @@ function MicrophoneRow(props: {
         ref={setActivatorNodeRef}
         {...listeners}
         aria-hidden
-        className="hidden size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/70 hover:text-foreground active:cursor-grabbing @min-[32rem]/settings-row:flex"
+        className="hidden size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground/70 hover:text-foreground active:cursor-grabbing @min-[32rem]/settings-row:flex"
       >
         <GripVerticalIcon className="size-3.5" />
       </span>

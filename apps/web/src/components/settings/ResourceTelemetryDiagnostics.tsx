@@ -285,7 +285,7 @@ function AggregateCard({
         <div className="text-3xs font-semibold uppercase tracking-widest text-muted-foreground/75">
           {label}
         </div>
-        <div className="rounded-md bg-muted/55 px-1.5 py-0.5 font-mono text-3xs tabular-nums text-muted-foreground/70">
+        <div className="rounded-xs bg-muted/55 px-1.5 py-0.5 font-mono text-3xs tabular-nums text-muted-foreground/70">
           {gt`${plural(
             { count: aggregate.processCount },
             {
@@ -452,15 +452,15 @@ function ResourceHistoryChart({
               render={
                 <div className="grid h-full min-w-1 flex-1 grid-cols-3 items-end gap-px">
                   <span
-                    className="block rounded-t-sm bg-foreground/65"
+                    className="block rounded-t-xs bg-foreground/65"
                     style={{ height: `${cpuHeight}%` }}
                   />
                   <span
-                    className="block rounded-t-sm bg-info/70"
+                    className="block rounded-t-xs bg-info/70"
                     style={{ height: `${readHeight}%` }}
                   />
                   <span
-                    className="block rounded-t-sm bg-warning/80"
+                    className="block rounded-t-xs bg-warning/80"
                     style={{ height: `${writeHeight}%` }}
                   />
                 </div>
@@ -1240,7 +1240,7 @@ function ResourceTelemetryDiagnosticsBody({
         <div className="grid overflow-hidden rounded-[inherit] md:grid-cols-2 md:divide-x md:divide-border/60">
           <div className="px-4 py-4 sm:px-5">
             <div className="mb-3 flex items-center gap-2 text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70">
-              <span className="flex size-6 items-center justify-center rounded-md bg-muted/60">
+              <span className="flex size-6 items-center justify-center rounded-sm bg-muted/60">
                 <BatteryIcon className="size-3.5" />
               </span>
               <T>Host state</T>
@@ -1302,7 +1302,7 @@ function ResourceTelemetryDiagnosticsBody({
                 />
               </>
             ) : (
-              <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-4 py-5">
+              <div className="rounded-lg border border-dashed border-border/70 bg-muted/20 px-4 py-5">
                 <div className="text-sm font-medium text-foreground">
                   <T>Desktop host signals not connected</T>
                 </div>
@@ -1317,7 +1317,7 @@ function ResourceTelemetryDiagnosticsBody({
           </div>
           <div className="border-t border-border/60 px-4 py-4 md:border-t-0 sm:px-5">
             <div className="mb-3 flex items-center gap-2 text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70">
-              <span className="flex size-6 items-center justify-center rounded-md bg-muted/60">
+              <span className="flex size-6 items-center justify-center rounded-sm bg-muted/60">
                 <GaugeIcon className="size-3.5" />
               </span>
               <T>Collection health</T>

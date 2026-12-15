@@ -214,19 +214,19 @@ function SortableRouteRow({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         "flex items-center gap-2 py-2",
-        isDragging && "relative z-10 rounded-md bg-background shadow-md",
+        isDragging && "relative z-10 rounded-lg bg-background shadow-md",
       )}
     >
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
           {label}
           {inUse ? (
-            <span className="rounded-sm bg-success/12 px-1 text-2xs font-normal text-success-foreground">
+            <span className="rounded-xs bg-success/12 px-1 text-2xs font-normal text-success-foreground">
               <T>In use</T>
             </span>
           ) : null}
           {refused ? (
-            <span className="rounded-sm bg-destructive/8 px-1 text-2xs font-normal text-destructive-foreground">
+            <span className="rounded-xs bg-destructive/8 px-1 text-2xs font-normal text-destructive-foreground">
               <T>Sign-in refused</T>
             </span>
           ) : null}
@@ -282,7 +282,7 @@ function SortableRouteRow({
         {...attributes}
         {...listeners}
         aria-label={gt`Reorder ${{ route: label }}, position ${{ position }}`}
-        className="flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
+        className="flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
       >
         <GripVerticalIcon className="size-3.5" />
       </button>

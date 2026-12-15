@@ -52,6 +52,7 @@ import {
   Combobox,
   ComboboxItem,
   ComboboxPopup,
+  ComboboxSearchAction,
   ComboboxSearchInput,
   ComboboxTrigger,
 } from "../ui/combobox";
@@ -61,8 +62,6 @@ import { InlineButton } from "../ui/button";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
-
-const ADD_PROJECT_VALUE = "add-project";
 
 const EMPTY_STRING_LIST: readonly string[] = [];
 const EMPTY_PICKER_ENTRY_MAP: ReadonlyMap<string, SidebarProjectPickerEntry> = new Map();
@@ -344,7 +343,7 @@ function DraftHeroProjectPicker({
   // The active project always leads buildSidebarProjectPickerEntries, so seeding it while closed
   // lets Base UI resolve selectedIndex = 0 before open without building every picker entry.
   const baseKeys: readonly string[] = hasPopupContent
-    ? [...menuEntries.map(({ group }) => group.projectKey), ADD_PROJECT_VALUE]
+    ? menuEntries.map(({ group }) => group.projectKey)
     : activeProjectKey.length > 0
       ? [activeProjectKey]
       : EMPTY_STRING_LIST;
@@ -357,19 +356,14 @@ function DraftHeroProjectPicker({
     !hasPopupContent || pickerSearch.length === 0
       ? orderedKeys
       : orderedKeys.filter((key) => {
-          // Fork: Add project stays reachable while searching, as in the design.
-          if (key === ADD_PROJECT_VALUE) return true;
           const entry = projectEntryByKey.get(key);
           return (
             entry !== undefined &&
             baseFilter.contains(entry.group.displayName.normalize("NFC"), pickerSearch)
           );
         });
-  const matchCount = filteredKeys.filter((key) => key !== ADD_PROJECT_VALUE).length;
-  const labelForKey = (key: string) =>
-    key === ADD_PROJECT_VALUE
-      ? gt`Add project`
-      : (projectEntryByKey.get(key)?.group.displayName ?? key);
+  const matchCount = filteredKeys.length;
+  const labelForKey = (key: string) => projectEntryByKey.get(key)?.group.displayName ?? key;
   const selectedKey =
     activeProjectKey.length > 0 && orderedKeys.includes(activeProjectKey) ? activeProjectKey : null;
   const initialSelectedIndex =
@@ -378,14 +372,14 @@ function DraftHeroProjectPicker({
     ? shortcutLabelForCommand(keybindings, "thread.pin")
     : null;
 
-  const commitSelection = (key: string) => {
+  const closePicker = () => {
     setPickerOpen(false);
     setPickerQuery("");
     combobox.clearHighlight();
-    if (key === ADD_PROJECT_VALUE) {
-      onOpenAddProject();
-      return;
-    }
+  };
+
+  const commitSelection = (key: string) => {
+    closePicker();
     const entry = projectEntryByKey.get(key);
     if (!entry || key === activeProjectKey) {
       return;
@@ -466,6 +460,18 @@ function DraftHeroProjectPicker({
         <ComboboxSearchInput
           aria-label={gt`Search projects`}
           placeholder={gt`Search projects...`}
+          // Fork: Add project is an icon beside the search field rather than a last row.
+          action={
+            <ComboboxSearchAction
+              label={gt`Add project`}
+              onClick={() => {
+                closePicker();
+                onOpenAddProject();
+              }}
+            >
+              <PlusIcon aria-hidden />
+            </ComboboxSearchAction>
+          }
           value={pickerQuery}
           onChange={(event) => setPickerQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -518,21 +524,12 @@ function DraftHeroProjectPicker({
                 aria-setsize={filteredKeys.length}
                 hideIndicator
                 value={key}
-                className={key === ADD_PROJECT_VALUE ? "relative mt-1.5" : undefined}
               >
-                {key === ADD_PROJECT_VALUE ? (
-                  <span className="flex size-6 shrink-0 items-center justify-center">
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-x-0 -top-1 border-t border-foreground/8"
-                    />
-                    <PlusIcon className="size-4 text-muted-foreground" />
-                  </span>
-                ) : entry ? (
+                {entry ? (
                   <ProjectFavicon
                     project={entry.group}
                     fallbackProjects={groupIconFallbacks(entry.group.memberProjects, entry.group)}
-                    className="size-6 shrink-0 rounded-md"
+                    className="size-6 shrink-0 rounded-sm"
                     defer
                   />
                 ) : null}

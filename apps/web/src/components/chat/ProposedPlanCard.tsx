@@ -186,7 +186,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
 
   return (
     // Fork: the design's plan card surface and 13px title (Figma 184:19170).
-    <div className="rounded-2xl border border-foreground/8 bg-foreground/2 p-4">
+    <div className="rounded-xl border border-foreground/8 bg-foreground/2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="secondary">{gt({ context: "badge, noun" })`Plan`}</Badge>

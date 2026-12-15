@@ -24,7 +24,7 @@ export function HeroBackdrop() {
 }
 
 export const HERO_CHIP_CLASS =
-  "inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-input bg-secondary px-2.5 py-1 text-foreground";
+  "inline-flex min-w-0 max-w-full items-center gap-2 rounded-md border border-transparent px-2.5 py-1 text-foreground";
 
 /** The project chip's contents in the welcome heading: favicon, name, and a chevron when it opens a picker. */
 export function HeroChipContent({

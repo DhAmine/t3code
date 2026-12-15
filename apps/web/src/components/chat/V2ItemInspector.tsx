@@ -405,7 +405,7 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
         <div className="space-y-1.5">
           {item.text ? (
-            <div className="rounded-md border border-border/45 bg-muted/15 p-2 italic text-muted-foreground">
+            <div className="rounded-lg border border-border/45 bg-muted/15 p-2 italic text-muted-foreground">
               <ChatMarkdown
                 text={item.text}
                 cwd={props.cwd}

@@ -185,17 +185,17 @@ export function SnapShotContentsButton({
           {accessibilityDetails ? (
             <SnapShotAccessibilityData
               details={accessibilityDetails}
-              className="max-h-64 rounded-md border border-border/70 bg-muted/45 p-2.5 text-2xs leading-4"
+              className="max-h-64 rounded-xs border border-border/70 bg-muted/45 p-2.5 text-2xs leading-4"
             />
           ) : includesAccessibility ? (
-            <div className="rounded-md border border-border/70 bg-muted/45 p-2.5 text-muted-foreground text-xs leading-4">
+            <div className="rounded-xs border border-border/70 bg-muted/45 p-2.5 text-muted-foreground text-xs leading-4">
               <T>
                 Structured accessibility elements were included, but they have no readable names or
                 values.
               </T>
             </div>
           ) : (
-            <div className="rounded-md border border-border/70 bg-muted/45 p-2.5 text-muted-foreground text-xs leading-4">
+            <div className="rounded-xs border border-border/70 bg-muted/45 p-2.5 text-muted-foreground text-xs leading-4">
               <T>The app or capture backend did not provide verified accessibility data.</T>
             </div>
           )}
@@ -223,9 +223,9 @@ export function SnapShotAttachmentDetails({
       )}
     >
       {source.appIconDataUrl ? (
-        <img src={source.appIconDataUrl} alt="" className="size-7 shrink-0 rounded-md" />
+        <img src={source.appIconDataUrl} alt="" className="size-7 shrink-0 rounded-sm" />
       ) : (
-        <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white/20 text-3xs font-medium text-white uppercase">
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-white/20 text-3xs font-medium text-white uppercase">
           {source.appName.slice(0, 1)}
         </div>
       )}

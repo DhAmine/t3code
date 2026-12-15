@@ -203,7 +203,7 @@ export function ThreadReadLabel({
   );
   const linkProps = {
     className:
-      "min-w-0 truncate rounded-sm text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+      "min-w-0 truncate rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
     onClick: stopRowToggle,
     onKeyDown: stopRowToggle,
     children: label.title,
@@ -801,7 +801,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           {createdThread ? (
             <button
               type="button"
-              className="shrink-0 rounded-sm text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="shrink-0 rounded-xs text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               aria-label={
                 createdThread.title != null
                   ? gt`Open ${{ title: createdThread.title }}`
@@ -952,7 +952,7 @@ function QuestionAnswerHistory({
                       <img
                         src={url}
                         alt={attachment.name}
-                        className="h-20 max-w-32 rounded object-contain"
+                        className="h-20 max-w-32 rounded-sm object-contain"
                       />
                     ) : (
                       attachment.name

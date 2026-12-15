@@ -120,7 +120,7 @@ function MarkdownCodeBlockTitleContent({
       label={language}
       render={
         <span
-          className="inline-flex shrink-0 rounded-sm"
+          className="inline-flex shrink-0 rounded-xs"
           aria-label={gt`Language: ${{ language }}`}
         />
       }

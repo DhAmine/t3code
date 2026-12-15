@@ -154,7 +154,7 @@ export function WorkflowChip({ name }: { readonly name: string }) {
     <span
       aria-hidden
       className={cn(
-        "grid size-4 shrink-0 place-items-center rounded-sm text-4xs leading-none font-bold",
+        "grid size-4 shrink-0 place-items-center rounded-xs text-4xs leading-none font-bold",
         CHIP_TONES[chip.tone],
       )}
     >
@@ -1413,7 +1413,7 @@ function WorkflowBeatRow({
 const CARD_TONE = {
   plain: "",
   quiet: "",
-  ask: "rounded-xl border border-warning/30 bg-warning-surface px-3 py-2.5",
+  ask: "rounded-lg border border-warning/30 bg-warning-surface px-3 py-2.5",
   failed: "",
   done: "",
 } as const;

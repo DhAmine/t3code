@@ -69,7 +69,7 @@ export function PageEmptyTile({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-border/60 bg-card/40 p-3 shadow-xs/5">
+    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border/60 bg-card/40 p-3 shadow-xs/5">
       {aside ? (
         <span className="mb-1 flex items-center justify-between gap-2 text-muted-foreground [&>svg]:size-3.5 [&>svg]:shrink-0">
           {icon}

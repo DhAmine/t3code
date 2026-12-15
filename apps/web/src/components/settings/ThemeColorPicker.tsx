@@ -199,7 +199,7 @@ function ThemeColorPickerPanel({
             <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
               HEX
             </span>
-            <span className="flex min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-2 focus-within:border-ring">
+            <span className="flex min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2 focus-within:border-ring">
               <span
                 className="size-3.5 shrink-0 rounded-full"
                 style={{ backgroundColor: currentColor }}
@@ -225,7 +225,7 @@ function ThemeColorPickerPanel({
             <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
               RGB
             </span>
-            <span className="flex min-w-0 items-center rounded-lg border border-input bg-background px-2 focus-within:border-ring">
+            <span className="flex min-w-0 items-center rounded-md border border-input bg-background px-2 focus-within:border-ring">
               <input
                 aria-label={gt`${{ label }} picker RGB value`}
                 className="h-8 min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none"
@@ -381,7 +381,7 @@ export const ThemeColorField = memo(function ThemeColorField({
           <button
             aria-label={selected ? gt`Hide ${{ label }} usage` : gt`Show ${{ label }} usage`}
             aria-pressed={selected}
-            className="flex min-w-0 flex-1 cursor-pointer items-center rounded-md text-left text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex min-w-0 flex-1 cursor-pointer items-center rounded-sm text-left text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             onClick={() => onToggleSelected?.(role)}
             type="button"
           >

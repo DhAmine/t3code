@@ -97,7 +97,7 @@ export function StatBlock({
             render={
               <button
                 type="button"
-                className="cursor-pointer inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm text-muted-foreground/60 hover:text-foreground"
+                className="cursor-pointer inline-flex size-3.5 shrink-0 items-center justify-center rounded-xs text-muted-foreground/60 hover:text-foreground"
                 aria-label={gt`${{ label }} details`}
               >
                 <InfoIcon className="size-3" />
@@ -493,7 +493,7 @@ function ProcessResourceHistoryChart({
 
   return (
     <div className="border-t border-border/60 px-4 py-3 sm:px-5">
-      <div className="flex h-28 items-end gap-1 overflow-hidden rounded-sm bg-muted/10 p-2">
+      <div className="flex h-28 items-end gap-1 overflow-hidden rounded-lg bg-muted/10 p-2">
         {buckets.map((bucket) => {
           const peakHeight = Math.max(2, (bucket.maxCpuPercent / maxCpuPercent) * 100);
           const averageHeight = Math.max(2, (bucket.avgCpuPercent / maxCpuPercent) * 100);
@@ -507,11 +507,11 @@ function ProcessResourceHistoryChart({
                       {gt`Average CPU ${{ average: formatCpuPercent(bucket.avgCpuPercent) }}%, peak CPU ${{ peak: formatCpuPercent(bucket.maxCpuPercent) }}%`}
                     </span>
                     <div
-                      className="absolute inset-x-0 bottom-0 rounded-t-sm bg-foreground/15 transition-colors"
+                      className="absolute inset-x-0 bottom-0 rounded-t-xs bg-foreground/15 transition-colors"
                       style={{ height: `${peakHeight}%` }}
                     />
                     <div
-                      className="absolute inset-x-0 bottom-0 rounded-t-sm bg-foreground/60 transition-colors"
+                      className="absolute inset-x-0 bottom-0 rounded-t-xs bg-foreground/60 transition-colors"
                       style={{ height: `${averageHeight}%` }}
                     />
                   </div>

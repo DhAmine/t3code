@@ -564,7 +564,7 @@ function MachinePicker(props: {
         {props.machines.map((machine) => (
           <label
             key={machine.environmentId}
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm"
+            className="flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2 text-sm"
           >
             <Radio value={machine.environmentId} />
             <EnvironmentMachineIcon
@@ -575,7 +575,7 @@ function MachinePicker(props: {
             <LinkMachineBadge machine={machine} />
           </label>
         ))}
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2 text-sm">
           <Radio value={ANOTHER_ADDRESS} />
           <span className="min-w-0 flex-1 font-medium">
             <T>Another address…</T>

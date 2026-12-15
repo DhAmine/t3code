@@ -64,7 +64,7 @@ export function PullRequestDiffUnavailableState({
         </Button>
       </div>
       <details className="w-full max-w-lg text-xs text-muted-foreground">
-        <summary className="mx-auto w-fit cursor-pointer rounded-sm -outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+        <summary className="mx-auto w-fit cursor-pointer rounded-xs -outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           <T>Technical details</T>
         </summary>
         <pre className="scrollbar-gutter-both mt-3 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-muted/40 p-3 text-left font-mono text-xs">

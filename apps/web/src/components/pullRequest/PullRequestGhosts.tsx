@@ -92,7 +92,7 @@ export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; cap
                 className={cn("h-2 opacity-70", LIST_META_WIDTHS[index % LIST_META_WIDTHS.length])}
               />
             </div>
-            <GhostBar className="h-4.5 w-16 rounded-md" />
+            <GhostBar className="h-4.5 w-16 rounded-xs" />
             <GhostBar className="h-2.5 w-6" />
           </div>
         ))}
@@ -218,7 +218,7 @@ export function PullRequestDetailGhost({
           </div>
         </div>
         <div className="mr-4 flex h-7 shrink-0 items-center justify-end gap-1">
-          {actions ?? <GhostBar className="h-6 w-16 rounded-md" />}
+          {actions ?? <GhostBar className="h-6 w-16 rounded-sm" />}
           <Button
             size="icon-xs"
             variant="ghost"
@@ -494,7 +494,7 @@ export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
       className="motion-safe:animate-skeleton space-y-1 p-1"
     >
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="flex h-7 items-center gap-2 rounded-md px-2">
+        <div key={index} className="flex h-7 items-center gap-2 rounded-sm px-2">
           <GhostBar className="size-4 rounded-full" />
           <GhostBar className={META_WIDTHS[index % META_WIDTHS.length]} />
         </div>

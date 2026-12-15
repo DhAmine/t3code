@@ -365,7 +365,7 @@ function CollapsedComment({
             {open ? resolveButton : null}
             <CollapsibleTrigger
               ref={statusTriggerRef}
-              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               {label}
               <ChevronDownIcon
@@ -1319,7 +1319,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
         ) : (
           <>
             {detail.commentsTruncated ? (
-              <p className="mb-2 rounded-md border border-warning/30 bg-warning-surface px-2 py-1.5 text-xs">
+              <p className="mb-2 rounded-lg border border-warning/30 bg-warning-surface px-2 py-1.5 text-xs">
                 {gt`${plural(
                   { count: commentCount },
                   {

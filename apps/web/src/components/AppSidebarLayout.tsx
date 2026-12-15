@@ -44,7 +44,12 @@ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
-import { isAppModalPage, isSettingsPage } from "./sidebar/mainAppLocation";
+import {
+  isAppModalPage,
+  isRailTabPage,
+  isSettingsPage,
+  useNavigateToMainApp,
+} from "./sidebar/mainAppLocation";
 import {
   SettingsNavProvider,
   useSettingsNav,
@@ -242,7 +247,10 @@ function registerThreadUndoCommands(
   router: AnyRouter,
   readSidebarVisible: () => boolean,
 ): () => void {
-  const threadSidebarShown = () => !isAppModalPage(router.state.location.pathname);
+  const threadSidebarShown = () => {
+    const pathname = router.state.location.pathname;
+    return !isAppModalPage(pathname) && !isRailTabPage(pathname);
+  };
   const unregister = registerCommands(
     {},
     {
@@ -325,15 +333,30 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
 function SidebarControl({
   showSidebar,
   onSettings,
+  onRailTab,
 }: {
   readonly showSidebar: boolean;
   readonly onSettings: boolean;
+  readonly onRailTab: boolean;
 }) {
   const gt = useGT();
+  const {
+    isMobile,
+    setOpen: setThreadSidebarOpen,
+    toggleSidebar: toggleThreadSidebarState,
+  } = useSidebar();
+  const navigateToMainApp = useNavigateToMainApp();
+  // Fork: rail tabs hide the thread sidebar on desktop, so the toggle leads back to the threads.
+  const railTabHidesThreads = onRailTab && !isMobile;
+  const toggleThreadSidebar = railTabHidesThreads
+    ? () => {
+        setThreadSidebarOpen(true);
+        void navigateToMainApp();
+      }
+    : toggleThreadSidebarState;
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar: toggleThreadSidebar } = useSidebar();
   const settingsNav = useSettingsNav();
   // Fork: on Settings the toggle drives the settings nav and leaves the thread sidebar as it was.
   const toggleSidebar = onSettings ? settingsNav.toggle : toggleThreadSidebar;
@@ -412,7 +435,7 @@ function SidebarControl({
             <SidebarTrigger
               className="pointer-events-auto"
               aria-label={gt`Toggle main sidebar`}
-              open={onSettings ? settingsNav.open : undefined}
+              open={onSettings ? settingsNav.open : railTabHidesThreads ? false : undefined}
               onToggle={toggleSidebar}
             />
           }
@@ -426,6 +449,18 @@ function SidebarControl({
       ) : null}
     </div>
   );
+}
+
+/** The mobile sheet stays: it is the only way to reach other pages below md. */
+function ThreadSidebarSlot({
+  hiddenOnDesktop,
+  children,
+}: {
+  readonly hiddenOnDesktop: boolean;
+  readonly children: ReactNode;
+}) {
+  const { isMobile } = useSidebar();
+  return hiddenOnDesktop && !isMobile ? null : children;
 }
 
 export function AppSidebarLayout({
@@ -453,6 +488,8 @@ export function AppSidebarLayout({
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
   // Fork: Settings is a page whose own navigation takes the thread sidebar's place.
   const onSettingsPage = isSettingsPage(renderedPathname);
+  // Fork: rail tabs (pull requests, issues, Jira) take the whole content area on desktop.
+  const onRailTab = isRailTabPage(renderedPathname);
   const threadSidebarShown = showSidebar && !onSettingsPage;
   const settingsNav = useSettingsNavState(onSettingsPage);
   const isMacosDesktop = isElectron && isMacPlatform(navigator.platform);
@@ -512,7 +549,7 @@ export function AppSidebarLayout({
           </>
         ) : null}
         {threadSidebarShown ? (
-          <>
+          <ThreadSidebarSlot hiddenOnDesktop={onRailTab}>
             <Sidebar
               side="left"
               collapsible="offcanvas"
@@ -535,13 +572,17 @@ export function AppSidebarLayout({
               <ThreadSidebar routeReveal={sidebarRouteReveal} />
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
-          </>
+          </ThreadSidebarSlot>
         ) : null}
         <SettingsNavProvider value={settingsNav}>
           {children}
           <BackgroundThreadAnnouncer />
           <RecentThreadSwitcher />
-          <SidebarControl showSidebar={showSidebar} onSettings={onSettingsPage} />
+          <SidebarControl
+            showSidebar={showSidebar}
+            onSettings={onSettingsPage}
+            onRailTab={onRailTab}
+          />
         </SettingsNavProvider>
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>

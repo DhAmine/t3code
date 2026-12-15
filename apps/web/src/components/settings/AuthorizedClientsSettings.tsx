@@ -375,7 +375,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                   onClick={(event) => event.currentTarget.select()}
                 />
                 {isRevealValueUrl && isRevealValueQrShareable ? (
-                  <div className="flex justify-center rounded-xl border border-border/60 bg-muted/30 p-4">
+                  <div className="flex justify-center rounded-lg border border-border/60 bg-muted/30 p-4">
                     <QRCodeSvg
                       value={revealValue}
                       size={132}
@@ -483,7 +483,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
             </Button>
           </div>
           {canRenderQrForSelection ? (
-            <div className="w-fit shrink-0 self-center rounded-xl bg-white p-3 sm:self-start">
+            <div className="w-fit shrink-0 self-center rounded-lg bg-white p-3 sm:self-start">
               <QRCodeSvg
                 value={qrPairingUrl}
                 size={168}
@@ -493,7 +493,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
               />
             </div>
           ) : (
-            <div className="flex size-[192px] shrink-0 items-center justify-center self-center rounded-xl border border-border/50 p-4 sm:self-start">
+            <div className="flex size-[192px] shrink-0 items-center justify-center self-center rounded-lg border border-border/50 p-4 sm:self-start">
               <p className="text-center text-2xs text-muted-foreground/70">
                 <T>
                   No QR for this endpoint. Another device scanning a loopback link would dial
@@ -576,7 +576,7 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
             />
             <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
             {clientSession.current ? (
-              <span className="text-3xs text-muted-foreground/80 rounded-md border border-border/50 bg-muted/50 px-1 py-0.5">
+              <span className="text-3xs text-muted-foreground/80 rounded-xs border border-border/50 bg-muted/50 px-1 py-0.5">
                 <T>This device</T>
               </span>
             ) : null}
@@ -1004,14 +1004,14 @@ export const AdvertisedEndpointListRow = memo(function AdvertisedEndpointListRow
             />
           ) : null}
           {!isAvailable ? (
-            <span className="inline-flex h-6 shrink-0 items-center rounded-md border border-border/70 px-1.5 text-3xs text-muted-foreground">
+            <span className="inline-flex h-6 shrink-0 items-center rounded-xs border border-border/70 px-1.5 text-3xs text-muted-foreground">
               <T>Setup required</T>
             </span>
           ) : null}
         </div>
         <div className="ml-auto flex min-h-7 shrink-0 items-center justify-end gap-2">
           {isDefault ? (
-            <span className="inline-flex h-6 items-center rounded-md border border-primary/30 bg-primary/10 px-1.5 text-3xs text-primary">
+            <span className="inline-flex h-6 items-center rounded-xs border border-primary/30 bg-primary/10 px-1.5 text-3xs text-primary">
               {gt({ context: "default endpoint badge" })`Default`}
             </span>
           ) : null}

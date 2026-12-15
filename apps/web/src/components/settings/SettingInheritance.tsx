@@ -386,7 +386,7 @@ export function SettingInheritance({
                   <li
                     key={layer.key}
                     className={cn(
-                      "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-2 py-1",
+                      "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-sm px-2 py-1",
                       layer.effective && "bg-foreground/[0.06]",
                     )}
                   >

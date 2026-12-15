@@ -4,6 +4,7 @@ import {
   ISSUE_CANDIDATES_QUERY_MAX_LENGTH,
   type EnvironmentId,
   type IssueInvolvement,
+  type IssueListSort,
   type IssueListState,
   type ProjectId,
 } from "@t3tools/contracts";
@@ -60,10 +61,14 @@ export function IssueFiltersMenu(props: {
   projects: ReadonlyArray<ProjectFaviconProject & { readonly id: ProjectId }>;
   hiddenProjects: ReadonlySet<string>;
   onHiddenProjects: (hidden: ReadonlyArray<readonly [EnvironmentId, ProjectId]>) => void;
+  sort: IssueListSort;
+  sortOptions: ReadonlyArray<PullRequestFilterOption<IssueListSort>>;
+  onSort: (sort: IssueListSort) => void;
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const count = [
+    props.sort !== "updated",
     props.state !== "open",
     props.involvement !== "all",
     props.hiddenProjects.size > 0,
@@ -74,18 +79,24 @@ export function IssueFiltersMenu(props: {
   const scopes = open ? props.scopes : [];
   return (
     <Menu onOpenChange={setOpen}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
+      {/* Fork: an icon button in the filter bar (Figma 92:81); a dot marks filters in use. */}
+      <MenuTrigger
+        aria-label={count > 0 ? gt`Filters (${{ count }} on)` : gt`Filters`}
+        render={<Button variant="ghost" size="icon-sm" className="relative" />}
+      >
+        <ListFilterIcon aria-hidden className="size-4" />
         {count > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {count}
-          </span>
+          <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
         ) : null}
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">
+        <PullRequestFilterRadioSubmenu
+          label={gt({ context: "verb, button that sorts a list" })`Sort`}
+          value={props.sort}
+          options={props.sortOptions}
+          onChange={props.onSort}
+        />
+        <MenuSeparator />
         <PullRequestFilterRadioSubmenu
           label={gt({ context: "issue state filter" })`State`}
           value={props.state}

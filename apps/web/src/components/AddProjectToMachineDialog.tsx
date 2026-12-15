@@ -478,7 +478,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                         : gt`No ignored files to copy.`}
                   </p>
                 ) : (
-                  <div className="max-h-52 overflow-y-auto rounded-md border">
+                  <div className="max-h-52 overflow-y-auto rounded-lg border">
                     {files.map((file) => (
                       <IgnoredFileRow
                         key={file.path}

@@ -407,7 +407,7 @@ export function DeviceStreamView(props: {
                   }}
                 >
                   {element.label ? (
-                    <span className="absolute -top-3.5 left-0 max-w-full truncate rounded-sm bg-info px-1 text-3xs leading-3.5 text-white">
+                    <span className="absolute -top-3.5 left-0 max-w-full truncate rounded-xs bg-info px-1 text-3xs leading-3.5 text-white">
                       {element.label}
                     </span>
                   ) : null}
@@ -447,7 +447,7 @@ export function DeviceStreamView(props: {
           />
         ) : null}
         {props.allowPhoneView && !props.renderControls && status === "streaming" ? (
-          <div className="absolute top-3 left-3 flex gap-1 rounded-lg border border-border/50 bg-background/90 p-1 shadow-sm">
+          <div className="absolute top-3 left-3 flex gap-1 rounded-md border border-border/50 bg-background/90 p-1 shadow-sm">
             <Button
               variant={showPhone ? "secondary" : "ghost"}
               size="xs"
@@ -470,7 +470,7 @@ export function DeviceStreamView(props: {
         ) : null}
         {status === "streaming" && !inputState.connected ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-2">
-            <span className="rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground">
+            <span className="rounded-xs bg-background/85 px-2 py-1 text-xs text-muted-foreground">
               {inputState.detail
                 ? gt`Input disconnected (${{ detail: inputState.detail }}), reconnecting…`
                 : gt`Input disconnected, reconnecting…`}
@@ -480,7 +480,7 @@ export function DeviceStreamView(props: {
         {retainingCanvasFrame ? (
           // Shown only once the device has been silent for two seconds.
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-2 transition-opacity delay-2000 duration-0 starting:opacity-0">
-            <span className="rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground">
+            <span className="rounded-xs bg-background/85 px-2 py-1 text-xs text-muted-foreground">
               <T>Waiting for device video…</T>
             </span>
           </div>

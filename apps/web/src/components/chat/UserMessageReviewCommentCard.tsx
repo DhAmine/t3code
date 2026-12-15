@@ -92,7 +92,7 @@ export default function UserMessageReviewCommentCard({
         </DiffWorkerPoolProvider>
       )}
       {renderablePatch?.kind === "raw" && (
-        <pre className="overflow-x-auto rounded-md bg-muted/40 p-2 text-xs">
+        <pre className="overflow-x-auto rounded-xs bg-muted/40 p-2 text-xs">
           {renderablePatch.text}
         </pre>
       )}

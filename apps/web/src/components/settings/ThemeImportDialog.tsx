@@ -123,7 +123,7 @@ function ThemeJsonEditor({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-input bg-background shadow-xs/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-inset focus-within:ring-ring/24">
+    <div className="relative overflow-hidden rounded-lg border border-input bg-background shadow-xs/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-inset focus-within:ring-ring/24">
       {isPlainText ? null : (
         <pre
           ref={highlightRef}
@@ -525,7 +525,7 @@ function ThemeImportBody({
         if (conflicts) {
           return (
             <div className="space-y-3">
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+              <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
                 <p className="text-sm font-medium">
                   <T>Already installed</T>
                 </p>
@@ -554,7 +554,7 @@ function ThemeImportBody({
           <div className="space-y-4">
             <div
               className={cn(
-                "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed px-3 py-3 transition-colors",
+                "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-3 transition-colors",
                 isDropTarget ? "border-ring bg-accent/20" : "border-border/80 bg-muted/20",
               )}
               {...dropHandlers}

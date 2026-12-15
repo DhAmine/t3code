@@ -35,7 +35,7 @@ const MarkdownLinkFavicon = memo(function MarkdownLinkFavicon({ host }: { host: 
           alt=""
           loading="lazy"
           draggable={false}
-          className={cn(MARKDOWN_LINK_FAVICON_CLASS_NAME, "rounded-sm")}
+          className={cn(MARKDOWN_LINK_FAVICON_CLASS_NAME, "rounded-xs")}
           onError={() => {
             failedFaviconHosts.add(host);
             setFailedHost(host);

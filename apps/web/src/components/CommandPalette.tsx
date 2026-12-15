@@ -2035,7 +2035,7 @@ function OpenCommandPaletteDialog(props: {
       value: "action:issues",
       searchTerms: ["issues", "issue", "bugs", "tracker", "github", "triage"],
       title: gt`Open issues`,
-      icon: <IssueGlyph.issue className={ITEM_ICON_CLASS} />,
+      icon: <IssueGlyph.page className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/issues", search: readIssueListPreferences() });
       },

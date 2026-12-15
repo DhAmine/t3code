@@ -328,7 +328,7 @@ export function CaptureShortcutConfig({
               ? gt`Paste this inside ${{ block: "binds { … }" }} in your Niri config, then save. Change the keys if needed.`
               : gt`Add this binding to your Hyprland config, then save. Change the keys if needed.`}
           </p>
-          <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-muted/50 p-3">
+          <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-muted/50 p-3">
             {state.shortcutBinding}
           </pre>
           <Button

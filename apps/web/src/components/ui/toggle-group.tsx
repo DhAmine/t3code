@@ -30,7 +30,7 @@ function ToggleGroup({
           ? "*:pointer-coarse:after:min-w-auto"
           : "*:pointer-coarse:after:min-h-auto",
         variant === "segmented"
-          ? "gap-0.5 rounded-lg bg-input/40 p-0.5 dark:border dark:border-input dark:bg-secondary"
+          ? "gap-0.5 rounded-[calc(var(--radius-sm)+--spacing(0.5))] bg-input/40 p-0.5 *:data-[slot=toggle]:rounded-sm *:data-[slot=toggle]:before:rounded-[calc(var(--radius-sm)-1px)] dark:bg-secondary dark:inset-ring dark:inset-ring-input"
           : variant === "default"
             ? "gap-0.5"
             : orientation === "horizontal"

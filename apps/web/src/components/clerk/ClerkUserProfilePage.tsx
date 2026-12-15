@@ -77,7 +77,7 @@ export function ClerkUserProfileRow({
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted/32 text-muted-foreground"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/32 text-muted-foreground"
         >
           {icon}
         </div>

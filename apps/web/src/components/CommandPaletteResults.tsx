@@ -178,8 +178,8 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
         onScroll={updateScrollFade}
         onReady={updateScrollFade}
         // Legend counts style padding (not class padding) in its size, end state and row positions.
-        style={{ paddingTop: 8, paddingBottom: 8 }}
-        contentContainerClassName="px-2"
+        style={{ paddingTop: 4, paddingBottom: 4 }}
+        contentContainerClassName="px-3"
         className={cn(
           "min-h-0 scroll-py-6 overflow-x-hidden overscroll-y-contain [&::-webkit-scrollbar-track]:my-2",
           getVirtualizedScrollFadeClassName(scrollFade),
@@ -259,7 +259,7 @@ function DisabledCommandPaletteResultRow(props: {
   item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
 }) {
   return (
-    <div className="flex min-h-8 select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base opacity-64 sm:min-h-7 sm:text-sm">
+    <div className="flex min-h-8 select-none items-center gap-2 rounded-md px-3 py-1.5 text-base opacity-64 sm:min-h-7 sm:text-sm">
       <CommandPaletteResultContent item={props.item} />
       {props.item.titleTrailingContent}
     </div>

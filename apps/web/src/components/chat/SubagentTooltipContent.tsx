@@ -166,7 +166,7 @@ export function SubagentTooltipContent(props: {
       <div className="flex min-w-0 items-center justify-between gap-4">
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-sm font-medium capitalize",
+            "inline-flex items-center gap-1 rounded-xs font-medium capitalize",
             working
               ? "text-info"
               : failed

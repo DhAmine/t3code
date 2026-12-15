@@ -525,7 +525,7 @@ function ExpiryLabel({ expiresAt }: { readonly expiresAt: string }) {
 }
 
 const BUBBLE =
-  "flex min-w-0 max-w-[80%] flex-col gap-2 rounded-2xl p-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]";
+  "flex min-w-0 max-w-[80%] flex-col gap-2 rounded-lg p-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]";
 
 const openInNewTab = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 /** Guests have no image viewer; the browser shows the picture in its own tab. */
@@ -698,7 +698,7 @@ function GuestComposer({
   };
   return (
     <form
-      className="flex flex-col gap-2 rounded-3xl border border-border bg-card px-4 pt-3 pb-2.5 shadow-composer dark:shadow-composer-dark"
+      className="flex flex-col gap-2 rounded-xl border border-border bg-card px-4 pt-3 pb-2.5 shadow-composer dark:shadow-composer-dark"
       onSubmit={(event) => {
         event.preventDefault();
         void send();
@@ -717,7 +717,7 @@ function GuestComposer({
           {files.map((staged) => (
             <li
               key={staged.key}
-              className="flex h-14 min-w-0 items-center gap-2 overflow-hidden rounded-lg border border-border/80 bg-background/70 pe-1"
+              className="flex h-14 min-w-0 items-center gap-2 overflow-hidden rounded-md border border-border/80 bg-background/70 pe-1"
             >
               {staged.file.type.startsWith("image/") ? (
                 <span className="size-14 shrink-0">

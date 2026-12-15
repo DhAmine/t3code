@@ -411,7 +411,7 @@ export function AddEnvironmentDialog({
         {input.icon ? (
           <span
             className={cn(
-              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border",
+              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xs border",
               selected
                 ? "border-primary/30 bg-primary/10 text-primary"
                 : "border-border/70 bg-background text-muted-foreground group-hover:text-foreground",
@@ -504,7 +504,7 @@ export function AddEnvironmentDialog({
   const renderRemoteModeBody = () => (
     <div className="space-y-4">
       {relayRouteOffer !== null ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
           <p className="text-xs text-muted-foreground">
             <T>This machine is on your T3 Connect account. Use it as a fallback route.</T>
           </p>

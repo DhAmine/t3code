@@ -198,7 +198,7 @@ function SettingsBrand() {
     <div className="-ms-(--workspace-gutter-start) hidden w-64 shrink-0 justify-center pe-3.5 md:flex">
       <Link
         aria-label={gt`T3 Code home`}
-        className="flex h-7 items-center rounded-md px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset [-webkit-app-region:no-drag]"
+        className="flex h-7 items-center rounded-sm px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset [-webkit-app-region:no-drag]"
         to="/"
       >
         <BrandMark className="size-5 shrink-0" />

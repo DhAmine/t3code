@@ -55,7 +55,7 @@ export function ToolApproval({
       role="group"
       {...groupProps}
       className={cn(
-        "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-popover text-popover-foreground",
+        "flex min-w-0 flex-col overflow-hidden rounded-xl border border-foreground/10 bg-popover text-popover-foreground",
         className,
       )}
     >
@@ -103,7 +103,7 @@ export function ToolApproval({
             <div
               id={detailsId}
               data-tool-approval-details=""
-              className="flex min-w-0 flex-col gap-2 rounded-2xl border border-foreground/8 bg-background px-3.5 py-3"
+              className="flex min-w-0 flex-col gap-2 rounded-sm border border-foreground/8 bg-background px-3.5 py-3"
             >
               {detailRows.length > 0 ? (
                 <dl className="flex min-w-0 flex-col gap-2 text-xs">

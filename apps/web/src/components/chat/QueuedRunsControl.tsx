@@ -350,7 +350,7 @@ export function QueuedRunsControl({
               aria-setsize={items.length}
               aria-current={isEditing ? "true" : undefined}
               className={cn(
-                "group/queued flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg ps-1.5 pe-0.5 text-ui",
+                "group/queued flex min-h-7 w-full min-w-0 items-center gap-2 rounded-sm ps-1.5 pe-0.5 text-ui",
                 isEditing ? "bg-foreground/4 text-foreground" : "text-foreground",
               )}
             >
@@ -624,7 +624,7 @@ function QueuedTrayRow(props: {
               type="button"
               aria-label={gt`Preview ${{ name: thumbnail.name }}`}
               disabled={!thumbnail.previewUrl}
-              className="size-5 overflow-hidden rounded-sm border border-border/70 bg-background enabled:cursor-zoom-in"
+              className="size-5 overflow-hidden rounded-xs border border-border/70 bg-background enabled:cursor-zoom-in"
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => {
                 const preview = buildExpandedImagePreview(props.thumbnails, thumbnail.id);

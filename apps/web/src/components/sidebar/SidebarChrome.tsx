@@ -34,7 +34,6 @@ import {
   useSidebarMobile,
 } from "../ui/sidebar";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
-import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
@@ -44,7 +43,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { JiraBoardSidebarItem } from "~/fork/jira-board/JiraBoardSidebarItem";
+import { useOpenIssues } from "~/fork/issues/IssueSourceSwitch";
 import { BrandMark } from "~/fork/shell/BrandMark";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
@@ -114,13 +113,20 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
  * Fork: the concave corner where the sidebar panel meets the toolbar-coloured rail and brand
  * bar (Figma "rounded navigation junction"). Desktop only: the mobile sheet has no rail.
  */
-function SidebarJunction({ edge }: { edge: "top" | "bottom" }) {
+export function SidebarJunction({
+  edge,
+  className,
+}: {
+  edge: "top" | "bottom";
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
       className={cn(
         "pointer-events-none absolute left-0 z-10 hidden size-3.5 md:block",
         edge === "top" ? "top-full" : "bottom-0",
+        className,
       )}
       style={{
         background: `radial-gradient(circle at 100% ${edge === "top" ? "100%" : "0"}, transparent 14px, var(--toolbar-background) 14.5px)`,
@@ -197,7 +203,7 @@ function SidebarBrand() {
     <Link
       aria-label={gt`T3 Code home`}
       // Fork: the logo mark sits 7px left of the sidebar's centre (Figma 124:365).
-      className="absolute top-1/2 left-1/2 z-10 -ml-1.75 hidden h-7 shrink-0 -translate-1/2 items-center justify-center rounded-md px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex"
+      className="absolute top-1/2 left-1/2 z-10 -ml-1.75 hidden h-7 shrink-0 -translate-1/2 items-center justify-center rounded-sm px-1 text-foreground outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex"
       to="/"
     >
       <BrandMark className="size-5 shrink-0" />
@@ -230,6 +236,7 @@ function SidebarUtilityItem({
 
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
+  const openIssues = useOpenIssues();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebarMobile();
@@ -254,7 +261,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
   const handleIssuesClick = () => {
     closeMobileSidebar();
-    void navigate({ to: "/issues", search: readIssueListPreferences() });
+    void openIssues();
   };
   const handleSettingsClick = () => {
     closeMobileSidebar();
@@ -312,13 +319,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           {issuesSupported && !hiddenEntries.includes("issues") ? (
             <SidebarUtilityItem
-              icon={<IssueGlyph.issue />}
+              icon={<IssueGlyph.page />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
               onClick={handleIssuesClick}
             />
           ) : null}
-          {/* Fork: Jira board. */}
-          {issuesSupported && !hiddenEntries.includes("issues") ? <JiraBoardSidebarItem /> : null}
           {!hiddenEntries.includes("usage") ? (
             <SidebarUtilityItem
               icon={<ChartNoAxesColumnIcon />}

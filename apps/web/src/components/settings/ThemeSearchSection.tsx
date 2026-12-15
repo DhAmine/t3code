@@ -61,7 +61,7 @@ function ThemeExtensionIcon({ extension }: { extension: OpenVsxThemeExtension })
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
+    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
       {extension.iconUrl && !failed ? (
         <img
           alt=""
@@ -426,7 +426,7 @@ export function ThemeSearchSection({
 
       {results ? (
         results.length === 0 ? (
-          <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed text-center">
+          <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed text-center">
             <p className="text-sm font-medium">
               <T>No supported open-source themes found</T>
             </p>

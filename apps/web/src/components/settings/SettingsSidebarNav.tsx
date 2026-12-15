@@ -134,7 +134,7 @@ const SETTINGS_DETAIL_PAGE_PARENTS: Readonly<Record<string, SettingsPath>> = {
 
 // Figma 124:744: 28px rows, 13px medium labels; the current section takes the secondary fill.
 const SETTINGS_NAV_ITEM_CLASS =
-  "flex h-7 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-lg px-2.5 text-start text-ui font-medium text-sidebar-muted-foreground/80 outline-hidden ring-ring hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset data-[active=true]:bg-secondary data-[active=true]:text-sidebar-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-(--sidebar-icon-color) hover:[&>svg]:text-sidebar-foreground data-[active=true]:[&>svg]:text-sidebar-foreground";
+  "flex h-7 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-sm px-2.5 text-start text-ui font-medium text-sidebar-muted-foreground/80 outline-hidden ring-ring hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset data-[active=true]:bg-secondary data-[active=true]:text-sidebar-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-(--sidebar-icon-color) hover:[&>svg]:text-sidebar-foreground data-[active=true]:[&>svg]:text-sidebar-foreground";
 
 function scrollResultIntoView(row: HTMLElement | null) {
   row?.scrollIntoView({ block: "nearest" });
@@ -349,7 +349,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
           <div className="flex flex-col gap-2">
             <div
               className={cn(
-                "flex h-8 items-center gap-2 rounded-lg border border-input bg-secondary px-2 text-ui font-medium text-sidebar-muted-foreground",
+                "flex h-8 items-center gap-2 rounded-md border border-input bg-secondary px-2 text-ui font-medium text-sidebar-muted-foreground",
                 !compactSearchOpen && "max-md:hidden",
               )}
             >

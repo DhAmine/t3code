@@ -20,20 +20,19 @@ import type {
   IssueListSort,
   IssueListState,
   IssueTrackerKind,
-  IssueTrackerSummary,
   ProjectId,
 } from "@t3tools/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
-  ArrowDownUpIcon,
   AtSignIcon,
   CalendarArrowDownIcon,
   CircleCheckIcon,
   ClockIcon,
+  ChevronsUpDownIcon,
   LayersIcon,
   PenLineIcon,
-  Plug2Icon,
   RefreshCwIcon,
+  SettingsIcon,
   TriangleAlertIcon,
   UserCheckIcon,
   UsersIcon,
@@ -71,25 +70,24 @@ import { IssueGlyph, issueTrackerPresentation } from "~/components/issue/issuePr
 import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDetailPanel";
 import { PullRequestMarkdownPanelContext } from "~/components/pullRequest/PullRequestMarkdown";
 import {
-  PullRequestFilterOptionIcon,
   pullRequestProjectKey,
   PullRequestSearchInput,
   type PullRequestFilterOption,
 } from "~/components/pullRequest/PullRequestListFilters";
-import { type MessageResolver, type Unresolved } from "~/i18n/messages";
+import { type Unresolved } from "~/i18n/messages";
 import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
 import { IssueFiltersMenu } from "./IssueListFilterPickers";
 import { issueFilterProjects, issueListTargets, issueProjectKeys } from "./issuesSearch.logic";
-import { ISSUE_SAVED_VIEWS } from "./issueSavedViews";
-import { SavedViewsMenu } from "~/components/SavedViewsMenu";
-import { PullRequestCompactFilterMenu } from "../pullRequest/PullRequestCompactFilterMenu";
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
-import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
+import { IssueSourceSwitch, trackerInIssueSource } from "~/fork/issues/IssueSourceSwitch";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
+import { Separator } from "~/components/ui/separator";
+import { Switch } from "~/components/ui/switch";
+import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { Alert, AlertAction, AlertDescription } from "~/components/ui/alert";
 import { cn } from "~/lib/utils";
 import {
@@ -131,6 +129,8 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
 
 export interface IssuesSearch extends IssueListPreferences {
+  /** Fork: which source switch segment is shown; absent is GitHub. Jira lives at /jira. */
+  readonly source?: "linear" | undefined;
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
   readonly selectedProjectId?: ProjectId | undefined;
   /** Part of the panel tab's identity, so a link reopens the tab a row press opened. */
@@ -179,58 +179,11 @@ function getShortcutContext() {
   };
 }
 
-/** Fork: trackers that have a page of their own, so the Issues page leaves them out. */
-const ISSUES_PAGE_HIDDEN_TRACKERS: ReadonlySet<string> = new Set(["jira"]);
-
-function hasIssuesPageHiddenTracker(page: {
-  readonly answer: { readonly trackers: ReadonlyArray<{ readonly tracker: string }> };
-}): boolean {
-  return page.answer.trackers.some((tracker) => ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker));
-}
-
-function hostOptionsFor(
-  trackers: ReadonlyArray<IssueTrackerSummary>,
-  chosen: string | undefined,
-  resolve: MessageResolver,
-) {
-  const hosts = new Map<string, IssueTrackerSummary>();
-  const ordered = [...trackers].sort((a, b) =>
-    issueTrackerKey(a).localeCompare(issueTrackerKey(b)),
-  );
-  for (const tracker of ordered) {
-    const existing = hosts.get(tracker.host);
-    if (existing === undefined || (!existing.configured && tracker.configured))
-      hosts.set(tracker.host, tracker);
-  }
-  return [
-    { value: "", label: resolve(msg({ context: "issue filter" })`All`), Icon: Plug2Icon },
-    // A remembered host no project is on any more stays listed, so the filter can be taken off.
-    ...(chosen !== undefined && !hosts.has(chosen)
-      ? [{ value: chosen, label: chosen, Icon: Plug2Icon }]
-      : []),
-    ...[...hosts.values()].map((tracker) => ({
-      value: tracker.host,
-      label:
-        hosts.size > 1 && issueTrackerPresentation(tracker.tracker).providerName === tracker.host
-          ? tracker.host
-          : `${issueTrackerPresentation(tracker.tracker).providerName} (${tracker.host})`,
-      Icon: issueTrackerPresentation(tracker.tracker).Icon,
-      ...(tracker.configured
-        ? {}
-        : {
-            unavailable:
-              tracker.detail === null
-                ? resolve(msg("Unavailable"))
-                : issueTrackerDetailText(tracker.detail, resolve),
-          }),
-    })),
-  ];
-}
-
 export function IssuesPage() {
   const gt = useGT();
   const resolve = useMessages();
   const navigate = useNavigate({ from: "/issues" });
+  const navigateTo = useNavigate();
   const search = useSearch({ from: "/_chat/issues" });
   const { environments } = useEnvironments();
   const projects = useProjects();
@@ -254,7 +207,6 @@ export function IssuesPage() {
     state: search.status,
     involvement: search.who,
     limit: PAGE_SIZE,
-    ...(search.host ? { host: search.host } : {}),
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
     ...(search.label?.length ? { labels: search.label } : {}),
     ...(search.assignee ? { assignee: search.assignee } : {}),
@@ -332,12 +284,13 @@ export function IssuesPage() {
 
   // Rows grouped per tracker account, so a tracker that cannot be read says so where its rows
   // would be, and each tracker's rows carry on from their own cursors.
-  // The server names every tracker so the menu can switch hosts, but reads only the chosen one.
-  const chosenHost = search.host?.toLowerCase();
   // A server older than `excludeProjectIds` still answers for hidden projects.
-  // Fork: Jira has its own page (the Jira board), so its issues and tracker are left out here.
+  // Fork: the source switch shows one source's trackers; Jira has its own page (the Jira board).
+  const source = search.source ?? "github";
+  const inSource = (tracker: string) => trackerInIssueSource(tracker, source);
   const shown =
-    chosenHost || hiddenProjects.size > 0 || [...held.values()].some(hasIssuesPageHiddenTracker)
+    hiddenProjects.size > 0 ||
+    [...held.values()].some((page) => page.answer.trackers.some((t) => !inSource(t.tracker)))
       ? new Map(
           [...held].map(([environmentId, page]) => [
             environmentId,
@@ -345,7 +298,7 @@ export function IssuesPage() {
               ...page,
               entries: page.entries.filter(
                 (entry) =>
-                  !ISSUES_PAGE_HIDDEN_TRACKERS.has(entry.tracker) &&
+                  inSource(entry.tracker) &&
                   !hiddenProjects.has(
                     pullRequestProjectKey({ environmentId, id: entry.projectId }),
                   ),
@@ -360,38 +313,28 @@ export function IssuesPage() {
                 ...page.answer,
                 scopes: page.answer.scopes?.filter(
                   (scope) =>
-                    !ISSUES_PAGE_HIDDEN_TRACKERS.has(scope.tracker) &&
+                    inSource(scope.tracker) &&
                     !hiddenProjects.has(
                       pullRequestProjectKey({ environmentId, id: scope.projectId }),
                     ),
                 ),
-                trackers: page.answer.trackers.filter(
-                  (tracker) =>
-                    !ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker) &&
-                    (!chosenHost || tracker.host.toLowerCase() === chosenHost),
-                ),
+                trackers: page.answer.trackers.filter((tracker) => inSource(tracker.tracker)),
               },
             },
           ]),
         )
       : held;
   const groups = groupIssues(shown, debouncedQuery, projects, search.order ?? "updated");
+  const issueCount = groups.reduce((total, group) => total + group.rows.length, 0);
   const filterScopes = issueFilterScopes(
     shown,
     projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project))),
   );
 
-  const hostOptions = hostOptionsFor(
-    [...held.values()]
-      .flatMap((page) => page.answer.trackers)
-      .filter((tracker) => !ISSUES_PAGE_HIDDEN_TRACKERS.has(tracker.tracker)),
-    search.host,
-    resolve,
-  );
-
   const updateSearch = (patch: { [Key in keyof IssuesSearch]?: IssuesSearch[Key] | undefined }) => {
     const merged = { ...search, ...patch };
     const next: IssuesSearch = {
+      ...(merged.source ? { source: merged.source } : {}),
       who: merged.who ?? search.who,
       status: merged.status ?? search.status,
       ...(merged.hideProjects?.length ? { hideProjects: merged.hideProjects } : {}),
@@ -626,7 +569,7 @@ export function IssuesPage() {
   ) : everyProjectHidden ? (
     <Empty>
       <EmptyMedia variant="icon">
-        <IssueGlyph.issue />
+        <IssueGlyph.page />
       </EmptyMedia>
       <EmptyHeader>
         <EmptyTitle>
@@ -642,7 +585,7 @@ export function IssuesPage() {
   ) : groups.length === 0 ? (
     <Empty>
       <EmptyMedia variant="icon">
-        <IssueGlyph.issue />
+        <IssueGlyph.page />
       </EmptyMedia>
       <EmptyHeader>
         <EmptyTitle>
@@ -656,7 +599,7 @@ export function IssuesPage() {
   ) : (
     <div className="flex flex-col">
       {list.error ? (
-        <Alert variant="error" size="compact" className="mb-2.5">
+        <Alert variant="error" size="compact" className="mx-5 my-2.5">
           <TriangleAlertIcon aria-hidden />
           <AlertDescription>
             <span>
@@ -821,11 +764,37 @@ export function IssuesPage() {
                 </h1>
               </WorkspaceBreadcrumbItem>
             </WorkspaceBreadcrumb>
+            <div className="ml-2 flex items-center gap-3 [-webkit-app-region:no-drag]">
+              <IssueSourceSwitch value={source} />
+              <IssueProjectPicker
+                source={source}
+                projects={filterProjects}
+                hiddenProjects={hiddenProjects}
+                onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+              />
+            </div>
             <div className="min-w-0 flex-1" />
             <div
-              className="flex items-center gap-1 [-webkit-app-region:no-drag]"
+              className="flex items-center gap-1.5 [-webkit-app-region:no-drag]"
               data-workspace-titlebar-controls
             >
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={gt`Refresh issues`}
+                onClick={list.refresh}
+                disabled={list.isPending}
+              >
+                <RefreshIcon size="md" refreshing={list.isPending} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={gt`Issue tracker settings`}
+                onClick={() => void navigateTo({ to: "/settings/source-control" })}
+              >
+                <SettingsIcon aria-hidden />
+              </Button>
               <PanelLayoutControls
                 showTerminalControl={false}
                 showThreadPanelControl={false}
@@ -846,87 +815,81 @@ export function IssuesPage() {
             </div>
           </WorkspacePageHeader>
 
-          <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-            <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="min-w-0 basis-full @lg/issue-list:min-w-48 @lg/issue-list:basis-0 @lg/issue-list:flex-1">
-                  <PullRequestSearchInput
-                    value={search.q ?? ""}
-                    label={gt`Search issues`}
-                    placeholder={gt`Search issues`}
-                    busy={
-                      (search.q ?? "") !== debouncedQuery ||
-                      (debouncedQuery.length > 0 && list.isPending)
-                    }
-                    onChange={(q) => updateSearch({ q: q || undefined })}
-                    onSubmit={(q) => updateSearch({ q: q || undefined })}
-                  />
-                </div>
-                <PullRequestCompactFilterMenu
-                  label={gt`Sort issues`}
-                  triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
-                  triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
-                  outlined
-                  value={search.order ?? "updated"}
-                  options={resolveFilterOptions(SORT_OPTIONS, resolve)}
-                  onChange={(order) =>
-                    updateSearch({ order: order === "created" ? "created" : undefined })
-                  }
-                />
-                <IssueFiltersMenu
-                  state={search.status}
-                  stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-                  onState={(status) => updateSearch({ status })}
-                  involvement={search.who}
-                  involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-                  onInvolvement={(who) => updateSearch({ who })}
-                  scopes={filterScopes}
-                  labels={search.label ?? []}
-                  onLabels={(label) => updateSearch({ label })}
-                  assignee={search.assignee}
-                  onAssignee={(assignee) => updateSearch({ assignee })}
-                  projects={filterProjects}
-                  hiddenProjects={hiddenProjects}
-                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
-                />
-                <SavedViewsMenu
-                  kind={ISSUE_SAVED_VIEWS}
-                  preferences={search}
-                  onApply={(view) =>
-                    // Explicit clears replace the old list scope; the selected issue stays open.
-                    updateSearch({
-                      who: view.who,
-                      status: view.status,
-                      hideProjects: view.hideProjects,
-                      host: view.host,
-                      q: view.q,
-                      label: view.label,
-                      assignee: view.assignee,
-                      order: view.order,
-                    })
-                  }
-                />
-                {hostOptions.length > 1 ? (
-                  <FilterMenu
-                    label={gt`Filter by tracker`}
-                    value={search.host ?? ""}
-                    options={hostOptions}
-                    onChange={(host) => updateSearch({ host: host || undefined })}
-                  />
-                ) : null}
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={gt`Refresh issues`}
-                  onClick={list.refresh}
-                  disabled={list.isPending}
-                >
-                  <RefreshIcon size="md" refreshing={list.isPending} />
-                </Button>
-              </div>
-              {listBody}
-            </WorkspacePageContainer>
+          {/* Fork: the filter bar the Jira board has (Figma 92:81); the rest sit in its filter menu. */}
+          <div className="flex shrink-0 items-center gap-2.5 overflow-x-auto border-b border-input px-5 py-2">
+            <ToggleGroup
+              aria-label={gt`Whose issues`}
+              variant="default"
+              value={search.who === "assigned" ? ["assigned"] : search.who === "all" ? ["all"] : []}
+              onValueChange={(value) => {
+                const who = value[0];
+                if (who === "assigned" || who === "all") updateSearch({ who });
+              }}
+            >
+              <Toggle value="assigned" variant="segmented" size="segmented">
+                <SegmentLabel>{resolve(msg("Assigned to me"))}</SegmentLabel>
+              </Toggle>
+              <Toggle value="all" variant="segmented" size="segmented">
+                <SegmentLabel>{resolve(msg({ context: "issue filter" })`Everyone`)}</SegmentLabel>
+              </Toggle>
+            </ToggleGroup>
+            <Separator orientation="vertical" className="h-4.5 self-center" />
+            <label className="flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-2xs-relaxed font-medium text-muted-foreground">
+              <Switch
+                checked={search.status === "open"}
+                onCheckedChange={(checked) => updateSearch({ status: checked ? "open" : "all" })}
+              />
+              <T>Open only</T>
+            </label>
+            <div className="min-w-0 flex-1" />
+            {list.isPending && issueCount === 0 ? null : (
+              <span className="shrink-0 text-2xs leading-2xs-relaxed text-muted-foreground tabular-nums">
+                {gt`${plural(
+                  { count: issueCount },
+                  {
+                    one: part`${{ count: issueCount }} issue`,
+                    other: part`${{ count: issueCount }} issues`,
+                  },
+                )}`}
+              </span>
+            )}
+            <IssueFiltersMenu
+              sort={search.order ?? "updated"}
+              sortOptions={resolveFilterOptions(SORT_OPTIONS, resolve)}
+              onSort={(order) =>
+                updateSearch({ order: order === "created" ? "created" : undefined })
+              }
+              state={search.status}
+              stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
+              onState={(status) => updateSearch({ status })}
+              involvement={search.who}
+              involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+              onInvolvement={(who) => updateSearch({ who })}
+              scopes={filterScopes}
+              labels={search.label ?? []}
+              onLabels={(label) => updateSearch({ label })}
+              assignee={search.assignee}
+              onAssignee={(assignee) => updateSearch({ assignee })}
+              projects={filterProjects}
+              hiddenProjects={hiddenProjects}
+              onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+            />
+            <div className="flex w-70 min-w-40 shrink">
+              <PullRequestSearchInput
+                value={search.q ?? ""}
+                label={gt`Search issues`}
+                placeholder={gt`Search issues`}
+                busy={
+                  (search.q ?? "") !== debouncedQuery ||
+                  (debouncedQuery.length > 0 && list.isPending)
+                }
+                onChange={(q) => updateSearch({ q: q || undefined })}
+                onSubmit={(q) => updateSearch({ q: q || undefined })}
+              />
+            </div>
           </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto">{listBody}</div>
         </div>
 
         {presence.present &&
@@ -1045,37 +1008,61 @@ export function IssuesPage() {
   );
 }
 
-function FilterMenu<Value extends string>({
-  label,
-  value,
-  options,
-  onChange,
+/** The segmented size asks for 11px text, but the toggle's desktop text size outranks it. */
+function SegmentLabel({ children }: { children: React.ReactNode }) {
+  return <span className="text-2xs leading-2xs-relaxed">{children}</span>;
+}
+
+/**
+ * Fork: the header's repository picker (Figma 156:16935). Showing one project hides the rest;
+ * the filter menu still picks any set of projects.
+ */
+function IssueProjectPicker({
+  source,
+  projects,
+  hiddenProjects,
+  onHiddenProjects,
 }: {
-  label: string;
-  value: Value;
-  options: ReadonlyArray<PullRequestFilterOption<Value>>;
-  onChange: (value: Value) => void;
+  source: "github" | "linear";
+  projects: ReturnType<typeof issueFilterProjects>;
+  hiddenProjects: ReadonlySet<string>;
+  onHiddenProjects: (hideProjects: IssuesSearch["hideProjects"]) => void;
 }) {
-  const current = options.find((option) => option.value === value) ?? options[0];
-  if (!current) return null;
+  const gt = useGT();
+  const { Icon } = issueTrackerPresentation(source);
+  if (projects.length < 2) return null;
+  const shown = projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project)));
+  const only = shown.length === 1 ? shown[0] : undefined;
+  const allLabel = source === "linear" ? gt`All projects` : gt`All repositories`;
+  const label = only ? only.title : shown.length === projects.length ? allLabel : gt`Some projects`;
   return (
     <Menu>
-      <MenuTrigger aria-label={`${label}: ${current.label}`} render={<Button variant="outline" />}>
-        <PullRequestFilterOptionIcon option={current} />
-        <span className="truncate">{current.label}</span>
+      <MenuTrigger aria-label={label} render={<Button variant="outline" />}>
+        <Icon aria-hidden />
+        <span className="max-w-48 truncate font-normal">{label}</span>
+        <ChevronsUpDownIcon aria-hidden />
       </MenuTrigger>
       <MenuPopup align="start">
-        <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>
-          {options.map((option) => (
+        <MenuRadioGroup
+          value={only ? pullRequestProjectKey(only) : ""}
+          onValueChange={(next) => {
+            const key = next as string;
+            onHiddenProjects(
+              key === ""
+                ? undefined
+                : projects
+                    .filter((project) => pullRequestProjectKey(project) !== key)
+                    .map((project) => [project.environmentId, project.id] as const),
+            );
+          }}
+        >
+          <MenuRadioItem value="">{allLabel}</MenuRadioItem>
+          {projects.map((project) => (
             <MenuRadioItem
-              key={option.value}
-              value={option.value}
-              disabled={option.unavailable !== undefined}
+              key={pullRequestProjectKey(project)}
+              value={pullRequestProjectKey(project)}
             >
-              <span className="flex min-w-0 items-center gap-2">
-                <PullRequestFilterOptionIcon option={option} />
-                <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              </span>
+              {project.title}
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>

@@ -1071,7 +1071,7 @@ function FleetCanvas({
       {/* Below the canvas, not over it: nothing on the map can end up under the controls. */}
       <div className="flex items-center justify-between gap-3 bg-background/50 px-3 py-1">
         <FleetLegend twoWay={fleetTwoWayLinks(graph).size > 0} />
-        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border/60 bg-popover/90 p-0.5 shadow-xs/5">
+        <div className="flex shrink-0 items-center gap-1 rounded-md border border-border/60 bg-popover/90 p-0.5 shadow-xs/5">
           <Button
             size="icon-xs"
             variant="ghost"
@@ -1979,7 +1979,7 @@ const FleetScene = memo(function FleetScene({
                 left: face.x + face.width - 28,
                 top: face.y + (face.height - partialBand) / 2 - 11,
               }}
-              className="absolute flex size-5.5 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="absolute flex size-5.5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               onClick={() => onToggleStack(stack.id)}
             >
               <ToggleIcon aria-hidden className="size-3.5" />
@@ -1993,7 +1993,7 @@ const FleetScene = memo(function FleetScene({
                 tabIndex={fleetMoreNodeId(stack.id) === tabStop ? 0 : -1}
                 style={{ left: more.x, top: more.y, width: more.width, height: more.height }}
                 className={cn(
-                  "absolute flex cursor-pointer items-center rounded-md border border-dashed border-foreground/30 px-2 text-2xs leading-none text-muted-foreground outline-none hover:border-foreground/55 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                  "absolute flex cursor-pointer items-center rounded-sm border border-dashed border-foreground/30 px-2 text-2xs leading-none text-muted-foreground outline-none hover:border-foreground/55 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   APPEAR,
                 )}
                 onClick={() => onSelect({ kind: "stack", id: stack.id })}
@@ -2058,7 +2058,7 @@ const FleetScene = memo(function FleetScene({
               className={cn(
                 nodeClass(node.id),
                 "gap-2 border bg-card text-foreground/90 hover:border-foreground/50 hover:text-foreground",
-                compact ? cn("rounded-md px-2", APPEAR) : "rounded-lg px-2.5",
+                compact ? cn("rounded-sm px-2", APPEAR) : "rounded-lg px-2.5",
                 first ? healthBorder(first.health) : "border-border",
               )}
             >
@@ -2209,7 +2209,7 @@ const FleetScene = memo(function FleetScene({
             >
               <span
                 className={cn(
-                  "relative flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/80 forced-colors:border",
+                  "relative flex size-6 shrink-0 items-center justify-center rounded-xs bg-muted text-foreground/80 forced-colors:border",
                   dimmed && "opacity-60",
                 )}
               >
@@ -2306,7 +2306,7 @@ function DragHint({ x, y, children }: { x: number; y: number; children: ReactNod
     <p
       role="status"
       style={{ left: x + 14, top: y + 14 }}
-      className="pointer-events-none absolute z-10 rounded-md border border-border bg-popover px-2 py-1 text-2xs whitespace-nowrap text-popover-foreground shadow-sm/5"
+      className="pointer-events-none absolute z-10 rounded-xs border border-border bg-popover px-2 py-1 text-2xs whitespace-nowrap text-popover-foreground shadow-sm/5"
     >
       {children}
     </p>

@@ -69,7 +69,7 @@ export function ChangedFilesCard({
               type="button"
               disabled={activity.isRevertingCheckpoint || activity.isWorking}
               onClick={() => ctx.onRevertToTurnCount(undo.turnCount, undo.messageId)}
-              className="h-6 rounded-lg border border-foreground/10 bg-foreground/4 px-1.5 text-2xs font-medium text-foreground outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-60"
+              className="h-6 rounded-sm border border-foreground/10 bg-foreground/4 px-1.5 text-2xs font-medium text-foreground outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-60"
             >
               {gt`Undo`}
             </button>
@@ -78,7 +78,7 @@ export function ChangedFilesCard({
             <button
               type="button"
               onClick={() => openDiff()}
-              className="h-6 rounded-lg bg-button-primary px-1.5 text-2xs font-medium text-button-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="h-6 rounded-sm bg-button-primary px-1.5 text-2xs font-medium text-button-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               {gt`Review changes`}
             </button>
@@ -96,7 +96,7 @@ export function ChangedFilesCard({
                 type="button"
                 disabled={!threadRef}
                 onClick={() => openDiff(file.path)}
-                className="flex h-7 w-full min-w-0 items-center gap-2.5 rounded-md px-2 text-start outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="flex h-7 w-full min-w-0 items-center gap-2.5 rounded-sm px-2 text-start outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <PierreEntryIcon
                   pathValue={file.path}
@@ -122,7 +122,7 @@ export function ChangedFilesCard({
             <button
               type="button"
               onClick={() => openDiff()}
-              className="flex h-7 w-full items-center rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex h-7 w-full items-center rounded-sm px-2 text-xs text-muted-foreground outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               {gt`${plural(
                 { count: hiddenCount },

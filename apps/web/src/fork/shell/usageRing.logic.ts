@@ -20,13 +20,13 @@ export function usageRingTone(remainingPercent: number): UsageRingTone {
 }
 
 /**
- * Outermost first: the 5h (session) window, then the weekly one. A pool that reports neither
+ * Outermost first: the weekly window, then the 5h (session) one. A pool that reports neither
  * keeps its most constrained window, so a provider with limits never loses its ring.
  */
 export function selectRingWindows(pool: LimitPool): readonly LimitPoolWindow[] {
-  const session = pool.windows.find((window) => window.kind === "session");
   const weekly = pool.windows.find((window) => window.kind === "weekly");
-  const chosen = [session, weekly].filter((window) => window !== undefined);
+  const session = pool.windows.find((window) => window.kind === "session");
+  const chosen = [weekly, session].filter((window) => window !== undefined);
   if (chosen.length > 0) return chosen;
   const [tightest] = pool.windows.toSorted(
     (left, right) => left.remainingPercent - right.remainingPercent,

@@ -132,7 +132,7 @@ export function NewProjectSummary(props: {
   const environment = props.environmentLabel;
   return (
     <div className="p-2 pb-0">
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+      <div className="flex min-h-8 items-center rounded-md px-2 py-1.5">
         <PickerRowContent
           variant="palette"
           icon={<FolderGit2Icon className={ITEM_ICON_CLASS} />}
@@ -166,7 +166,7 @@ export function RemoteRepositorySummary(props: {
       <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
         <T>Repository</T>
       </div>
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+      <div className="flex min-h-8 items-center rounded-md px-2 py-1.5">
         <PickerRowContent
           variant="palette"
           icon={remoteProjectSourceIcon(props.source, ITEM_ICON_CLASS)}

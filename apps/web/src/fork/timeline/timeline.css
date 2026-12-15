@@ -21,7 +21,7 @@ html[data-theme-id="carbon"] .chat-markdown:not(.user-message-markdown) :not(pre
 }
 
 html[data-theme-id="carbon"] .chat-markdown :is(td, th) > code {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   background: rgb(255 255 255 / 10%);
 }
 

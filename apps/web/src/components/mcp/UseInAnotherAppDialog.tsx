@@ -544,7 +544,7 @@ function AppStep({
             <img
               src={app.logo}
               alt=""
-              className="size-10 rounded-lg ring-1 ring-black/10 dark:ring-white/12"
+              className="size-10 rounded-sm ring-1 ring-black/10 dark:ring-white/12"
             />
             <span className="max-w-full truncate whitespace-nowrap text-xs font-medium">
               {app.name}
@@ -820,7 +820,7 @@ function CopyRow({ label, value }: { readonly label: string; readonly value: str
   });
   const gt = useGT();
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
+    <div className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-2">
       <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
       <span className="min-w-0 flex-1 truncate font-mono text-sm">{value}</span>
       <Button

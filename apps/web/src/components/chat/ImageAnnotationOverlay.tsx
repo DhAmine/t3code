@@ -578,7 +578,7 @@ export function ImageAnnotationOverlay({
       </svg>
       {labelDraft ? (
         <div
-          className="absolute z-10 w-48 rounded-md bg-popover"
+          className="absolute z-10 w-48 rounded-sm bg-popover"
           style={{
             left: `clamp(0px, ${(labelDraft.anchor.x / naturalSize.width) * 100}%, calc(100% - 12rem))`,
             top:
@@ -667,7 +667,7 @@ export function ImageAnnotationOverlay({
                   });
                 }}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                  "flex size-7 items-center justify-center rounded-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   color === swatch &&
                     "bg-accent forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                 )}

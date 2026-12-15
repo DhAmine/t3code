@@ -253,7 +253,7 @@ export function AcpRegistrySearchStep({
 
       {results ? (
         results.length === 0 ? (
-          <div className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-dashed px-4 text-center">
+          <div className="flex min-h-28 flex-col items-center justify-center rounded-lg border border-dashed px-4 text-center">
             <p className="text-sm font-medium">
               <T>No compatible agents found</T>
             </p>
@@ -307,7 +307,7 @@ function AcpRegistryAgentRow({
             displayName={agent.name}
             acpRegistryAgentId={agent.id}
             acpRegistryIconUrl={agent.icon ?? undefined}
-            iconClassName="size-6 rounded-md text-muted-foreground"
+            iconClassName="size-6 rounded-sm text-muted-foreground"
           />
           <h4 className="min-w-0 truncate text-sm font-medium text-foreground">{agent.name}</h4>
           {agent.description ? (

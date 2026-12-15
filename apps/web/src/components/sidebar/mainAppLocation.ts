@@ -21,6 +21,11 @@ export function isSettingsPage(pathname: string) {
   return pathname === "/settings" || pathname.startsWith("/settings/");
 }
 
+/** Fork: pages opened from the shortcut rail, which take the whole content area on desktop. */
+export function isRailTabPage(pathname: string) {
+  return /^\/(pull-requests|issues|jira)\/?$/.test(pathname);
+}
+
 export function isSidebarUtilityPage(pathname: string) {
   return (
     pathname.startsWith("/projects/") ||

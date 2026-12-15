@@ -5,11 +5,14 @@ import { CircleCheckIcon, CircleDotIcon, CircleSlashIcon, TicketIcon } from "luc
 import { cn } from "~/lib/utils";
 import { JiraIcon, LinearIcon, type Icon } from "~/components/Icons";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
+import { figmaIcon } from "~/fork/icons/figmaIcon";
+import bugSvg from "~/fork/icons/figma/bug.svg?raw";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { PULL_REQUEST_STATE_PRESENTATION } from "../pullRequest/pullRequestIcons";
 
-export const IssueGlyph = { issue: CircleDotIcon } as const;
+// Fork: `page` marks the Issues destination (nav, palette); `issue` stays the open-state mark.
+export const IssueGlyph = { issue: CircleDotIcon, page: figmaIcon("Bug", bugSvg) } as const;
 
 /** Name and mark per standalone tracker kind; one missing here falls back to its kind and a ticket. */
 const STANDALONE_TRACKERS: Partial<Record<string, { providerName: string; Icon: Icon }>> = {

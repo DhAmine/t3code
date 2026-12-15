@@ -29,7 +29,7 @@
   --kbd-surface: color-mix(in srgb, var(--foreground) 7%, transparent);
   /* Resting fill of a sidebar thread row. */
   --sidebar-row-rest: transparent;
-  --composer-radius: 1.375rem;
+  --composer-radius: var(--radius-xl);
 }
 
 .dark {
@@ -223,6 +223,6 @@ html[data-theme-id="carbon"] [data-proposed-plan-body] .chat-markdown ol > li::m
 /* Approval details are a black inset panel (Figma 185:19838). */
 html[data-theme-id="carbon"] [data-tool-approval-details] {
   border-color: transparent;
-  border-radius: 0.625rem;
+  border-radius: var(--radius-sm);
   background-color: #000;
 }

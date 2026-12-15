@@ -3,6 +3,8 @@ import { ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "~/lib/utils";
+import { searchFieldClassName, searchInputClassName } from "./searchField";
+import { SharedTooltipTrigger } from "./shared-tooltip";
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from "./open-popups";
@@ -109,25 +111,61 @@ function ComboboxInput({
   );
 }
 
-function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) {
+function ComboboxSearchInput({
+  action,
+  ...props
+}: React.ComponentProps<typeof ComboboxInput> & {
+  /** A `ComboboxSearchAction` drawn beside the field. */
+  action?: React.ReactNode;
+}) {
   return (
-    <label className="block min-w-0 shrink-0 cursor-text px-3 pt-2.5">
-      <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
+    <div className="flex min-w-0 shrink-0 items-center gap-1 px-2 pt-2">
+      <label className="block min-w-0 flex-1 cursor-text">
+        <div className={searchFieldClassName}>
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-2 size-4 shrink-0 -translate-y-1/2 text-muted-foreground"
+          />
+          <ComboboxInput
+            // The wrapping label has no text, so without this the field has no accessible name.
+            aria-label={props.placeholder}
+            {...props}
+            className={cn("flex w-full", searchInputClassName)}
+            showTrigger={false}
+            size="sm"
+            unstyled
+          />
+        </div>
+      </label>
+      {action}
+    </div>
+  );
+}
+
+/** An icon button beside a combobox's search field; 4px radius to nest in the popup's corner. */
+function ComboboxSearchAction({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <SharedTooltipTrigger
+      label={label}
+      render={
+        <button
+          type="button"
+          aria-label={label}
+          className="inline-flex size-6.5 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-foreground/4 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-4"
+          onClick={onClick}
         />
-        <ComboboxInput
-          // The wrapping label has no text, so without this the field has no accessible name.
-          aria-label={props.placeholder}
-          {...props}
-          className="flex w-full [&_input]:h-6.5 [&_input]:ps-5 [&_input]:font-sans [&_input]:leading-6.5"
-          showTrigger={false}
-          size="sm"
-          unstyled
-        />
-      </div>
-    </label>
+      }
+    >
+      {children}
+    </SharedTooltipTrigger>
   );
 }
 
@@ -249,7 +287,7 @@ function ComboboxList({
   return (
     <ScrollArea className={scrollAreaClassName} observeContent scrollbarGutter scrollFade>
       <ComboboxPrimitive.List
-        className={cn("not-empty:scroll-py-1 not-empty:px-1 not-empty:py-1", className)}
+        className={cn("not-empty:scroll-py-2 not-empty:p-2", className)}
         data-slot="combobox-list"
         {...props}
       />
@@ -268,7 +306,7 @@ function ComboboxListVirtualized({
 }) {
   return (
     <ComboboxPrimitive.List
-      className={cn("size-full min-w-0", !flush && "not-empty:px-1 not-empty:py-1", className)}
+      className={cn("size-full min-w-0", !flush && "not-empty:p-2", className)}
       data-slot="combobox-list"
       {...props}
     />
@@ -320,6 +358,7 @@ export {
   Combobox,
   ComboboxInput,
   ComboboxSearchInput,
+  ComboboxSearchAction,
   ComboboxTrigger,
   ComboboxPopup,
   ComboboxItem,

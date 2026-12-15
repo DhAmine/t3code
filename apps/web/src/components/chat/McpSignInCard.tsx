@@ -93,7 +93,7 @@ export function McpSignInCard({
       className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-border/60 bg-background">
           <McpServerIcon icon={listed?.icon} className="size-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

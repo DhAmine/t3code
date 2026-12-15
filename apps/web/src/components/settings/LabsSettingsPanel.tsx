@@ -84,7 +84,7 @@ function LabsWarning({ targetHash }: { readonly targetHash: string }) {
         role="dialog"
         aria-labelledby="labs-warning-title"
         aria-describedby="labs-warning-description"
-        className="dialog-glass w-full max-w-md rounded-2xl border p-6"
+        className="dialog-glass w-full max-w-md rounded-xl border p-6"
       >
         <FlaskConicalIcon className="size-6 text-muted-foreground" aria-hidden />
         <h2 id="labs-warning-title" className="mt-4 text-lg leading-tight font-semibold">

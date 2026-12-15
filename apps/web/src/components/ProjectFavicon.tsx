@@ -104,7 +104,7 @@ function previewProjectIcon(input: ProjectFaviconProps): ReactNode {
         <img
           src={cached}
           alt=""
-          className={cn("size-3.5 shrink-0 rounded-[25%] object-contain", input.className)}
+          className={cn("size-3.5 shrink-0 rounded-xs object-contain", input.className)}
         />
       );
     }
@@ -292,7 +292,7 @@ function ProjectFaviconImage({
         <img
           src={displayedSrc}
           alt=""
-          className={cn("size-3.5 shrink-0 rounded-[25%] object-contain", className)}
+          className={cn("size-3.5 shrink-0 rounded-xs object-contain", className)}
           onError={() => handleLoadError(displayedSrc)}
         />
       ) : null}

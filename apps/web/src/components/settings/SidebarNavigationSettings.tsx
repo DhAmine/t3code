@@ -14,7 +14,7 @@ import { useSearchableSetting } from "./settingsSearch";
 
 const NAVIGATION_ENTRY_ICONS = {
   pullRequests: PullRequestGlyph.pullRequest,
-  issues: IssueGlyph.issue,
+  issues: IssueGlyph.page,
   usage: ChartNoAxesColumnIcon,
 } as const;
 

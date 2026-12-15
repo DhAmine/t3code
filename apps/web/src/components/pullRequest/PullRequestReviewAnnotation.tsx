@@ -74,7 +74,7 @@ const keepUnsentReply = (key: string, change: Partial<UnsentReply>) => {
 };
 
 const CARD_CLASS =
-  "mx-3 my-2 rounded-xl border border-border/70 bg-background p-3 text-sm shadow-sm";
+  "mx-3 my-2 rounded-lg border border-border/70 bg-background p-3 text-sm shadow-sm";
 
 function submitKeys(input: {
   readonly value: string;
