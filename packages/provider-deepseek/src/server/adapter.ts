@@ -13,10 +13,10 @@ import type * as EffectAcpErrors from "effect-acp/errors";
 
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 import {
-  AcpProviderCapabilitiesV2,
-  makeAcpAdapterV2,
-  type AcpAdapterV2Flavor,
-  type AcpAdapterV2RuntimeInput,
+  AcpProviderCapabilities,
+  makeAcpAdapter,
+  type AcpAdapterFlavor,
+  type AcpAdapterRuntimeInput,
 } from "@t3tools/provider-acp/server/adapter";
 import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeLogging";
 import {
@@ -34,41 +34,41 @@ import { DEEPSEEK_DRIVER_KIND, makeDeepSeekAcpRuntime } from "./acpSupport.ts";
 export { DEEPSEEK_DRIVER_KIND } from "./acpSupport.ts";
 
 const DeepSeekProviderCapabilitiesV2 = {
-  ...AcpProviderCapabilitiesV2,
+  ...AcpProviderCapabilities,
   sessions: {
-    ...AcpProviderCapabilitiesV2.sessions,
+    ...AcpProviderCapabilities.sessions,
     supportsModelSwitchInSession: true,
   },
   tools: {
-    ...AcpProviderCapabilitiesV2.tools,
+    ...AcpProviderCapabilities.tools,
     supportsMcpTools: true,
   },
 } satisfies OrchestrationV2ProviderCapabilities;
 
 export interface DeepSeekAdapterV2Options {
-  readonly instanceId: Parameters<typeof makeAcpAdapterV2>[0]["instanceId"];
+  readonly instanceId: Parameters<typeof makeAcpAdapter>[0]["instanceId"];
   readonly settings: DeepSeekSettings;
   readonly environment: NodeJS.ProcessEnv;
   readonly selfInvocation: SelfInvocation;
-  readonly nativeLogging?: Parameters<typeof makeAcpAdapterV2>[0]["nativeLogging"];
+  readonly nativeLogging?: Parameters<typeof makeAcpAdapter>[0]["nativeLogging"];
   readonly makeRuntime?: (
-    input: AcpAdapterV2RuntimeInput,
+    input: AcpAdapterRuntimeInput,
   ) => Effect.Effect<
     AcpSessionRuntime.AcpSessionRuntime["Service"],
     EffectAcpErrors.AcpError,
     ChildProcessSpawner.ChildProcessSpawner | SecureRandom.SecureRandom | Scope.Scope
   >;
   readonly assertComplete?: Effect.Effect<void, EffectAcpErrors.AcpError>;
-  readonly testHooks?: Parameters<typeof makeAcpAdapterV2>[0]["testHooks"];
+  readonly testHooks?: Parameters<typeof makeAcpAdapter>[0]["testHooks"];
 }
 
-function makeDeepSeekAcpAdapterFlavor(options: DeepSeekAdapterV2Options): AcpAdapterV2Flavor {
+function makeDeepSeekAcpAdapterFlavor(options: DeepSeekAdapterV2Options): AcpAdapterFlavor {
   const customModels = readCustomModelEntries(options.settings.customModels).map(
     (entry) => entry.slug,
   );
   const makeRuntime =
     options.makeRuntime ??
-    ((input: AcpAdapterV2RuntimeInput) => {
+    ((input: AcpAdapterRuntimeInput) => {
       const { runtimePolicy: _runtimePolicy, processEnvironment, ...runtimeInput } = input;
       return makeDeepSeekAcpRuntime({
         ...runtimeInput,
@@ -93,7 +93,7 @@ function makeDeepSeekAcpAdapterFlavor(options: DeepSeekAdapterV2Options): AcpAda
 export const makeDeepSeekAdapterV2 = Effect.fn("makeDeepSeekAdapterV2")(function* (
   options: DeepSeekAdapterV2Options,
 ) {
-  return yield* makeAcpAdapterV2({
+  return yield* makeAcpAdapter({
     instanceId: options.instanceId,
     flavor: makeDeepSeekAcpAdapterFlavor(options),
     selfInvocation: options.selfInvocation,

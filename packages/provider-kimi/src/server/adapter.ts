@@ -14,10 +14,10 @@ import type * as EffectAcpErrors from "effect-acp/errors";
 
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 import {
-  AcpProviderCapabilitiesV2,
-  makeAcpAdapterV2,
-  type AcpAdapterV2Flavor,
-  type AcpAdapterV2RuntimeInput,
+  AcpProviderCapabilities,
+  makeAcpAdapter,
+  type AcpAdapterFlavor,
+  type AcpAdapterRuntimeInput,
 } from "@t3tools/provider-acp/server/adapter";
 import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeLogging";
 import {
@@ -36,32 +36,32 @@ import { makeKimiPromptOutcomeWatch } from "./turnOutcome.ts";
 export { KIMI_DRIVER_KIND } from "./acpSupport.ts";
 
 const KimiProviderCapabilitiesV2 = {
-  ...AcpProviderCapabilitiesV2,
+  ...AcpProviderCapabilities,
   sessions: {
-    ...AcpProviderCapabilitiesV2.sessions,
+    ...AcpProviderCapabilities.sessions,
     supportsModelSwitchInSession: true,
   },
   tools: {
-    ...AcpProviderCapabilitiesV2.tools,
+    ...AcpProviderCapabilities.tools,
     supportsMcpTools: true,
   },
 } satisfies OrchestrationV2ProviderCapabilities;
 
 export interface KimiAdapterV2Options {
-  readonly instanceId: Parameters<typeof makeAcpAdapterV2>[0]["instanceId"];
+  readonly instanceId: Parameters<typeof makeAcpAdapter>[0]["instanceId"];
   readonly settings: KimiSettings;
   readonly environment: NodeJS.ProcessEnv;
   readonly selfInvocation: SelfInvocation;
-  readonly nativeLogging?: Parameters<typeof makeAcpAdapterV2>[0]["nativeLogging"];
+  readonly nativeLogging?: Parameters<typeof makeAcpAdapter>[0]["nativeLogging"];
   readonly makeRuntime?: (
-    input: AcpAdapterV2RuntimeInput,
+    input: AcpAdapterRuntimeInput,
   ) => Effect.Effect<
     AcpSessionRuntime.AcpSessionRuntime["Service"],
     EffectAcpErrors.AcpError,
     ChildProcessSpawner.ChildProcessSpawner | SecureRandom.SecureRandom | Scope.Scope
   >;
   readonly assertComplete?: Effect.Effect<void, EffectAcpErrors.AcpError>;
-  readonly testHooks?: Parameters<typeof makeAcpAdapterV2>[0]["testHooks"];
+  readonly testHooks?: Parameters<typeof makeAcpAdapter>[0]["testHooks"];
 }
 
 export const makeKimiAdapterV2 = Effect.fn("makeKimiAdapterV2")(function* (
@@ -75,7 +75,7 @@ export const makeKimiAdapterV2 = Effect.fn("makeKimiAdapterV2")(function* (
   );
   const makeRuntime =
     options.makeRuntime ??
-    ((input: AcpAdapterV2RuntimeInput) => {
+    ((input: AcpAdapterRuntimeInput) => {
       const { runtimePolicy: _runtimePolicy, processEnvironment, ...runtimeInput } = input;
       return makeKimiAcpRuntime({
         ...runtimeInput,
@@ -85,7 +85,7 @@ export const makeKimiAdapterV2 = Effect.fn("makeKimiAdapterV2")(function* (
       });
     });
 
-  const flavor: AcpAdapterV2Flavor = {
+  const flavor: AcpAdapterFlavor = {
     driver: KIMI_DRIVER_KIND,
     runtimeHarness: "Kimi Code",
     capabilities: KimiProviderCapabilitiesV2,
@@ -104,7 +104,7 @@ export const makeKimiAdapterV2 = Effect.fn("makeKimiAdapterV2")(function* (
     ...(options.assertComplete === undefined ? {} : { assertComplete: options.assertComplete }),
   };
 
-  return yield* makeAcpAdapterV2({
+  return yield* makeAcpAdapter({
     instanceId: options.instanceId,
     flavor,
     selfInvocation: options.selfInvocation,

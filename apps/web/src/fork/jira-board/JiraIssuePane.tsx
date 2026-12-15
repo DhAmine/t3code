@@ -308,9 +308,10 @@ function MetaBar({ width }: { width: string }) {
  * rich text, so it pastes as a clickable key in Slack, Docs or Jira itself.
  */
 function JiraKeyCopy({ detail }: { detail: Pick<IssueSummary, "displayKey" | "url"> }) {
+  const m = useMessages();
   const ref = useRef<HTMLButtonElement>(null);
   const { copyToClipboard, isCopied } = useCopyToClipboard<void>({
-    onError: (error) => showAnchoredCopyErrorToast(ref, error),
+    onError: (error) => showAnchoredCopyErrorToast(ref, error, m),
     timeout: ANCHORED_COPY_TOAST_TIMEOUT_MS,
   });
   const key = detail.displayKey;
