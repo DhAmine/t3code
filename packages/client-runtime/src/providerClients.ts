@@ -11,6 +11,7 @@ import { modelShortName } from "@t3tools/provider-core/modelShortName";
 import { cursorClient } from "@t3tools/provider-cursor/client";
 import { deepseekClient } from "@t3tools/provider-deepseek/client";
 import { fxClient } from "@t3tools/provider-fx/client";
+import { kimiClient } from "@t3tools/provider-kimi/client";
 import { kiroClient } from "@t3tools/provider-kiro/client";
 import { museClient } from "@t3tools/provider-muse/client";
 import { openCodeClient } from "@t3tools/provider-opencode/client";
@@ -75,6 +76,7 @@ export const providerClients = makeProviderClientRegistry([
     settingsSchema: AntigravitySettings,
     nativeCommandsShadowSkills: true,
   },
+  kimiClient,
   kiroClient,
   museClient,
   piClient,

@@ -132,6 +132,7 @@ const CURSOR_DRIVER_KIND = ProviderDriverKind.make("cursor");
 const DEEPSEEK_DRIVER_KIND = ProviderDriverKind.make("deepseek");
 const GROK_DRIVER_KIND = ProviderDriverKind.make("grok");
 const FX_DRIVER_KIND = ProviderDriverKind.make("fx");
+const KIMI_DRIVER_KIND = ProviderDriverKind.make("kimi");
 const KIRO_DRIVER_KIND = ProviderDriverKind.make("kiro");
 const MUSE_DRIVER_KIND = ProviderDriverKind.make("muse");
 const PI_DRIVER_KIND = ProviderDriverKind.make("pi");
@@ -161,6 +162,7 @@ export const DEFAULT_MODEL_BY_PROVIDER: Partial<Record<ProviderDriverKind, strin
   [CURSOR_DRIVER_KIND]: "auto",
   [DEEPSEEK_DRIVER_KIND]: "default",
   [FX_DRIVER_KIND]: "default",
+  [KIMI_DRIVER_KIND]: "default",
   // Keeps the Kiro session's current model; real models come from its `model` config option.
   [KIRO_DRIVER_KIND]: "default",
   [MUSE_DRIVER_KIND]: MUSE_DEFAULT_MODEL,

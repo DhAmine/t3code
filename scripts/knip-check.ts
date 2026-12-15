@@ -38,6 +38,7 @@ const EXPORT_WORKSPACES = [
   "packages/provider-cursor",
   "packages/provider-deepseek",
   "packages/provider-fx",
+  "packages/provider-kimi",
   "packages/provider-kiro",
   "packages/secret-provider-core",
   "packages/secret-provider-definitions",

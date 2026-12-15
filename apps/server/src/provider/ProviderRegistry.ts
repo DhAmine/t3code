@@ -272,7 +272,8 @@ const shouldRetainMissingProviderModels = (provider: ServerProvider): boolean =>
 
   if (
     provider.driver === ProviderDriverKind.make("kiro") ||
-    provider.driver === ProviderDriverKind.make("deepseek")
+    provider.driver === ProviderDriverKind.make("deepseek") ||
+    provider.driver === ProviderDriverKind.make("kimi")
   ) {
     // Ready once auth is confirmed, even when live model listing failed and fell back to the built-in default.
     return true;
