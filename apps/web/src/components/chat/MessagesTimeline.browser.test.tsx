@@ -55,6 +55,13 @@ import { ViewedImagesTimelineRow } from "./TimelineWorkEntryRow";
 import { thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { wordsHast } from "~/markdown/wordsHast";
 import { TimelineRowCtx } from "./timelineRowContext";
+import { EmbeddedChangedFilesDiffCtx } from "~/fork/timeline/ChangedFilesCard";
+import { useDiffPanelStore } from "~/diffPanelStore";
+import { useRightPanelStore } from "~/rightPanelStore";
+import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { EMPTY_ENVIRONMENT_THREAD_STATE } from "@t3tools/client-runtime/state/threads";
+import * as Option from "effect/Option";
+import { makeThreadProjectionFixture } from "../../test-fixtures";
 import { collectThreadFindRanges } from "./threadFindHighlights";
 import { __setClientSettingsForTests } from "../../hooks/useSettings";
 import { rememberTimelinePosition } from "./timelineScrollAnchoring";
@@ -2855,4 +2862,218 @@ it("restores timeline minimap interactivity after mouse release in a thread pop-
   await vi.waitFor(() => {
     expect(rail.className).toContain("pointer-events-auto");
   });
+});
+
+it("shows the image-generation placeholder once in the live row, avoids duplicating when expanded, and pauses when hidden", async () => {
+  const runId = RunId.make("run-image-gen");
+  const at = (seconds: number) => DateTime.makeUnsafe(`2026-03-09T12:00:0${seconds}.000Z`);
+  const entries = deriveTimelineEntriesFromVisibleTurnItems({
+    visibleTurnItems: [
+      v2Item("user_message", {
+        id: "user-image-gen",
+        runId,
+        text: "Draw a lighthouse",
+        inputIntent: "turn_start",
+        ordinal: 0,
+        startedAt: at(0),
+        updatedAt: at(0),
+      }),
+      v2Item("dynamic_tool", {
+        id: "tool-image-gen",
+        runId,
+        toolName: "image_gen.imagegen",
+        status: "running",
+        input: { prompt: "A lighthouse at dusk", size: "1024x1024" },
+        ordinal: 1,
+        startedAt: at(1),
+        updatedAt: at(1),
+      }),
+    ],
+    optimisticMessages: [],
+  });
+  await using screen = await renderTimeline(entries, {
+    isWorking: true,
+    latestRun: {
+      runId,
+      status: "running",
+      startedAt: DateTime.formatIso(at(0)),
+      completedAt: null,
+    },
+  });
+
+  await vi.waitFor(() => {
+    const cards = screen.container.querySelectorAll<HTMLElement>("[data-image-generation]");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]?.textContent).toContain("Generating image");
+    expect(cards[0]?.textContent).toContain("A lighthouse at dusk");
+    expect(cards[0]?.style.getPropertyValue("--visible-animation-state")).toBe("running");
+  });
+
+  // Hiding the document pauses the observed animations immediately.
+  const visibilityDescriptor = Object.getOwnPropertyDescriptor(
+    Document.prototype,
+    "visibilityState",
+  );
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => "hidden",
+  });
+  try {
+    document.dispatchEvent(new Event("visibilitychange"));
+    const card = screen.container.querySelector<HTMLElement>("[data-image-generation]");
+    expect(card?.style.getPropertyValue("--visible-animation-state")).toBe("paused");
+  } finally {
+    if (visibilityDescriptor) {
+      Object.defineProperty(document, "visibilityState", visibilityDescriptor);
+    } else {
+      Reflect.deleteProperty(document, "visibilityState");
+    }
+    document.dispatchEvent(new Event("visibilitychange"));
+  }
+
+  // Expanding the live row moves the card into the expanded group without showing a second copy.
+  const liveButton = screen.container.querySelector<HTMLButtonElement>(
+    '[data-timeline-row-kind="work-live"] button',
+  );
+  if (liveButton === null) throw new Error("expected live work toggle button");
+  await click(liveButton);
+  await vi.waitFor(() => {
+    expect(liveButton.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.container.querySelectorAll("[data-image-generation]")).toHaveLength(1);
+  });
+});
+
+it("routes ChangedFilesCard diffs through EmbeddedChangedFilesDiffCtx in embedded chats without altering main chat", async () => {
+  const environmentId = EnvironmentId.make("env-changed-files");
+  const threadId = ThreadId.make("thread-changed-files");
+  const threadRef = scopeThreadRef(environmentId, threadId);
+  const runId = RunId.make("run-changed-files");
+  const assistantId = MessageId.make("assistant-changed-files");
+  const fileChangeId = TurnItemId.make("item-file-change-1");
+  const at = (seconds: number) => DateTime.makeUnsafe(`2026-03-09T12:00:0${seconds}.000Z`);
+  const fileChangeItem = Object.assign(
+    v2Item("file_change", {
+      id: fileChangeId,
+      threadId,
+      runId,
+      fileName: "src/app.ts",
+      changes: [{ path: "src/app.ts", operation: "update" }],
+      status: "completed",
+      ordinal: 1,
+      startedAt: at(1),
+      completedAt: at(2),
+      updatedAt: at(2),
+    }) as Record<string, unknown>,
+    { sourceThreadId: threadId, sourceItemId: fileChangeId },
+  ) as never;
+
+  const registry = AtomRegistry.make();
+  await using stack = new AsyncDisposableStack();
+  stack.defer(() => registry.dispose());
+  stack.defer(() => {
+    useDiffPanelStore.getState().removeThread(threadRef);
+    useRightPanelStore.getState().removeThread(threadRef);
+  });
+  const baseProjection = makeThreadProjectionFixture();
+  const visibleTurnItems = [
+    v2Item("user_message", {
+      id: "user-changed-files",
+      messageId: MessageId.make("user-changed-files"),
+      threadId,
+      runId,
+      text: "Edit src/app.ts",
+      inputIntent: "turn_start",
+      ordinal: 0,
+      startedAt: at(0),
+      updatedAt: at(0),
+    }),
+    fileChangeItem,
+    v2Item("assistant_message", {
+      id: assistantId,
+      messageId: assistantId,
+      threadId,
+      runId,
+      text: "Updated src/app.ts.",
+      streaming: false,
+      status: "completed",
+      ordinal: 2,
+      startedAt: at(2),
+      completedAt: at(3),
+      updatedAt: at(3),
+    }),
+  ];
+  const entries = deriveTimelineEntriesFromVisibleTurnItems({
+    visibleTurnItems,
+    optimisticMessages: [],
+  });
+  const detailAtom = Atom.make(
+    AsyncResult.success({
+      ...EMPTY_ENVIRONMENT_THREAD_STATE,
+      data: Option.some({
+        ...baseProjection,
+        visibleTurnItems,
+      }),
+    }),
+  ).pipe(Atom.keepAlive);
+  using _atomSpy = vi
+    .spyOn(environmentThreadDetails, "quietVisibleTurnItemsAtom")
+    .mockReturnValue(
+      Atom.map(detailAtom, (result) =>
+        AsyncResult.isSuccess(result) && Option.isSome(result.value.data)
+          ? result.value.data.value.visibleTurnItems
+          : [],
+      ),
+    );
+  const turnDiffSummaries = [
+    {
+      runId,
+      assistantMessageId: assistantId,
+      checkpointTurnCount: 1,
+      checkpointRef: CheckpointRef.make("checkpoint-changed-files"),
+      completedAt: DateTime.formatIso(at(3)),
+      status: "ready" as const,
+      files: [{ path: "src/app.ts", kind: "modified", additions: 2, deletions: 1 }],
+    },
+  ];
+  const openEmbeddedToolDiff = vi.fn();
+  const timelineProps = {
+    ...baseProps(),
+    activeThreadEnvironmentId: environmentId,
+    threadRef,
+    routeThreadKey: scopedThreadKey(threadRef),
+    timelineEntries: entries,
+    turnDiffSummaries,
+    onOpenToolDiff: openEmbeddedToolDiff,
+  };
+
+  await using screen = await renderElement(
+    <RegistryContext.Provider value={registry}>
+      <EmbeddedChangedFilesDiffCtx value={openEmbeddedToolDiff}>
+        <MessagesTimeline {...timelineProps} />
+      </EmbeddedChangedFilesDiffCtx>
+    </RegistryContext.Provider>,
+  );
+
+  await vi.waitFor(() => {
+    expect(screen.container.querySelector("[data-changed-files-card]")).not.toBeNull();
+  });
+  await click(screen.button("Review changes"));
+  expect(openEmbeddedToolDiff).toHaveBeenCalledWith(
+    expect.objectContaining({ threadId, itemId: fileChangeId }),
+  );
+  expect(useDiffPanelStore.getState().byThreadKey[scopedThreadKey(threadRef)]).toBeUndefined();
+  expect(useRightPanelStore.getState().byThreadKey[scopedThreadKey(threadRef)]).toBeUndefined();
+
+  // Main chat (no EmbeddedChangedFilesDiffCtx value) keeps writing selectTurn + opening the diff panel.
+  await screen.rerender(
+    <RegistryContext.Provider value={registry}>
+      <MessagesTimeline {...timelineProps} />
+    </RegistryContext.Provider>,
+  );
+  await click(screen.button("Review changes"));
+  expect(useDiffPanelStore.getState().byThreadKey[scopedThreadKey(threadRef)]).toMatchObject({
+    kind: "turn",
+    turnId: runId,
+  });
+  expect(useRightPanelStore.getState().byThreadKey[scopedThreadKey(threadRef)]?.isOpen).toBe(true);
 });

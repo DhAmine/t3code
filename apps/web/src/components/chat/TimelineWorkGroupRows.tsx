@@ -67,6 +67,7 @@ import {
 } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
+import { generatingImage, ImageGenerationCard } from "~/fork/timeline/ImageGenerationCard";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
   anchorKey,
@@ -318,6 +319,7 @@ function ExpandedWorkGroupEntries({
           data={entries}
           extraData={workspaceRoot}
           keyExtractor={workEntryKey}
+          getItemType={workEntryType}
           renderItem={renderEntry}
           estimatedItemSize={groupedWorkEntryHeight}
           drawDistance={240}
@@ -355,6 +357,8 @@ function ExpandedWorkGroupEntries({
 }
 
 const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
+const workEntryType = (entry: TimelineWorkEntry) =>
+  generatingImage(entry.projectedItem?.item) ? "image-generation" : "entry";
 
 export function WorkDisclosure({
   expanded,
@@ -702,6 +706,7 @@ export function LiveWorkEntryTimelineRow({
     item?.type === "approval_request" ? ctx.pendingApprovals.get(item.requestId) : undefined;
   if (pendingApproval) return <TimelinePendingApprovalRow approval={pendingApproval} />;
 
+  const imageGeneration = !row.expanded ? generatingImage(item) : undefined;
   const failed = workEntryDisplayIndicatesToolFailure(row.entry);
   const thoughtLine =
     row.thought && !row.expanded
@@ -714,7 +719,7 @@ export function LiveWorkEntryTimelineRow({
       type="button"
       className={cn(
         "group/live-work flex w-full max-w-full cursor-pointer rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
-        thoughtLine ? "flex-col items-start" : "min-h-6 items-center",
+        thoughtLine || imageGeneration ? "flex-col items-start" : "min-h-6 items-center",
       )}
       aria-label={
         failed
@@ -750,37 +755,41 @@ export function LiveWorkEntryTimelineRow({
           wrapLabel
         />
       ) : null}
-      <LiveActivityRow
-        label={
-          thoughtIsStatus ? (
-            row.active ? (
-              gt`Thinking`
+      {imageGeneration ? (
+        <ImageGenerationCard item={imageGeneration} />
+      ) : (
+        <LiveActivityRow
+          label={
+            thoughtIsStatus ? (
+              row.active ? (
+                gt`Thinking`
+              ) : (
+                gt`Thought`
+              )
+            ) : row.entry.itemType === "reasoning" ? (
+              <ChatMarkdown
+                inline
+                text={sliceThoughtPreviewSource(row.entry.detail ?? label)}
+                cwd={ctx.markdownCwd}
+                parseRawHtml={false}
+                extensions={
+                  row.active
+                    ? thoughtPreviewMarkdown(gt`Thinking`)
+                    : thoughtPreviewMarkdown(gt`Thought`)
+                }
+              />
+            ) : threadLabel ? (
+              <ThreadReadLabel label={threadLabel} linked={false} />
             ) : (
-              gt`Thought`
+              label
             )
-          ) : row.entry.itemType === "reasoning" ? (
-            <ChatMarkdown
-              inline
-              text={sliceThoughtPreviewSource(row.entry.detail ?? label)}
-              cwd={ctx.markdownCwd}
-              parseRawHtml={false}
-              extensions={
-                row.active
-                  ? thoughtPreviewMarkdown(gt`Thinking`)
-                  : thoughtPreviewMarkdown(gt`Thought`)
-              }
-            />
-          ) : threadLabel ? (
-            <ThreadReadLabel label={threadLabel} linked={false} />
-          ) : (
-            label
-          )
-        }
-        iconName={workEntryIconName(row.entry, m)}
-        toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
-        failed={failed}
-        active={row.active}
-      />
+          }
+          iconName={workEntryIconName(row.entry, m)}
+          toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
+          failed={failed}
+          active={row.active}
+        />
+      )}
     </button>
   );
 }

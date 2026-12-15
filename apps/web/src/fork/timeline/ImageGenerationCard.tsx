@@ -1,5 +1,7 @@
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
 import { T } from "gt-react";
+import { ActivityShimmerOverlay } from "~/components/chat/TimelineRowParts";
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 
 import "./imageGeneration.css";
 
@@ -25,14 +27,26 @@ export function generatingImage(item: OrchestrationV2TurnItem | undefined) {
 export function ImageGenerationCard({ item }: { item: DynamicToolItem }) {
   const prompt = stringInput(item.input, "prompt");
   const size = stringInput(item.input, "size")?.replace(/x/i, " × ");
+  const label = <T>Generating image</T>;
   return (
-    <div className="flex w-52 flex-col gap-2.5 px-0.5 py-1" data-image-generation>
+    <div
+      ref={observeVisibleAnimation}
+      className="flex w-52 flex-col gap-2.5 px-0.5 py-1"
+      data-image-generation
+    >
       <div
         className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted"
         aria-hidden
       >
         <span className="absolute inset-0.5" data-ig="dots" />
-        <span className="absolute inset-0.5" data-ig="glow" />
+        <span className="absolute inset-0.5" data-ig="glow">
+          <span className="absolute inset-0" data-ig="glow-a">
+            <span className="absolute inset-0" data-ig="glow-dots" />
+          </span>
+          <span className="absolute inset-0" data-ig="glow-b">
+            <span className="absolute inset-0" data-ig="glow-dots" />
+          </span>
+        </span>
         {size ? (
           <span className="absolute top-2 right-2 rounded-full bg-background/70 px-1.5 py-0.5 font-mono text-2xs text-muted-foreground backdrop-blur-sm">
             {size}
@@ -40,8 +54,12 @@ export function ImageGenerationCard({ item }: { item: DynamicToolItem }) {
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="w-fit text-ui font-medium" data-ig="label">
-          <T>Generating image</T>
+        <span
+          className="relative w-fit overflow-hidden whitespace-nowrap text-ui font-medium text-foreground/65"
+          data-ig="label"
+        >
+          {label}
+          <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay>
         </span>
         {prompt ? (
           <span className="line-clamp-2 text-xs text-muted-foreground">“{prompt}”</span>

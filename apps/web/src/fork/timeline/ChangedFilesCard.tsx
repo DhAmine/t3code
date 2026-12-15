@@ -2,19 +2,27 @@
  * Fork: a finished turn's changed files (Figma "Turn done: files changed", 195:23990).
  * Fed by the turn's checkpoint summary; rows open that file in the diff panel.
  */
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { MessageId } from "@t3tools/contracts";
 import { part as gtPart, plural, useGT } from "gt-react";
-import { use } from "react";
+import { createContext, use } from "react";
 import { PierreEntryIcon } from "~/components/chat/PierreEntryIcon";
 import { TimelineRowActivityCtx, TimelineRowCtx } from "~/components/chat/timelineRowContext";
-import { useDiffPanelStore } from "~/diffPanelStore";
-import { useRightPanelStore } from "~/rightPanelStore";
+import { type ToolCallDiffTarget, useDiffPanelStore } from "~/diffPanelStore";
+import { rightPanelHostRef, useRightPanelStore } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
+import { useQuietThreadVisibleTurnItems } from "~/state/entities";
 import type { TurnDiffSummary } from "~/types";
+import { findTurnFileChangeTarget } from "./changedFiles";
 
 const VISIBLE_FILES = 8;
 const CHURN_BLOCKS = 5;
 const CHURN_STEPS = [1, 5, 10, 25, 40];
+
+/** Set by an embedded ChatView so ChangedFilesCard routes diffs through its parent panel. */
+export const EmbeddedChangedFilesDiffCtx = createContext<
+  ((target: ToolCallDiffTarget) => void) | null
+>(null);
 
 export interface ChangedFilesUndo {
   turnCount: number;
@@ -30,14 +38,42 @@ export function ChangedFilesCard({
 }) {
   const ctx = use(TimelineRowCtx);
   const activity = use(TimelineRowActivityCtx);
+  const embeddedOpenToolDiff = use(EmbeddedChangedFilesDiffCtx);
   const gt = useGT();
   const threadRef = ctx.threadRef;
+  const openToolDiff =
+    embeddedOpenToolDiff ??
+    (threadRef !== null &&
+    scopedThreadKey(rightPanelHostRef(threadRef)) !== scopedThreadKey(threadRef)
+      ? (ctx.onOpenToolDiff ?? null)
+      : null);
+  const visibleTurnItems = useQuietThreadVisibleTurnItems(
+    openToolDiff !== null && threadRef !== null ? threadRef : null,
+  );
+  const turnToolDiffTarget =
+    openToolDiff !== null
+      ? findTurnFileChangeTarget(visibleTurnItems, summary.runId, undefined, ctx.workspaceRoot)
+      : null;
+  const canReviewChanges = openToolDiff !== null ? turnToolDiffTarget !== null : threadRef !== null;
   const files = summary.files;
   const fileCount = summary.filesTotal?.count ?? files.length;
   const additions = summary.filesTotal?.additions ?? sum(files, "additions");
   const deletions = summary.filesTotal?.deletions ?? sum(files, "deletions");
   const hiddenCount = fileCount - Math.min(files.length, VISIBLE_FILES);
-  const openDiff = (path?: string) => {
+  const openTurnDiff = () => {
+    if (openToolDiff !== null) {
+      if (turnToolDiffTarget !== null) openToolDiff(turnToolDiffTarget);
+      return;
+    }
+    if (!threadRef) return;
+    useDiffPanelStore.getState().selectTurn(threadRef, summary.runId);
+    useRightPanelStore.getState().open(threadRef, "diff");
+  };
+  const openFileDiff = (path: string, fileTarget: ToolCallDiffTarget | null) => {
+    if (openToolDiff !== null) {
+      if (fileTarget !== null) openToolDiff(fileTarget);
+      return;
+    }
     if (!threadRef) return;
     useDiffPanelStore.getState().selectTurn(threadRef, summary.runId, path);
     useRightPanelStore.getState().open(threadRef, "diff");
@@ -74,10 +110,10 @@ export function ChangedFilesCard({
               {gt`Undo`}
             </button>
           ) : null}
-          {threadRef ? (
+          {canReviewChanges ? (
             <button
               type="button"
-              onClick={() => openDiff()}
+              onClick={openTurnDiff}
               className="h-6 rounded-sm bg-button-primary px-1.5 text-2xs font-medium text-button-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               {gt`Review changes`}
@@ -90,13 +126,23 @@ export function ChangedFilesCard({
           const slash = file.path.lastIndexOf("/");
           const dir = slash === -1 ? "" : file.path.slice(0, slash + 1);
           const name = file.path.slice(slash + 1);
+          const fileTarget =
+            openToolDiff !== null
+              ? findTurnFileChangeTarget(
+                  visibleTurnItems,
+                  summary.runId,
+                  file.path,
+                  ctx.workspaceRoot,
+                )
+              : null;
+          const canOpenFile = openToolDiff !== null ? fileTarget !== null : threadRef !== null;
           return (
             <li key={file.path}>
               <button
                 type="button"
-                disabled={!threadRef}
-                onClick={() => openDiff(file.path)}
-                className="flex h-7 w-full min-w-0 items-center gap-2.5 rounded-sm px-2 text-start outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                disabled={!canOpenFile}
+                onClick={() => openFileDiff(file.path, fileTarget)}
+                className="flex h-7 w-full min-w-0 items-center gap-2.5 rounded-sm px-2 text-start outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default disabled:hover:bg-transparent"
               >
                 <PierreEntryIcon
                   pathValue={file.path}
@@ -117,11 +163,11 @@ export function ChangedFilesCard({
             </li>
           );
         })}
-        {hiddenCount > 0 && threadRef ? (
+        {hiddenCount > 0 && canReviewChanges ? (
           <li>
             <button
               type="button"
-              onClick={() => openDiff()}
+              onClick={openTurnDiff}
               className="flex h-7 w-full items-center rounded-sm px-2 text-xs text-muted-foreground outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               {gt`${plural(
