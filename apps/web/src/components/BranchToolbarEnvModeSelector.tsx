@@ -1,7 +1,7 @@
-import { ComposerSelectControl } from "./chat/ComposerControl";
+import { ComposerControl } from "./chat/ComposerControl";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { FolderGit2Icon, FolderGitIcon, FolderIcon } from "lucide-react";
-import { memo, type MouseEvent as ReactMouseEvent } from "react";
+import { memo } from "react";
 import { T, useGT, useMessages } from "gt-react";
 
 import {
@@ -10,22 +10,10 @@ import {
   resolveLockedWorkspaceLabel,
   type EnvMode,
 } from "./BranchToolbar.logic";
-import { useComposerMenuProps } from "./chat/composerEventScope";
-import { PreviousWorktreeItemContent } from "./PreviousWorktreeItemContent";
-import {
-  Select,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectPopup,
-  SelectValue,
-} from "./ui/select";
 import { useAtomValue } from "@effect/atom-react";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-
-const PREVIOUS_WORKTREE_SELECT_VALUE = "previous-worktree";
 
 interface BranchToolbarEnvModeSelectorProps {
   forceNewWorktree?: boolean;
@@ -33,9 +21,6 @@ interface BranchToolbarEnvModeSelectorProps {
   effectiveEnvMode: EnvMode;
   activeWorktreePath: string | null;
   onEnvModeChange: (mode: EnvMode) => void;
-  previousWorktreeLabel?: string | null;
-  previousWorktreeBranch?: string | null;
-  onUsePreviousWorktree?: () => void;
 }
 
 export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSelector({
@@ -44,35 +29,13 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
   effectiveEnvMode,
   activeWorktreePath,
   onEnvModeChange,
-  previousWorktreeLabel,
-  previousWorktreeBranch = null,
-  onUsePreviousWorktree,
 }: BranchToolbarEnvModeSelectorProps) {
   const gt = useGT();
   const m = useMessages();
-  const composerFloatingLayerProps = useComposerMenuProps();
   const shortcutLabel = shortcutLabelForCommand(
     useAtomValue(primaryServerKeybindingsAtom),
     "composer.workspace",
   );
-  const showPreviousWorktree = Boolean(previousWorktreeLabel && onUsePreviousWorktree);
-  const envModeItems = [
-    {
-      value: "local",
-      label: resolveCurrentWorkspaceLabel(activeWorktreePath, m),
-    },
-    { value: "worktree", label: resolveEnvModeLabel("worktree", m) },
-    ...(showPreviousWorktree && previousWorktreeLabel
-      ? [{ value: PREVIOUS_WORKTREE_SELECT_VALUE, label: previousWorktreeLabel }]
-      : []),
-  ];
-
-  const stopContextMenuMouseDown = (event: ReactMouseEvent) => {
-    if (event.button !== 0 || event.ctrlKey) {
-      event.stopPropagation();
-    }
-  };
-
   if (envLocked || forceNewWorktree) {
     const lockedRow = (
       <span
@@ -107,82 +70,33 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
     );
   }
 
+  const worktree = effectiveEnvMode === "worktree";
   return (
-    <Select
-      modal={false}
-      value={effectiveEnvMode}
-      onValueChange={(value: string | null) => {
-        if (value === PREVIOUS_WORKTREE_SELECT_VALUE) {
-          onUsePreviousWorktree?.();
-          return;
-        }
-        onEnvModeChange(value as EnvMode);
-      }}
-      items={envModeItems}
+    <SharedTooltipTrigger
+      render={
+        <ComposerControl
+          size="xs"
+          className="min-w-0 shrink"
+          aria-pressed={worktree}
+          aria-label={gt`Start in a new worktree`}
+          data-composer-shortcut="composer.workspace"
+          data-composer-context-control
+          onClick={() => onEnvModeChange(worktree ? "local" : "worktree")}
+        />
+      }
+      label={
+        <>
+          {worktree
+            ? gt`Starts in a new worktree`
+            : resolveCurrentWorkspaceLabel(activeWorktreePath, m)}
+          {shortcutLabel ? ` · ${shortcutLabel}` : null}
+        </>
+      }
     >
-      <SharedTooltipTrigger
-        render={
-          <ComposerSelectControl
-            size="xs"
-            className="min-w-0 shrink"
-            aria-label={gt`Workspace`}
-            data-composer-shortcut="composer.workspace"
-            data-composer-context-control
-            onMouseDownCapture={stopContextMenuMouseDown}
-          />
-        }
-        label={
-          <>
-            {effectiveEnvMode === "worktree"
-              ? resolveEnvModeLabel("worktree", m)
-              : resolveCurrentWorkspaceLabel(activeWorktreePath, m)}
-            {shortcutLabel ? ` · ${shortcutLabel}` : null}
-          </>
-        }
-      >
-        {effectiveEnvMode === "worktree" ? (
-          <FolderGit2Icon className="size-3" />
-        ) : activeWorktreePath ? (
-          <FolderGitIcon className="size-3" />
-        ) : (
-          <FolderIcon className="size-3" />
-        )}
-        <ComposerContextLabel>
-          <SelectValue />
-        </ComposerContextLabel>
-      </SharedTooltipTrigger>
-      <SelectPopup
-        alignItemWithTrigger={false}
-        {...composerFloatingLayerProps}
-        className={showPreviousWorktree ? "w-[min(21rem,calc(100vw-2rem))]" : undefined}
-      >
-        <SelectGroup>
-          <SelectGroupLabel>
-            <T>Workspace</T>
-          </SelectGroupLabel>
-          <SelectItem value="local">
-            <span className="inline-flex items-center gap-1.5">
-              {activeWorktreePath ? (
-                <FolderGitIcon className="size-3" />
-              ) : (
-                <FolderIcon className="size-3" />
-              )}
-              {resolveCurrentWorkspaceLabel(activeWorktreePath, m)}
-            </span>
-          </SelectItem>
-          <SelectItem value="worktree">
-            <span className="inline-flex items-center gap-1.5">
-              <FolderGit2Icon className="size-3" />
-              {resolveEnvModeLabel("worktree", m)}
-            </span>
-          </SelectItem>
-          {showPreviousWorktree && previousWorktreeLabel ? (
-            <SelectItem value={PREVIOUS_WORKTREE_SELECT_VALUE}>
-              <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
-            </SelectItem>
-          ) : null}
-        </SelectGroup>
-      </SelectPopup>
-    </Select>
+      <FolderGit2Icon className="size-3" />
+      <ComposerContextLabel>
+        <T>Worktree</T>
+      </ComposerContextLabel>
+    </SharedTooltipTrigger>
   );
 });
