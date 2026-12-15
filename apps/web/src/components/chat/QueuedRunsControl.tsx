@@ -7,7 +7,10 @@ import {
   deriveThreadQueueWorkflowState,
   queuedRunMoves,
 } from "@t3tools/client-runtime/state/thread-workflows";
-import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import {
+  assistantCitationsToPlainText,
+  collectAssistantCitations,
+} from "@t3tools/shared/assistantCitations";
 import { isSlashCommand } from "@t3tools/shared/composerTrigger";
 import {
   isAttachmentOnlyBootstrapPrompt,
@@ -38,7 +41,7 @@ import {
 } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { useAssetUrls } from "../../assets/assetUrls";
 import { threadEnvironment } from "../../state/threads";
@@ -55,6 +58,7 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
 
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { AssistantCitationChip } from "./AssistantCitationChip";
 import { GuestMessageName } from "./guestMessageStyle";
 import { useScheduledTaskTitle } from "./TimelineUserMessageRow";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -573,10 +577,7 @@ function QueuedTrayRow(props: {
           ? { icon: QueuedIcon, label: gt`Sent by T3 Code` }
           : null;
   const Icon = source?.icon ?? QueuedIcon;
-  const text =
-    attribution === "automation" || attribution === "agent"
-      ? assistantCitationsToPlainText(props.previewText)
-      : props.previewText;
+  const plainText = attribution === "automation" || attribution === "agent";
   const canOpenSender =
     attribution === "agent" &&
     senderRef !== null &&
@@ -645,12 +646,49 @@ function QueuedTrayRow(props: {
         </span>
       ) : null}
       {/* One line, as typed: the full text stays in the node for copy and screen readers. */}
+      <QueuedTrayText text={props.previewText} plainText={plainText} />
+    </span>
+  );
+}
+
+function QueuedTrayText({
+  text,
+  plainText,
+}: {
+  readonly text: string;
+  readonly plainText: boolean;
+}) {
+  if (plainText) {
+    const plain = assistantCitationsToPlainText(text);
+    return (
       <span
         className="block max-h-5 min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-pre leading-5"
-        dir={markdownProseDirection(text)}
+        dir={markdownProseDirection(plain)}
       >
-        {text}
+        {plain}
       </span>
+    );
+  }
+  // Keep chips on the visible first line so Tab never focuses a link clipped below max-h-5.
+  const firstNewline = text.indexOf("\n");
+  const firstLine = firstNewline === -1 ? text : text.slice(0, firstNewline);
+  const rest = firstNewline === -1 ? "" : assistantCitationsToPlainText(text.slice(firstNewline));
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const { citation, start, end } of collectAssistantCitations(firstLine)) {
+    if (start > cursor) parts.push(firstLine.slice(cursor, start));
+    parts.push(<AssistantCitationChip key={start} citation={citation} />);
+    cursor = end;
+  }
+  if (cursor < firstLine.length) parts.push(firstLine.slice(cursor));
+  if (rest) parts.push(rest);
+  const prose = parts.filter((part) => typeof part === "string").join(" ");
+  return (
+    <span
+      className="block max-h-5 min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-pre leading-5"
+      dir={markdownProseDirection(prose)}
+    >
+      {parts}
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
 import type { EnvironmentThreadState } from "@t3tools/client-runtime/state/threads";
-import { RunId } from "@t3tools/contracts";
+import { EnvironmentId, MessageId, RunId, ThreadId } from "@t3tools/contracts";
+import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import * as Option from "effect/Option";
 import { AsyncResult, type Atom, AtomRegistry } from "effect/reactivity";
 import { createRef, Profiler, type ComponentProps } from "react";
@@ -25,7 +26,10 @@ vi.mock(import("../../state/entities"), async (importOriginal) => ({
   useQuietThreadShell: ((target: { readonly environmentId: string } | null) =>
     target === null || target.environmentId === "environment:linked"
       ? null
-      : { title: "Release lead" }) as never,
+      : {
+          title: "Release lead",
+          lineage: { sideChat: false, parentThreadId: null },
+        }) as never,
 }));
 
 vi.mock(import("../../state/environments"), async (importOriginal) => ({
@@ -226,4 +230,57 @@ it("shows a queued code fragment with its first line's indentation", async () =>
   const bubble = page.getByText("retries: 3", { exact: false });
   await expect.element(bubble).toBeVisible();
   expect(bubble.element().textContent).toBe(fragment);
+});
+
+it("renders user queued citations as a single-line chip without exposing raw citation markup", async () => {
+  setup();
+  const firstCitation = serializeAssistantCitation({
+    version: 1,
+    environmentId: EnvironmentId.make("environment:test"),
+    threadId: ThreadId.make("thread:test"),
+    messageId: MessageId.make("message:assistant-1"),
+    text: "retry the migration",
+    start: 0,
+    end: 19,
+    prefix: "",
+    suffix: "",
+  });
+  const secondCitation = serializeAssistantCitation({
+    version: 1,
+    environmentId: EnvironmentId.make("environment:test"),
+    threadId: ThreadId.make("thread:test"),
+    messageId: MessageId.make("message:assistant-2"),
+    text: "second line quote",
+    start: 0,
+    end: 17,
+    prefix: "",
+    suffix: "",
+  });
+  state.workflow = {
+    activeRun: { id: "run:active" },
+    canPromoteToSteer: false,
+    queuedRuns: [
+      {
+        run: { id: RunId.make("run:cited"), userMessageId: "message:cited" },
+        text: `${firstCitation} please fix this\n${secondCitation} later`,
+        attachments: [],
+        stopBlocksPromotion: false,
+      },
+    ],
+  };
+  await using screen = await renderQueue();
+
+  const chip = screen.container.querySelector('[data-assistant-citation-chip="true"]');
+  expect(chip).not.toBeNull();
+  expect(chip?.textContent).toContain("retry the migration");
+  // Clipped lines convert citations to plain text so keyboard focus never enters hidden lines.
+  expect(screen.container.querySelectorAll('[data-assistant-citation-chip="true"]')).toHaveLength(
+    1,
+  );
+  const textNode = chip?.parentElement as HTMLElement | null;
+  expect(textNode).not.toBeNull();
+  expect(textNode?.textContent).not.toContain("t3-citation://");
+  expect(textNode?.textContent).toContain("please fix this");
+  expect(textNode?.textContent).toContain("second line quote later");
+  expect(textNode?.getBoundingClientRect().height).toBeLessThanOrEqual(20);
 });
