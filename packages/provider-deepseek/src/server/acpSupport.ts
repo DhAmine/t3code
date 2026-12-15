@@ -11,7 +11,7 @@ import * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRunti
 
 export const DEEPSEEK_DRIVER_KIND = ProviderDriverKind.make("deepseek");
 
-export const DEEPSEEK_ACP_ARGS = ["--profile", "acp"] as const;
+const DEEPSEEK_ACP_ARGS = ["--profile", "acp"] as const;
 
 export const DEEPSEEK_SUPPORTED_RUNTIME_MODES = [
   "approval-required",
