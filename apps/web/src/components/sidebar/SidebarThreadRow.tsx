@@ -55,12 +55,15 @@ import {
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
+  MessageCircleQuestionIcon,
   PinIcon,
   PinOffIcon,
+  ShieldQuestionIcon,
   SquarePenIcon,
   TerminalIcon,
   Undo2Icon,
   UnplugIcon,
+  UserRoundIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -98,15 +101,7 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import {
-  AlarmClockFilledIcon,
-  CircleAlertFilledIcon,
-  CircleCheckFilledIcon,
-  CircleHelpFilledIcon,
-  ShieldAlertFilledIcon,
-  UserAlertFilledIcon,
-  UserFilledIcon,
-} from "../Icons";
+import { UserExclamationIcon } from "../UserExclamationIcon";
 import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
@@ -515,7 +510,7 @@ function SnoozeMenuButton(props: {
                 className={cn(
                   "inline-flex h-full cursor-pointer items-center gap-0.5 rounded-md bg-transparent px-1.5 text-xs",
                   onDismissWoke
-                    ? "text-info-foreground"
+                    ? "text-warning-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               />
@@ -524,11 +519,7 @@ function SnoozeMenuButton(props: {
         }
         label={onDismissWoke ? gt`Woke from snooze` : <T>Snooze thread</T>}
       >
-        {onDismissWoke ? (
-          <AlarmClockFilledIcon className="size-3" />
-        ) : (
-          <ClockIcon className="size-3" />
-        )}
+        {onDismissWoke ? <AlarmClockIcon className="size-3" /> : <ClockIcon className="size-3" />}
       </SharedTooltipTrigger>
       <MenuPopup side="bottom" align="end">
         {onDismissWoke ? (
@@ -701,19 +692,18 @@ const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
   working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
-  input: CircleHelpFilledIcon,
-  action: UserAlertFilledIcon,
-  request: UserFilledIcon,
-  approval: ShieldAlertFilledIcon,
-  failed: CircleAlertFilledIcon,
-  done: CircleCheckFilledIcon,
-  woke: AlarmClockFilledIcon,
+  input: MessageCircleQuestionIcon,
+  action: UserExclamationIcon,
+  request: UserRoundIcon,
+  approval: ShieldQuestionIcon,
+  failed: CircleAlertIcon,
+  done: CircleCheckIcon,
+  woke: AlarmClockIcon,
 } as const;
 
 export function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
   const Icon = TOP_STATUS_ICONS[props.icon];
-  // Icons center on the line box; Inter's caps sit half a pixel above its middle.
-  return <Icon aria-hidden className={cn("shrink-0 -translate-y-[0.5px]", props.className)} />;
+  return <Icon aria-hidden className={cn("shrink-0", props.className)} />;
 }
 
 /** A thread's status as rows show it: label, icon and color. Null when there is nothing to show. */
@@ -787,7 +777,7 @@ export function resolveThreadStatusPresentation(
                     ? {
                         label: gt({ context: "thread status: woke from snooze" })`Woke`,
                         icon: "woke" as const,
-                        className: "text-info-foreground",
+                        className: "text-warning-foreground",
                       }
                     : input.unread
                       ? {
@@ -848,7 +838,7 @@ export function ThreadTopStatusLabel(props: {
         : null;
   return (
     <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-      <TopStatusIcon icon={topStatus.icon} className="size-3.5" />
+      <TopStatusIcon icon={topStatus.icon} className="size-4" />
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
           timeline speak status changes instead. */}
