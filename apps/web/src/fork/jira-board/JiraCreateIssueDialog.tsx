@@ -47,6 +47,8 @@ export function JiraCreateIssueDialog({
   people,
   onProjectChange,
   onCreate,
+  trackerName = "Jira",
+  showReporter = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -61,6 +63,8 @@ export function JiraCreateIssueDialog({
   onProjectChange: (project: string) => void;
   /** Resolves to an error message, or null once Jira filed the issue. */
   onCreate: (draft: JiraCreateIssueDraft) => Promise<string | null>;
+  trackerName?: string;
+  showReporter?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -70,6 +74,8 @@ export function JiraCreateIssueDialog({
             projects={projects}
             defaultProject={defaultProject}
             people={people}
+            trackerName={trackerName}
+            showReporter={showReporter}
             onProjectChange={onProjectChange}
             onCancel={() => onOpenChange(false)}
             onCreate={async (draft) => {
@@ -88,6 +94,8 @@ function CreateIssueForm({
   projects,
   defaultProject,
   people,
+  trackerName,
+  showReporter,
   onProjectChange,
   onCancel,
   onCreate,
@@ -95,6 +103,8 @@ function CreateIssueForm({
   projects: ReadonlyArray<string>;
   defaultProject: string | undefined;
   people: ReadonlyArray<JiraCreateIssuePerson> | null;
+  trackerName: string;
+  showReporter: boolean;
   onProjectChange: (project: string) => void;
   onCancel: () => void;
   onCreate: (draft: JiraCreateIssueDraft) => Promise<string | null>;
@@ -142,7 +152,7 @@ function CreateIssueForm({
     >
       <DialogHeader>
         <DialogTitle>New issue</DialogTitle>
-        <DialogDescription>Files a task in Jira.</DialogDescription>
+        <DialogDescription>Files a task in {trackerName}.</DialogDescription>
       </DialogHeader>
       <DialogPanel>
         <div className="flex flex-col gap-4">
@@ -182,7 +192,7 @@ function CreateIssueForm({
               onChange={(event) => setTitle(event.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={showReporter ? "grid grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
             <PersonSelect
               id={`${id}-assignee`}
               label="Assignee"
@@ -192,15 +202,17 @@ function CreateIssueForm({
               disabled={pending}
               onChange={setAssignee}
             />
-            <PersonSelect
-              id={`${id}-reporter`}
-              label="Reporter"
-              emptyLabel="Me"
-              value={reporter}
-              people={people}
-              disabled={pending}
-              onChange={setReporter}
-            />
+            {showReporter ? (
+              <PersonSelect
+                id={`${id}-reporter`}
+                label="Reporter"
+                emptyLabel="Me"
+                value={reporter}
+                people={people}
+                disabled={pending}
+                onChange={setReporter}
+              />
+            ) : null}
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-body`}>Description</Label>

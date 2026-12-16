@@ -119,11 +119,15 @@ export function jiraTruncationNotice(options: {
 
 export type JiraStage = NonNullable<IssueState["stage"]>;
 
-export interface JiraBoardColumn {
+export type WorkspaceIssueEntry = IssueListEntry & {
+  readonly environmentId?: EnvironmentId | undefined;
+};
+
+export interface JiraBoardColumn<T extends IssueListEntry = IssueListEntry> {
   readonly name: string;
   readonly category: IssueState["category"];
   readonly stage: JiraStage;
-  readonly entries: ReadonlyArray<IssueListEntry>;
+  readonly entries: ReadonlyArray<T>;
 }
 
 /** A move shown before Jira confirms it; it lapses once the list reports a newer update. */
@@ -173,14 +177,15 @@ function compareJiraStates(
   return byStage !== 0 ? byStage : nameRank(a.name) - nameRank(b.name);
 }
 
-export function boardEntryKey(entry: IssueListEntry): string {
-  return issueEntryKey(entry);
+export function boardEntryKey(entry: WorkspaceIssueEntry): string {
+  const key = issueEntryKey(entry);
+  return entry.environmentId ? `${entry.environmentId}:${key}` : key;
 }
 
-export function withPendingMoves(
-  entries: ReadonlyArray<IssueListEntry>,
+export function withPendingMoves<T extends WorkspaceIssueEntry>(
+  entries: ReadonlyArray<T>,
   pending: ReadonlyMap<string, PendingMove>,
-): IssueListEntry[] {
+): T[] {
   return entries.map((entry) => {
     const move = pending.get(boardEntryKey(entry));
     return move && move.baseUpdatedAt === entry.updatedAt ? { ...entry, state: move.state } : entry;
@@ -191,13 +196,13 @@ export function withPendingMoves(
  * One lane per state among the cards, plus any state the dragged card can reach, so a move into
  * an empty status still has somewhere to land. Lanes run to do, in progress, done.
  */
-export function buildJiraBoardColumns(
-  entries: ReadonlyArray<IssueListEntry>,
+export function buildJiraBoardColumns<T extends IssueListEntry>(
+  entries: ReadonlyArray<T>,
   reachable: ReadonlyArray<IssueState> = [],
-): JiraBoardColumn[] {
+): JiraBoardColumn<T>[] {
   const lanes = new Map<
     string,
-    { category: IssueState["category"]; stage: JiraStage; entries: IssueListEntry[] }
+    { category: IssueState["category"]; stage: JiraStage; entries: T[] }
   >();
   for (const state of [...entries.map((entry) => entry.state), ...reachable]) {
     if (!lanes.has(state.name))
@@ -212,7 +217,7 @@ export function buildJiraBoardColumns(
 /** `reachable` is the dragged card's detail states, or undefined while it loads. */
 export function jiraColumnDropVerdict(
   entry: IssueListEntry,
-  column: JiraBoardColumn,
+  column: JiraBoardColumn<IssueListEntry>,
   reachable: ReadonlyArray<IssueState> | undefined,
 ): JiraDropVerdict {
   if (entry.state.name === column.name) return "same";

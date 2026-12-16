@@ -1,82 +1,27 @@
-import { useAtom, useAtomValue } from "@effect/atom-react";
-import {
-  applyIssueContinuations,
-  groupIssues,
-  holdIssuePages,
-  issueCursorsForHost,
-  issueMoreFailureForHost,
-  issueFilterScopes,
-  issueTrackerKey,
-  createIssuePageRereader,
-  type HeldIssuePage,
-} from "@t3tools/client-runtime/issue-list";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trackers";
-import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
+import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues";
+import { IssueTrackerKind } from "@t3tools/contracts";
 import type {
   EnvironmentId,
-  IssueInvolvement,
-  IssueListCursors,
   IssueListInput,
-  IssueListSort,
-  IssueListState,
-  IssueTrackerKind,
+  IssueRef,
+  IssueScopeRef,
   ProjectId,
 } from "@t3tools/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import {
-  AtSignIcon,
-  CalendarArrowDownIcon,
-  CircleCheckIcon,
-  ClockIcon,
-  ChevronsUpDownIcon,
-  LayersIcon,
-  PenLineIcon,
-  RefreshCwIcon,
-  SettingsIcon,
-  TriangleAlertIcon,
-  UserCheckIcon,
-  UsersIcon,
-} from "lucide-react";
-import { AsyncResult, Atom } from "effect/reactivity";
-import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
-import {
-  Fragment,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { AsyncResult } from "effect/reactivity";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { useContext, useState, type ReactNode } from "react";
 
-import { RefreshIcon } from "~/components/ui/refresh-icon";
-import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
-import {
-  IssueListGhost,
-  IssueListHeader,
-  IssueRow,
-  type IssueRowTarget,
-} from "~/components/issue/IssueRow";
-import {
-  issuePanelReference,
-  useIssueIntentPrefetch,
-} from "~/components/issue/useIssueIntentPrefetch";
+import { IssueFiltersMenu } from "./IssueListFilterPickers";
 import {
   issueListPreferences,
   writeIssueListPreferences,
   type IssueListPreferences,
-} from "~/components/issue/issueListPreferences";
-import { IssueGlyph, issueTrackerPresentation } from "~/components/issue/issuePresentation";
-import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDetailPanel";
-import { PullRequestMarkdownPanelContext } from "~/components/pullRequest/PullRequestMarkdown";
-import {
-  pullRequestProjectKey,
-  PullRequestSearchInput,
-  type PullRequestFilterOption,
-} from "~/components/pullRequest/PullRequestListFilters";
-import { type Unresolved } from "~/i18n/messages";
-import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
-import { IssueFiltersMenu } from "./IssueListFilterPickers";
+} from "./issueListPreferences";
+import { IssueGlyph, issueTrackerPresentation } from "./issuePresentation";
 import {
   errorMatchesIssueSource,
   issueFilterProjects,
@@ -85,22 +30,11 @@ import {
   requestedIssueSource,
   resolveIssuesPageSource,
 } from "./issuesSearch.logic";
+import { pullRequestProjectKey } from "~/components/pullRequest/PullRequestListFilters";
+import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
+import { readableFailure } from "~/components/pullRequest/pullRequestDetail.logic";
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
-import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
-import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
-import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
-import {
-  IssueSourceSwitch,
-  trackerInIssueSource,
-  useOpenIssues,
-} from "~/fork/issues/IssueSourceSwitch";
-import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
-import { Button } from "~/components/ui/button";
-import { Separator } from "~/components/ui/separator";
-import { Switch } from "~/components/ui/switch";
-import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
-import { Alert, AlertAction, AlertDescription } from "~/components/ui/alert";
-import { cn } from "~/lib/utils";
+import { RefreshIcon } from "~/components/ui/refresh-icon";
 import {
   Empty,
   EmptyContent,
@@ -109,43 +43,52 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "~/components/ui/empty";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
 import { SidebarInset } from "~/components/ui/sidebar";
-import { isCommandPaletteOpen } from "~/commandPaletteBus";
-import { isElectron } from "~/env";
-import { useActiveCopyReferenceReader } from "~/hooks/useActiveCopyReferenceTarget";
-import { useLiveRefresh } from "~/hooks/useLiveRefresh";
-import { copyActiveReference } from "~/lib/copyThreadReference";
-import { resolveShortcutCommand, shortcutLabelForCommand } from "~/keybindings";
-import { isRightPanelShortcutBlockedByContextMenu } from "~/shortcuts/rightPanelShortcuts";
-import { isTerminalFocused } from "~/lib/terminalFocus";
-import { workspaceAreaProps } from "~/lib/workspaceFocus";
-import { usePanelAnimationSettings, usePanelPresence } from "~/panelAnimations";
+import { Button } from "~/components/ui/button";
+import { toastManager } from "~/components/ui/toast";
+import { trackerInIssueSource, useOpenIssues } from "~/fork/issues/IssueSourceSwitch";
 import {
-  ISSUES_PANEL_REF,
-  selectActiveRightPanelSurface,
-  selectSelectedRightPanelSurface,
-  selectThreadRightPanelState,
-  useRightPanelStore,
-  type PullRequestSurface,
-  type RightPanelSurface,
-} from "~/rightPanelStore";
-import { useAtomCommand } from "~/state/use-atom-command";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+  IssueWorkspaceHeaderActions,
+  IssueWorkspaceNotice,
+  IssueWorkspaceShell,
+  IssueWorkspaceToolbar,
+  IssueWorkspaceView,
+  ProjectPicker,
+  type IssueBoardActions,
+  type IssueProjectOption,
+} from "~/fork/issues/IssueWorkspaceUi";
+import {
+  readIssueWorkspacePreferences,
+  writeIssueWorkspacePreferences,
+  type IssueWorkspaceView as IssueWorkspaceViewMode,
+} from "~/fork/issues/issueWorkspacePreferences";
+import { IssueDrawer, LiveIssuePane } from "~/fork/jira-board/JiraIssuePane";
+import { JiraCreateIssueDialog } from "~/fork/jira-board/JiraCreateIssueDialog";
+import { boardEntryKey, type WorkspaceIssueEntry } from "~/fork/jira-board/jiraBoard.logic";
+import {
+  ISSUE_INVOLVEMENT_TABS,
+  ISSUE_SORT_OPTIONS,
+  ISSUE_STATE_TABS,
+} from "~/fork/issues/issueFilterOptions";
+import { useLiveRefresh } from "~/hooks/useLiveRefresh";
+import { useOpenLink } from "~/browser/useOpenLink";
+import { workspaceAreaProps } from "~/lib/workspaceFocus";
 import { environmentAtomList, environmentIdsKey } from "~/state/environmentAtomList";
 import { useProjects } from "~/state/entities";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
-import { issueEnvironment, useIssueList } from "~/state/issues";
+import { issueEnvironment, refreshIssueLists, useIssueList } from "~/state/issues";
 import { issueTrackerEnvironment } from "~/state/issueTrackers";
 import { useDebouncedValue } from "~/state/queries";
-import { primaryServerKeybindingsAtom } from "~/state/server";
-import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
+import { useEnvironmentQuery } from "~/state/query";
+import { useAtomCommand } from "~/state/use-atom-command";
 
 export interface IssuesSearch extends IssueListPreferences {
   /** Fork: which source switch segment is shown; absent picks an available source. Jira lives at /jira. */
   readonly source?: "github" | "linear" | undefined;
   /** Fork: selected Linear team/project key; absent shows all teams. */
   readonly team?: string | undefined;
+  /** Fork: shared list/board layout; absent falls back to the saved layout (board by default). */
+  readonly view?: "list" | "board" | undefined;
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
   readonly selectedProjectId?: ProjectId | undefined;
   /** Part of the panel tab's identity, so a link reopens the tab a row press opened. */
@@ -155,48 +98,19 @@ export interface IssuesSearch extends IssueListPreferences {
   readonly key?: string | undefined;
 }
 
-const STATE_TABS = [
-  { value: "open", label: msg({ context: "issue state" })`Open`, Icon: IssueGlyph.issue },
-  { value: "closed", label: msg({ context: "issue state" })`Closed`, Icon: CircleCheckIcon },
-  { value: "all", label: msg({ context: "issue filter" })`All`, Icon: LayersIcon },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListState>>>;
-
-const INVOLVEMENT_TABS = [
-  { value: "all", label: msg({ context: "issue filter" })`Everyone`, Icon: UsersIcon },
-  { value: "assigned", label: msg("Assigned to me"), Icon: UserCheckIcon },
-  { value: "authored", label: msg("Opened by me"), Icon: PenLineIcon },
-  { value: "mentioned", label: msg("Mentioning me"), Icon: AtSignIcon },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueInvolvement>>>;
-
-const SORT_OPTIONS = [
-  { value: "updated", label: msg("Recently updated"), Icon: ClockIcon },
-  {
-    value: "created",
-    label: msg({ context: "sort order" })`Newest`,
-    Icon: CalendarArrowDownIcon,
-  },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListSort>>>;
-
-const PAGE_SIZE = 50;
+const PAGE_LIMIT = 200;
 const EMPTY_SET: ReadonlySet<string> = new Set();
-const EMPTY_RECORD = {} as const;
-const EMPTY_MAP = new Map<string, string>();
 
 const issueTrackerConnectionsListAtom = environmentAtomList(
   "fork:issues:connections",
   (environmentId) => issueTrackerEnvironment.connections({ environmentId, input: {} }),
 );
 
-function getShortcutContext() {
-  return {
-    terminalFocus: isTerminalFocused(),
-    terminalOpen: false,
-    previewFocus: false,
-    previewOpen: false,
-    modelPickerOpen: false,
-    isWeb: !isElectron,
-    isDesktop: isElectron,
-  };
+function displayKeyFor(reference: IssueRef): string {
+  if (reference.tracker === "github") return `#${reference.key}`;
+  return reference.key.startsWith(`${reference.scope}-`)
+    ? reference.key
+    : `${reference.scope}-${reference.key}`;
 }
 
 export function IssuesPage() {
@@ -209,43 +123,72 @@ export function IssuesPage() {
   const { environments } = useEnvironments();
   const projects = useProjects();
   const issuesSupported = useIssuesSupported();
-  const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const registry = useContext(RegistryContext);
 
   const capableEnvironments = environments.filter(
     (environment) => environment.serverConfig?.environment.capabilities.issues === true,
   );
+  const capableIds = capableEnvironments.map((environment) => environment.environmentId);
   const environmentLabels = new Map(environments.map((e) => [e.environmentId, e.label] as const));
   const capableProjects = projects.filter((project) =>
     capableEnvironments.some((e) => e.environmentId === project.environmentId),
   );
   const filterProjects = issueFilterProjects(capableProjects, environmentLabels);
-  const hiddenProjects = issueProjectKeys(search.hideProjects);
-
   const debouncedQuery = useDebouncedValue(search.q ?? "", 300);
   const requestedSource = requestedIssueSource(search);
-  const linearConnectionResults = useAtomValue(
+  const connectionResults = useAtomValue(
     issueTrackerConnectionsListAtom(
       environmentIdsKey(
-        requestedSource === "linear" ? capableEnvironments.map((e) => e.environmentId) : [],
+        requestedSource === "linear" || requestedSource === undefined ? capableIds : [],
       ),
     ),
   );
+  let linearConnected = false;
+  let linearEnvironmentId: EnvironmentId | null = null;
   const linearScopeMap = new Map<string, { readonly key: string; readonly name: string }>();
-  for (const result of linearConnectionResults) {
+  const connectionEnvironmentIds =
+    requestedSource === "linear" || requestedSource === undefined ? capableIds : [];
+  for (const [index, result] of connectionResults.entries()) {
+    const connectionEnvironmentId = connectionEnvironmentIds[index];
     const data = AsyncResult.getOrElse(result, () => null);
     for (const tracker of [...(data?.trackers ?? []), ...(data?.accounts ?? [])]) {
       if (tracker.tracker !== "linear" || !tracker.connected) continue;
+      linearConnected = true;
+      if (linearEnvironmentId === null && connectionEnvironmentId) {
+        linearEnvironmentId = connectionEnvironmentId;
+      }
       for (const scope of tracker.scopes) {
         if (!linearScopeMap.has(scope.key)) linearScopeMap.set(scope.key, scope);
       }
     }
   }
   const linearScopes = [...linearScopeMap.values()].toSorted((a, b) => a.key.localeCompare(b.key));
+  const linearConnectionsPending = connectionResults.some((result) => result.waiting);
+
+  const workspacePrefs = {
+    github: readIssueWorkspacePreferences("github"),
+    linear: readIssueWorkspacePreferences("linear"),
+  };
+  const storedGithubProject =
+    requestedSource === "github" ? workspacePrefs.github.project : undefined;
+  const storedGithubHiddenProjects =
+    storedGithubProject &&
+    filterProjects.some((project) => pullRequestProjectKey(project) === storedGithubProject)
+      ? filterProjects
+          .filter((project) => pullRequestProjectKey(project) !== storedGithubProject)
+          .map((project) => [project.environmentId, project.id] as const)
+      : undefined;
+  const effectiveHideProjects = search.hideProjects ?? storedGithubHiddenProjects;
+  const hiddenProjects = issueProjectKeys(effectiveHideProjects);
+  const linearTeamPreference =
+    search.team ?? (requestedSource === "linear" ? workspacePrefs.linear.project : undefined);
   const listInput: IssueListInput = {
     state: search.status,
     involvement: search.who,
-    limit: PAGE_SIZE,
-    ...(requestedSource === "linear" && search.team ? { scope: search.team } : {}),
+    limit: PAGE_LIMIT,
+    ...(requestedSource === "linear" && linearTeamPreference
+      ? { scope: linearTeamPreference }
+      : {}),
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
     ...(search.label?.length ? { labels: search.label } : {}),
     ...(search.assignee ? { assignee: search.assignee } : {}),
@@ -257,14 +200,13 @@ export function IssuesPage() {
   const targets = everyProjectHidden
     ? []
     : issueListTargets(
-        capableEnvironments.map((e) => e.environmentId),
+        capableIds,
         capableProjects,
-        search.hideProjects,
+        effectiveHideProjects,
         listInput,
         requestedSource,
       );
   const list = useIssueList(targets);
-  // Refreshing a list still loading would cancel it and start over, losing the scopes already read.
   useLiveRefresh(
     () => {
       if (!list.isPending) list.reload();
@@ -272,126 +214,113 @@ export function IssuesPage() {
     { key: JSON.stringify(targets) },
   );
 
-  const [pagesAtom] = useState(() =>
-    Atom.make<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map()),
-  );
-  const [pages, setPages] = useAtom(pagesAtom);
-  const listKey = JSON.stringify(targets);
-  const held = holdIssuePages(list.answers, pages, listKey);
-  const activeListKey = useRef<string | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
-  useLayoutEffect(() => {
-    activeListKey.current = listKey;
-    return () => {
-      activeListKey.current = null;
-    };
-  }, [listKey]);
-  const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
-  const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
-    const input = targets.find((target) => target.environmentId === environmentId)?.input;
-    if (!input) return { failure: resolve(msg("The next page failed.")) };
-    const result = await loadPage({ environmentId, input: { ...input, cursors } });
-    if (result._tag !== "Failure") return result.value;
-    const failure = squashAtomCommandFailure(result);
-    return {
-      failure: failure instanceof Error ? failure.message : resolve(msg("The next page failed.")),
-    };
-  };
-  const [rereadPages] = useState(createIssuePageRereader);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A refreshed first page reads the pages "Load more" had reached again from the server, so they show what changed.
-  useEffect(() => {
-    rereadPages(held, readPage, (environmentId, next) =>
-      setPages((current) => new Map(current).set(environmentId, next)),
-    );
-  });
-  const [loadingMore, setLoadingMore] = useState<string | null>(null);
-  // One tracker group's button carries on that tracker's scopes only.
-  const loadMore = async (environmentId: EnvironmentId, host: string) => {
-    const page = held.get(environmentId);
-    const cursors = page ? issueCursorsForHost(page.nextCursors, host) : {};
-    if (!page || page.rereading || Object.keys(cursors).length === 0 || loadingMore !== null)
-      return;
-    setLoadingMore(`${environmentId} ${host}`);
-    const result = await readPage(environmentId, cursors);
-    setLoadingMore(null);
-    if (activeListKey.current !== listKey) return;
-    setPages((current) =>
-      applyIssueContinuations(current, list.readAnswers(), listKey, [
-        { environmentId, page, result, cursors },
-      ]),
-    );
-  };
-
-  // Rows grouped per tracker account, so a tracker that cannot be read says so where its rows
-  // would be, and each tracker's rows carry on from their own cursors.
-  // A server older than `excludeProjectIds` still answers for hidden projects.
-  // Fork: the source switch shows one source's trackers; Jira has its own page (the Jira board).
-  const allTrackers = [...held.values()].flatMap((page) => page.answer.trackers);
+  const allTrackers = list.answers.flatMap(([, answer]) => answer.trackers);
   const source = resolveIssuesPageSource(requestedSource, allTrackers);
   const inSource = (tracker: string) => trackerInIssueSource(tracker, source);
-  const shown =
-    hiddenProjects.size > 0 ||
-    [...held.values()].some(
-      (page) =>
-        page.answer.trackers.some((t) => !inSource(t.tracker)) ||
-        page.entries.some((e) => !inSource(e.tracker)) ||
-        (page.answer.scopes?.some((s) => !inSource(s.tracker)) ?? false),
-    )
-      ? new Map(
-          [...held].map(([environmentId, page]) => [
-            environmentId,
-            {
-              ...page,
-              entries: page.entries.filter(
-                (entry) =>
-                  inSource(entry.tracker) &&
-                  !hiddenProjects.has(
-                    pullRequestProjectKey({ environmentId, id: entry.projectId }),
-                  ),
-              ),
-              errors: page.errors.filter(
-                (error) =>
-                  !hiddenProjects.has(
-                    pullRequestProjectKey({ environmentId, id: error.projectId }),
-                  ) &&
-                  errorMatchesIssueSource(
-                    error,
-                    page.answer,
-                    projects.find(
-                      (p) => p.environmentId === environmentId && p.id === error.projectId,
-                    ),
-                    source,
-                  ),
-              ),
-              answer: {
-                ...page.answer,
-                scopes: page.answer.scopes?.filter(
-                  (scope) =>
-                    inSource(scope.tracker) &&
-                    !hiddenProjects.has(
-                      pullRequestProjectKey({ environmentId, id: scope.projectId }),
-                    ),
-                ),
-                trackers: page.answer.trackers.filter((tracker) => inSource(tracker.tracker)),
-              },
-            },
-          ]),
-        )
-      : held;
-  const groups = groupIssues(shown, debouncedQuery, projects, search.order ?? "updated");
-  const issueCount = groups.reduce((total, group) => total + group.rows.length, 0);
-  const filterScopes = issueFilterScopes(
-    shown,
-    projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project))),
+  const linearTeam = search.team ?? workspacePrefs.linear.project;
+  const allEntries: WorkspaceIssueEntry[] = list.answers.flatMap(([environmentId, answer]) =>
+    answer.entries
+      .filter((entry) => inSource(entry.tracker))
+      .filter(
+        (entry) =>
+          !hiddenProjects.has(pullRequestProjectKey({ environmentId, id: entry.projectId })),
+      )
+      .filter(
+        (entry) =>
+          source !== "linear" ||
+          !linearTeam ||
+          entry.tracker !== "linear" ||
+          entry.scope.toLowerCase() === linearTeam.toLowerCase(),
+      )
+      .map((entry) => ({ ...entry, environmentId })),
   );
+  const sourceTrackers = allTrackers.filter((tracker) => inSource(tracker.tracker));
 
-  const updateSearch = (patch: { [Key in keyof IssuesSearch]?: IssuesSearch[Key] | undefined }) => {
+  const errorMessages: string[] = [];
+  const addError = (message: string) => {
+    if (!errorMessages.includes(message)) errorMessages.push(message);
+  };
+  if (list.error) addError(list.error);
+  for (const [environmentId, answer] of list.answers) {
+    for (const error of answer.errors) {
+      if (hiddenProjects.has(pullRequestProjectKey({ environmentId, id: error.projectId })))
+        continue;
+      const project = projects.find(
+        (candidate) =>
+          candidate.environmentId === environmentId && candidate.id === error.projectId,
+      );
+      if (!errorMatchesIssueSource(error, answer, project, source)) continue;
+      addError(`${error.projectTitle}: ${error.message}`);
+    }
+  }
+  for (const [environmentId, answer] of list.answers) {
+    for (const tracker of answer.trackers) {
+      if (!inSource(tracker.tracker) || tracker.configured) continue;
+      const duplicate = list.answers.some(
+        ([otherEnvironment, otherAnswer]) =>
+          otherEnvironment !== environmentId &&
+          otherAnswer.trackers.some(
+            (other) =>
+              other.tracker === tracker.tracker && other.host === tracker.host && !other.configured,
+          ),
+      );
+      if (duplicate) continue;
+      addError(
+        tracker.detail === null
+          ? gt`This tracker cannot be read right now.`
+          : issueTrackerDetailText(tracker.detail, resolve),
+      );
+    }
+  }
+  const truncated = list.answers.some(([, answer]) => Object.keys(answer.nextCursors).length > 0);
+
+  const githubProjectOptions: IssueProjectOption[] = filterProjects.map((project) => ({
+    key: pullRequestProjectKey(project),
+    label: project.title,
+  }));
+  const linearProjectOptions: IssueProjectOption[] = linearScopes.map((scope) => ({
+    key: scope.key,
+    label: scope.name !== scope.key ? `${scope.key} · ${scope.name}` : scope.key,
+  }));
+  const projectOptions = source === "linear" ? linearProjectOptions : githubProjectOptions;
+  const shownGithubProjects = filterProjects.filter(
+    (project) => !hiddenProjects.has(pullRequestProjectKey(project)),
+  );
+  const githubSelectedKey =
+    shownGithubProjects.length === 1 && filterProjects.length > 1
+      ? pullRequestProjectKey(shownGithubProjects[0]!)
+      : undefined;
+  const linearSelectedKey =
+    linearTeam &&
+    linearProjectOptions.some((option) => option.key.toLowerCase() === linearTeam.toLowerCase())
+      ? (linearProjectOptions.find(
+          (option) => option.key.toLowerCase() === linearTeam.toLowerCase(),
+        )?.key ?? linearTeam)
+      : undefined;
+  const partialGithubProjects =
+    source === "github" &&
+    githubSelectedKey === undefined &&
+    hiddenProjects.size > 0 &&
+    shownGithubProjects.length > 0 &&
+    shownGithubProjects.length < filterProjects.length;
+  const projectValue =
+    source === "linear"
+      ? linearSelectedKey
+      : (githubSelectedKey ?? (partialGithubProjects ? "__some__" : undefined));
+  const selectedGithubProject = githubSelectedKey
+    ? filterProjects.find((project) => pullRequestProjectKey(project) === githubSelectedKey)
+    : undefined;
+  const storedView = source === "linear" ? workspacePrefs.linear.view : workspacePrefs.github.view;
+  const view: IssueWorkspaceViewMode = search.view ?? storedView ?? "board";
+
+  const updateSearch = (patch: Partial<IssuesSearch>) => {
     const merged = { ...search, ...patch };
     const next: IssuesSearch = {
       ...(merged.source ? { source: merged.source } : {}),
       ...(merged.team ? { team: merged.team } : {}),
       who: merged.who ?? search.who,
       status: merged.status ?? search.status,
+      ...(merged.view ? { view: merged.view } : {}),
       ...(merged.hideProjects?.length ? { hideProjects: merged.hideProjects } : {}),
       ...(merged.host ? { host: merged.host } : {}),
       q: merged.q || undefined,
@@ -419,75 +348,92 @@ export function IssuesPage() {
     key: undefined,
   } as const;
 
-  // One shared panel for the page, with a fixed sentinel ref, as the pull-request page does.
-  const rightPanelRef = capableEnvironments.length === 0 ? null : ISSUES_PANEL_REF;
-  const rightPanelState = useRightPanelStore((state) =>
-    selectThreadRightPanelState(state.byThreadKey, rightPanelRef),
-  );
-  const selectedSurface = useRightPanelStore((state) =>
-    selectSelectedRightPanelSurface(state.byThreadKey, rightPanelRef),
-  );
-  const panelSurface =
-    selectedSurface?.kind === "issue" || selectedSurface?.kind === "pull-request"
-      ? selectedSurface
-      : null;
-  const { active: panelAnimationsActive, durationMs } = usePanelAnimationSettings();
-  const presenceValue = { activeSurface: panelSurface, surfaces: rightPanelState.surfaces };
-  const presence = usePanelPresence(
-    rightPanelState.isOpen && panelSurface !== null,
-    presenceValue,
-    panelAnimationsActive,
-    rightPanelRef?.threadId ?? null,
-    durationMs,
-  );
-  const renderedSurface = presence.value?.activeSurface ?? null;
-  const panelEnvironmentId =
-    (renderedSurface?.environmentId as EnvironmentId | undefined) ??
-    capableEnvironments[0]?.environmentId ??
-    null;
-
-  const panelListEntry =
-    renderedSurface?.kind === "issue"
-      ? (groups
-          .flatMap((group) => group.rows)
-          .find(
-            (row) =>
-              row.environmentId === panelEnvironmentId &&
-              issueEntryKey(row) ===
-                issueEntryKey({
-                  ...renderedSurface,
-                  host: renderedSurface.host ?? row.host,
-                  projectId: renderedSurface.projectId as ProjectId,
-                }),
-          ) ?? null)
-      : null;
-
-  const selectSurfaceInUrl = (surface: RightPanelSurface | null) =>
-    updateSearch(
-      surface?.kind === "issue"
-        ? {
-            selectedEnvironmentId: surface.environmentId as EnvironmentId | undefined,
-            selectedProjectId: surface.projectId as ProjectId,
-            selectedHost: surface.host,
-            tracker: surface.tracker,
-            scope: surface.scope,
-            key: surface.key,
-          }
-        : clearedSelection,
+  const selectProject = (key: string | undefined) => {
+    if (source === "linear") {
+      updateSearch({ team: key });
+      writeIssueWorkspacePreferences("linear", { project: key });
+      return;
+    }
+    const hideProjects =
+      key === undefined
+        ? undefined
+        : filterProjects
+            .filter((project) => pullRequestProjectKey(project) !== key)
+            .map((project) => [project.environmentId, project.id] as const);
+    updateSearch({ hideProjects });
+    writeIssueWorkspacePreferences("github", { project: key });
+  };
+  const changeView = (next: IssueWorkspaceViewMode) => {
+    updateSearch({ view: next });
+    writeIssueWorkspacePreferences(source, { view: next });
+  };
+  const handleHiddenProjects = (
+    hideProjects: ReadonlyArray<readonly [EnvironmentId, ProjectId]>,
+  ) => {
+    updateSearch({ hideProjects: hideProjects.length > 0 ? hideProjects : undefined });
+    const shown = filterProjects.filter(
+      (project) =>
+        !hideProjects.some(([env, id]) => env === project.environmentId && id === project.id),
     );
+    writeIssueWorkspacePreferences("github", {
+      project:
+        shown.length === 1 && filterProjects.length > 1
+          ? pullRequestProjectKey(shown[0]!)
+          : undefined,
+    });
+  };
 
-  const prefetchEntry = useIssueIntentPrefetch((target) =>
-    groups.some((group) =>
-      group.rows.some(
-        (row) =>
-          row.environmentId === target.environmentId &&
-          issueEntryKey(row) === issueEntryKey(target),
-      ),
-    ),
+  const urlSelectionPresent = Boolean(
+    search.tracker && search.scope && search.key && search.selectedProjectId,
   );
-  const selectEntry = (entry: Omit<IssueRowTarget, "host"> & { readonly host?: string }) => {
-    if (rightPanelRef === null) return;
-    useRightPanelStore.getState().openIssue(rightPanelRef, entry);
+  const urlSelectionReference: IssueRef | null =
+    urlSelectionPresent &&
+    search.selectedProjectId !== undefined &&
+    search.tracker !== undefined &&
+    search.scope !== undefined &&
+    search.key !== undefined
+      ? {
+          projectId: search.selectedProjectId,
+          tracker: search.tracker as IssueTrackerKind,
+          ...(search.selectedHost === undefined ? {} : { host: search.selectedHost }),
+          scope: search.scope,
+          key: search.key,
+        }
+      : null;
+  const urlSelectedEntry = urlSelectionPresent
+    ? (allEntries.find(
+        (entry) =>
+          (search.selectedEnvironmentId === undefined ||
+            entry.environmentId === search.selectedEnvironmentId) &&
+          entry.projectId === search.selectedProjectId &&
+          entry.tracker === search.tracker &&
+          entry.scope === search.scope &&
+          entry.key === search.key &&
+          (search.selectedHost === undefined ||
+            entry.host.toLowerCase() === search.selectedHost.toLowerCase()),
+      ) ?? null)
+    : null;
+  const selectedEntry = urlSelectedEntry;
+  const selectedReference: IssueRef | null =
+    selectedEntry !== undefined && selectedEntry !== null
+      ? {
+          projectId: selectedEntry.projectId,
+          tracker: selectedEntry.tracker,
+          host: selectedEntry.host,
+          scope: selectedEntry.scope,
+          key: selectedEntry.key,
+        }
+      : urlSelectionReference;
+  const selectedEnvironmentId: EnvironmentId | null =
+    selectedEntry?.environmentId ??
+    (urlSelectionReference
+      ? (search.selectedEnvironmentId ?? capableEnvironments[0]?.environmentId ?? null)
+      : null);
+  const selectedLabel =
+    selectedEntry?.displayKey ?? (selectedReference ? displayKeyFor(selectedReference) : undefined);
+  const selectedKey = selectedEntry ? boardEntryKey(selectedEntry) : null;
+
+  const openEntry = (entry: WorkspaceIssueEntry) => {
     updateSearch({
       selectedEnvironmentId: entry.environmentId,
       selectedProjectId: entry.projectId,
@@ -497,169 +443,210 @@ export function IssuesPage() {
       key: entry.key,
     });
   };
-
-  // A link into the page names an issue before any row was pressed.
-  const urlNamedIssueRef = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors the URL-linked issue into the right panel store, hiding it when history clears the selection
-  useEffect(() => {
-    const wasNamed = urlNamedIssueRef.current;
-    urlNamedIssueRef.current = false;
-    if (rightPanelRef === null) return;
-    if (!search.tracker || !search.scope || !search.key || !search.selectedProjectId) {
-      // Back past the first selection: hide the issue, keeping its tab and any open pull request.
-      const store = useRightPanelStore.getState();
-      const active = selectActiveRightPanelSurface(store.byThreadKey, rightPanelRef);
-      if (wasNamed && active?.kind === "issue") store.close(rightPanelRef);
-      return;
-    }
-    urlNamedIssueRef.current = true;
-    useRightPanelStore.getState().openIssue(rightPanelRef, {
-      ...(search.selectedEnvironmentId === undefined
-        ? {}
-        : { environmentId: search.selectedEnvironmentId }),
-      projectId: search.selectedProjectId,
-      ...(search.selectedHost === undefined ? {} : { host: search.selectedHost }),
-      tracker: search.tracker,
-      scope: search.scope,
-      key: search.key,
-    });
-  }, [
-    rightPanelRef,
-    search.tracker,
-    search.scope,
-    search.key,
-    search.selectedProjectId,
-    search.selectedHost,
-    search.selectedEnvironmentId,
-  ]);
-
-  const closeSurfaces = (surfaces: readonly RightPanelSurface[]) => {
-    if (rightPanelRef === null) return;
-    useRightPanelStore.getState().closeSurfaces(
-      rightPanelRef,
-      surfaces.map((surface) => surface.id),
-    );
-    selectSurfaceInUrl(
-      selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, rightPanelRef),
-    );
-  };
-  const toggleRightPanel = () => {
-    if (rightPanelRef === null) return;
-    if (rightPanelState.isOpen) {
-      useRightPanelStore.getState().close(rightPanelRef);
-      updateSearch(clearedSelection);
-      return;
-    }
-    if (panelSurface === null) return;
-    useRightPanelStore.getState().show(rightPanelRef);
-    selectSurfaceInUrl(panelSurface);
+  const closeDrawer = () => {
+    if (urlSelectionPresent) updateSearch(clearedSelection);
   };
 
-  const readActiveCopyTarget = useActiveCopyReferenceReader({
-    panelRef: rightPanelRef,
-    fallbackEnvironmentId: panelEnvironmentId,
-    fallbackIssueUrl: panelListEntry?.url ?? null,
-    thread: null,
+  const setStateCommand = useAtomCommand(issueEnvironment.setState, { reportFailure: false });
+  const openLink = useOpenLink(null);
+  const entryRef = (entry: WorkspaceIssueEntry): IssueRef => ({
+    projectId: entry.projectId,
+    tracker: entry.tracker,
+    host: entry.host,
+    scope: entry.scope,
+    key: entry.key,
   });
+  const actions: IssueBoardActions = {
+    readStates: async (entry) => {
+      if (!entry.environmentId) return null;
+      const result = await executeAtomQuery(
+        registry,
+        issueEnvironment.detail({
+          environmentId: entry.environmentId,
+          input: entryRef(entry),
+        }),
+        { reportFailure: false },
+      );
+      return result._tag === "Failure" ? null : result.value.states;
+    },
+    setState: async (entry, column) => {
+      if (!entry.environmentId) return resolve(msg("This issue's server is unknown."));
+      const result = await setStateCommand({
+        environmentId: entry.environmentId,
+        input: { ...entryRef(entry), state: column.name },
+      });
+      if (result._tag === "Failure")
+        return readableFailure(squashAtomCommandFailure(result), "The tracker refused the move.");
+      refreshIssueLists(entry.environmentId);
+      return null;
+    },
+    open: openEntry,
+    openExternal: (entry) => void openLink(entry.url),
+  };
 
-  const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
-  const onRightPanelKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || isCommandPaletteOpen() || panelSurface === null) return;
-    const command = resolveShortcutCommand(event, keybindings, {
-      context: { ...getShortcutContext(), rightPanelOpen: rightPanelState.isOpen },
-    });
-    if (command === "thread.copyReference") {
-      const target = readActiveCopyTarget();
-      if (target === null) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) void copyActiveReference(target, { notifySuccess: true });
-      return;
+  const createEnvironmentId =
+    source === "linear"
+      ? linearEnvironmentId
+      : (selectedGithubProject?.environmentId ?? capableEnvironments[0]?.environmentId ?? null);
+  const canMove = useAtomValue(
+    issueEnvironment.setState.permissionAtom(
+      source === "linear"
+        ? linearEnvironmentId
+        : (selectedGithubProject?.environmentId ?? capableEnvironments[0]?.environmentId ?? null),
+    ),
+  );
+  const canCreate = useAtomValue(issueEnvironment.create.permissionAtom(createEnvironmentId));
+  const createIssue = useAtomCommand(issueEnvironment.create, { reportFailure: false });
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createProject, setCreateProject] = useState<string | null>(null);
+  const createScopes = new Map<string, IssueScopeRef>();
+  if (source === "linear" && createEnvironmentId !== null) {
+    const fallbackProjectId = projects.find(
+      (project) => project.environmentId === createEnvironmentId,
+    )?.id;
+    if (fallbackProjectId !== undefined) {
+      const linearTracker = IssueTrackerKind.make("linear");
+      for (const scope of linearScopes) {
+        createScopes.set(scope.key, {
+          projectId: fallbackProjectId,
+          tracker: linearTracker,
+          host: "linear.app",
+          scope: scope.key,
+        });
+      }
     }
-    if (command === "rightPanel.close" && !rightPanelState.isOpen) return;
-    if (command !== "rightPanel.toggle" && command !== "rightPanel.close") return;
-    if (isRightPanelShortcutBlockedByContextMenu(command)) return;
-    if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.repeat) return;
-    if (command === "rightPanel.close") {
-      if (!rightPanelTabsRef.current?.closeSelectedTabs()) closeSurfaces([panelSurface]);
-    } else toggleRightPanel();
-  });
+  }
+  for (const [environmentId, answer] of list.answers) {
+    if (createEnvironmentId !== null && environmentId !== createEnvironmentId) continue;
+    for (const scope of answer.scopes ?? []) {
+      if (!inSource(scope.tracker) || createScopes.has(scope.scope)) continue;
+      createScopes.set(scope.scope, scope);
+    }
+  }
+  for (const entry of allEntries) {
+    if (entry.environmentId !== createEnvironmentId || createScopes.has(entry.scope)) continue;
+    createScopes.set(entry.scope, {
+      projectId: entry.projectId,
+      tracker: entry.tracker,
+      host: entry.host,
+      scope: entry.scope,
+    });
+  }
+  const createProjects = [...createScopes.keys()].toSorted();
+  const matchCreateProject = (preferred: string | undefined) =>
+    preferred
+      ? createProjects.find((key) => key.toLowerCase() === preferred.toLowerCase())
+      : undefined;
+  const githubCreateScope = selectedGithubProject
+    ? createProjects.find((scope) =>
+        allEntries.some(
+          (entry) =>
+            entry.environmentId === selectedGithubProject.environmentId &&
+            entry.projectId === selectedGithubProject.id &&
+            entry.scope === scope,
+        ),
+      )
+    : undefined;
+  const defaultCreateProject =
+    matchCreateProject(source === "linear" ? linearTeam : githubCreateScope) ?? createProjects[0];
+  const createTarget = createProject ?? defaultCreateProject;
+  const createScope =
+    createOpen && canCreate && createTarget ? createScopes.get(createTarget) : undefined;
+  const candidates = useEnvironmentQuery(
+    createScope && createEnvironmentId
+      ? issueEnvironment.candidates({ environmentId: createEnvironmentId, input: createScope })
+      : null,
+  );
+  const createPeople =
+    candidates.data === null
+      ? createScope && candidates.error === null
+        ? null
+        : []
+      : candidates.data.assignees.map((person) => ({
+          id: person.id,
+          label: person.name ?? person.login,
+        }));
+  const supportsReporter = list.answers.some(([, answer]) =>
+    answer.trackers.some(
+      (tracker) => inSource(tracker.tracker) && tracker.capabilities?.reporter === true,
+    ),
+  );
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the document right panel shortcut
-  useEffect(() => {
-    document.addEventListener("keydown", onRightPanelKeyDown);
-    return () => document.removeEventListener("keydown", onRightPanelKeyDown);
-  }, []);
+  const filterScopes: IssueCandidatesTarget[] = [];
+  const seenScopeKeys = new Set<string>();
+  for (const [environmentId, answer] of list.answers) {
+    const covered =
+      answer.scopes ??
+      answer.entries.map(({ projectId, tracker, host, scope }) => ({
+        projectId,
+        tracker,
+        host,
+        scope,
+      }));
+    for (const scope of covered) {
+      if (!inSource(scope.tracker)) continue;
+      if (hiddenProjects.has(pullRequestProjectKey({ environmentId, id: scope.projectId })))
+        continue;
+      const key = `${environmentId}\u0000${scope.tracker}\u0000${(scope.host ?? "").toLowerCase()}\u0000${scope.scope.toLowerCase()}`;
+      if (seenScopeKeys.has(key)) continue;
+      seenScopeKeys.add(key);
+      filterScopes.push({ environmentId, input: scope });
+    }
+  }
 
-  // Every writable scope the workspace has, for the composer.
-
-  const showTracker = groups.length > 1;
   const noneAnswered = list.answers.length === 0;
-  const otherGitTracker = allTrackers.find((t) => trackerInIssueSource(t.tracker, "github"));
-  const otherGitProviderName = otherGitTracker
-    ? issueTrackerPresentation(otherGitTracker.tracker).providerName
-    : null;
-  const linearProviderName = issueTrackerPresentation("linear").providerName;
-  const hasLinearTracker = allTrackers.some((t) => trackerInIssueSource(t.tracker, "linear"));
-  const hasJiraTracker = allTrackers.some((t) => t.tracker === "jira");
   const noMatches =
     debouncedQuery.length > 0 &&
-    groups.every(
-      (group) =>
-        group.tracker.configured &&
-        group.rows.length === 0 &&
-        group.errors.length === 0 &&
-        group.more.length === 0,
-    );
+    allEntries.length === 0 &&
+    sourceTrackers.length > 0 &&
+    !list.isPending;
+  const providerName = issueTrackerPresentation(source).providerName;
 
-  const listBody: ReactNode = !issuesSupported ? (
-    <PullRequestsUnavailableState
-      title={gt`Issues unavailable`}
-      error={gt`Update this environment's T3 Code server to browse issues.`}
-    />
-  ) : noneAnswered && list.isPending ? (
-    <IssueListGhost />
-  ) : noneAnswered && list.error ? (
-    <PullRequestsUnavailableState
-      error={list.error}
-      onRetry={list.retry}
-      refreshing={list.isPending}
-    />
-  ) : everyProjectHidden ? (
-    <Empty>
-      <EmptyMedia variant="icon">
-        <IssueGlyph.page />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>Every project is hidden</T>
-        </EmptyTitle>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="outline" onClick={() => updateSearch({ hideProjects: undefined })}>
-          <T>Show all projects</T>
-        </Button>
-      </EmptyContent>
-    </Empty>
-  ) : groups.length === 0 ? (
-    allTrackers.length === 0 ? (
+  let content: ReactNode;
+  if (!issuesSupported) {
+    content = (
+      <PullRequestsUnavailableState
+        title={gt`Issues unavailable`}
+        error={gt`Update this environment's T3 Code server to browse issues.`}
+      />
+    );
+  } else if (noneAnswered && list.isPending) {
+    content = (
+      <IssueWorkspaceNotice>
+        <T>Loading issues…</T>
+      </IssueWorkspaceNotice>
+    );
+  } else if (everyProjectHidden) {
+    content = (
       <Empty>
         <EmptyMedia variant="icon">
           <IssueGlyph.page />
         </EmptyMedia>
         <EmptyHeader>
           <EmptyTitle>
-            <T>No trackers to read</T>
+            <T>Every project is hidden</T>
           </EmptyTitle>
-          <EmptyDescription>
-            <T>Add a project whose remote is on a supported tracker.</T>
-          </EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <Button
+            variant="outline"
+            onClick={() => {
+              updateSearch({ hideProjects: undefined });
+              writeIssueWorkspacePreferences("github", { project: undefined });
+            }}
+          >
+            <T>Show all projects</T>
+          </Button>
+        </EmptyContent>
       </Empty>
-    ) : source === "linear" ? (
+    );
+  } else if (
+    source === "linear" &&
+    !linearConnected &&
+    !linearConnectionsPending &&
+    allEntries.length === 0
+  ) {
+    content = (
       <Empty>
         <EmptyMedia variant="icon">
           <IssueGlyph.page />
@@ -673,18 +660,9 @@ export function IssuesPage() {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row flex-wrap justify-center">
-          {otherGitProviderName ? (
-            <Button variant="outline" size="sm" onClick={() => void openIssues("github")}>
-              <T>
-                View <Var>{otherGitProviderName}</Var> issues
-              </T>
-            </Button>
-          ) : null}
-          {hasJiraTracker ? (
-            <Button variant="outline" size="sm" onClick={() => void openIssues("jira")}>
-              <T>Open Jira board</T>
-            </Button>
-          ) : null}
+          <Button variant="outline" size="sm" onClick={() => void openIssues("github")}>
+            <T>View Git host issues</T>
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -694,184 +672,81 @@ export function IssuesPage() {
           </Button>
         </EmptyContent>
       </Empty>
-    ) : (
+    );
+  } else if (noMatches) {
+    content = (
+      <Empty>
+        <EmptyMedia variant="icon">
+          <RefreshIcon />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>
+            <T>Nothing matches that.</T>
+          </EmptyTitle>
+          <EmptyDescription>{gt`Try fewer words, or search by issue number or label.`}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row justify-center">
+          <Button variant="outline" size="sm" onClick={() => updateSearch({ q: undefined })}>
+            {gt`Clear search`}
+          </Button>
+          {search.status === "all" ? null : (
+            <Button variant="outline" size="sm" onClick={() => updateSearch({ status: "all" })}>
+              {gt`Include closed issues`}
+            </Button>
+          )}
+        </EmptyContent>
+      </Empty>
+    );
+  } else if (allEntries.length === 0 && sourceTrackers.length === 0 && list.answers.length > 0) {
+    content = (
       <Empty>
         <EmptyMedia variant="icon">
           <IssueGlyph.page />
         </EmptyMedia>
         <EmptyHeader>
           <EmptyTitle>
-            <T>No git host trackers to read</T>
+            <T>No trackers to read</T>
           </EmptyTitle>
           <EmptyDescription>
-            <T>
-              Add a project whose remote is on a supported git host, or switch to another tracker.
-            </T>
+            <T>Add a project whose remote is on a supported tracker.</T>
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row flex-wrap justify-center">
-          {hasLinearTracker ? (
-            <Button variant="outline" size="sm" onClick={() => void openIssues("linear")}>
-              <T>
-                View <Var>{linearProviderName}</Var> issues
-              </T>
-            </Button>
-          ) : null}
-          {hasJiraTracker ? (
-            <Button variant="outline" size="sm" onClick={() => void openIssues("jira")}>
-              <T>Open Jira board</T>
-            </Button>
-          ) : null}
+          <Button variant="outline" size="sm" onClick={() => void openIssues("linear")}>
+            <T>View Linear issues</T>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void openIssues("jira")}>
+            <T>Open Jira board</T>
+          </Button>
         </EmptyContent>
       </Empty>
-    )
-  ) : (
-    <div className="flex flex-col">
-      {list.error ? (
-        <Alert variant="error" size="compact" className="mx-5 my-2.5">
-          <TriangleAlertIcon aria-hidden />
-          <AlertDescription>
-            <span>
-              <T>
-                <Var>{list.error}</Var> Showing the issues that loaded.
-              </T>
-            </span>
-          </AlertDescription>
-          <AlertAction>
-            <Button size="xs" variant="outline" onClick={list.retry}>
-              <T>Retry</T>
-            </Button>
-          </AlertAction>
-        </Alert>
+    );
+  } else {
+    content = (
+      <IssueWorkspaceView
+        view={view}
+        entries={allEntries}
+        actions={actions}
+        selectedKey={selectedKey}
+        canMove={canMove}
+        environmentLabels={environmentLabels}
+      />
+    );
+  }
+
+  const drawerOpen = selectedReference !== null && selectedEnvironmentId !== null;
+  const pane = (
+    <IssueDrawer open={drawerOpen} onClose={closeDrawer}>
+      {drawerOpen && selectedReference !== null && selectedEnvironmentId !== null ? (
+        <LiveIssuePane
+          environmentId={selectedEnvironmentId}
+          reference={selectedReference}
+          entry={selectedEntry}
+          {...(selectedLabel ? { label: selectedLabel } : {})}
+          onClose={closeDrawer}
+        />
       ) : null}
-      <IssueListHeader />
-      {noMatches ? (
-        <Empty>
-          <EmptyMedia variant="icon">
-            <RefreshCwIcon />
-          </EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>
-              <T>Nothing matches that.</T>
-            </EmptyTitle>
-            <EmptyDescription>{gt`Try fewer words, or search by issue number or label.`}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row justify-center">
-            <Button variant="outline" size="sm" onClick={() => updateSearch({ q: undefined })}>
-              {gt`Clear search`}
-            </Button>
-            {search.status === "all" ? null : (
-              <Button variant="outline" size="sm" onClick={() => updateSearch({ status: "all" })}>
-                {gt`Include closed issues`}
-              </Button>
-            )}
-          </EmptyContent>
-        </Empty>
-      ) : null}
-      {noMatches
-        ? null
-        : groups.map((group) => {
-            const presentation = issueTrackerPresentation(group.tracker.tracker);
-            const showScope = new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
-            return (
-              <section key={issueTrackerKey(group.tracker)} className="flex flex-col">
-                <h2
-                  className={cn(
-                    "min-w-0 items-center gap-1.5 whitespace-nowrap border-b border-input px-5 py-2 text-2xs font-medium text-muted-foreground",
-                    showTracker || !group.tracker.configured ? "flex" : "sr-only",
-                  )}
-                >
-                  <presentation.Icon aria-hidden className="size-3.5 shrink-0" />
-                  <span className="shrink-0">{presentation.providerName}</span>
-                  <span className="min-w-0 truncate font-normal">
-                    {presentation.providerName.toLowerCase() !== group.tracker.host
-                      ? `· ${group.tracker.host} `
-                      : null}
-                    ·{" "}
-                    {gt`${plural(
-                      { count: group.tracker.projectCount },
-                      {
-                        one: part`${{ count: group.tracker.projectCount }} project`,
-                        other: part`${{ count: group.tracker.projectCount }} projects`,
-                      },
-                    )}`}
-                  </span>
-                </h2>
-                {!group.tracker.configured ? (
-                  <p className="px-5 py-2.5 text-xs text-muted-foreground">
-                    {group.tracker.detail === null
-                      ? gt`This tracker cannot be read right now.`
-                      : issueTrackerDetailText(group.tracker.detail, resolve)}
-                  </p>
-                ) : null}
-                {group.errors.map((error) => (
-                  <p
-                    key={`${error.environmentId}:${error.projectTitle}`}
-                    className="px-5 py-2 text-xs text-destructive"
-                  >
-                    {error.projectTitle}: {error.message}
-                  </p>
-                ))}
-                {group.tracker.configured &&
-                group.rows.length === 0 &&
-                group.errors.length === 0 ? (
-                  <p className="px-5 py-2.5 text-xs text-muted-foreground">
-                    {debouncedQuery ? (
-                      <T>Nothing matches that.</T>
-                    ) : (
-                      <T>No issues under these filters.</T>
-                    )}
-                  </p>
-                ) : null}
-                {group.rows.map((row) => {
-                  return (
-                    <IssueRow
-                      key={`${row.environmentId}:${issueEntryKey(row)}`}
-                      entry={row}
-                      selected={row === panelListEntry}
-                      showScope={showScope}
-                      showTracker={showTracker}
-                      {...(capableEnvironments.length > 1 &&
-                      environmentLabels.has(row.environmentId)
-                        ? { environmentLabel: environmentLabels.get(row.environmentId) }
-                        : {})}
-                      onSelect={selectEntry}
-                      onIntent={prefetchEntry}
-                    />
-                  );
-                })}
-                {group.more.map((environmentId) => {
-                  const page = held.get(environmentId);
-                  const moreFailure = page
-                    ? issueMoreFailureForHost(page, group.tracker.host)
-                    : null;
-                  return (
-                    <Fragment key={environmentId}>
-                      {moreFailure === null ? null : (
-                        <p className="px-5 pt-2 text-xs text-destructive">{moreFailure}</p>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="ghost-muted"
-                        className="mx-3 mt-1 self-start"
-                        disabled={loadingMore !== null}
-                        onClick={() => void loadMore(environmentId, group.tracker.host)}
-                      >
-                        {loadingMore === `${environmentId} ${group.tracker.host}` ? (
-                          <T>Loading…</T>
-                        ) : moreFailure === null ? (
-                          <T>Load more</T>
-                        ) : (
-                          <T>Retry</T>
-                        )}
-                      </Button>
-                    </Fragment>
-                  );
-                })}
-              </section>
-            );
-          })}
-    </div>
+    </IssueDrawer>
   );
 
   return (
@@ -879,377 +754,129 @@ export function IssuesPage() {
       {...workspaceAreaProps("issues", 1)}
       className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
     >
-      <div className="relative flex min-h-0 flex-1">
-        <div className="@container/issue-list flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-background">
-          <WorkspacePageHeader
-            electron={isElectron}
-            reserveNativeControls={!rightPanelState.isOpen}
-            className="relative bg-background"
-          >
-            <WorkspaceBreadcrumb ariaLabel={gt`Issues breadcrumb`}>
-              <WorkspaceBreadcrumbItem current>
-                <h1 className="truncate">
-                  <T context="page title, list of issues">Issues</T>
-                </h1>
-              </WorkspaceBreadcrumbItem>
-            </WorkspaceBreadcrumb>
-            <div className="ml-2 flex items-center gap-3 [-webkit-app-region:no-drag]">
-              <IssueSourceSwitch value={source} />
-              {source === "linear" ? (
-                <LinearScopePicker
-                  scopes={linearScopes}
-                  value={search.team}
-                  onChange={(team) => updateSearch({ team })}
-                />
-              ) : (
-                <IssueProjectPicker
-                  source={source}
-                  projects={filterProjects}
-                  hiddenProjects={hiddenProjects}
-                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1" />
-            <div
-              className="flex items-center gap-1.5 [-webkit-app-region:no-drag]"
-              data-workspace-titlebar-controls
-            >
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={gt`Refresh issues`}
-                onClick={list.refresh}
-                disabled={list.isPending}
-              >
-                <RefreshIcon size="md" refreshing={list.isPending} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={gt`Issue tracker settings`}
-                onClick={() => void navigateTo({ to: "/settings/source-control" })}
-              >
-                <SettingsIcon aria-hidden />
-              </Button>
-              <PanelLayoutControls
-                showTerminalControl={false}
-                showThreadPanelControl={false}
-                terminalAvailable={false}
-                terminalOpen={false}
-                terminalShortcutLabel={null}
-                threadPanelOpen={false}
-                threadPanelPresentation="inline"
-                threadPanelShortcutLabel={null}
-                onToggleThreadPanel={() => undefined}
-                rightPanelAvailable={panelSurface !== null}
-                rightPanelOpen={rightPanelState.isOpen}
-                rightPanelShortcutLabel={shortcutLabelForCommand(keybindings, "rightPanel.toggle")}
-                rightPanelUnavailableLabel={gt`Select an issue first`}
-                onToggleTerminal={() => undefined}
-                onToggleRightPanel={toggleRightPanel}
-              />
-            </div>
-          </WorkspacePageHeader>
-
-          {/* Fork: the filter bar the Jira board has (Figma 92:81); the rest sit in its filter menu. */}
-          <div className="flex shrink-0 items-center gap-2.5 overflow-x-auto border-b border-input px-5 py-2">
-            <ToggleGroup
-              aria-label={gt`Whose issues`}
-              variant="default"
-              value={search.who === "assigned" ? ["assigned"] : search.who === "all" ? ["all"] : []}
-              onValueChange={(value) => {
-                const who = value[0];
-                if (who === "assigned" || who === "all") updateSearch({ who });
-              }}
-            >
-              <Toggle value="assigned" variant="segmented" size="segmented">
-                <SegmentLabel>{resolve(msg("Assigned to me"))}</SegmentLabel>
-              </Toggle>
-              <Toggle value="all" variant="segmented" size="segmented">
-                <SegmentLabel>{resolve(msg({ context: "issue filter" })`Everyone`)}</SegmentLabel>
-              </Toggle>
-            </ToggleGroup>
-            <Separator orientation="vertical" className="h-4.5 self-center" />
-            <label className="flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-2xs-relaxed font-medium text-muted-foreground">
-              <Switch
-                checked={search.status === "open"}
-                onCheckedChange={(checked) => updateSearch({ status: checked ? "open" : "all" })}
-              />
-              <T>Open only</T>
-            </label>
-            <div className="min-w-0 flex-1" />
-            {list.isPending && issueCount === 0 ? null : (
-              <span className="shrink-0 text-2xs leading-2xs-relaxed text-muted-foreground tabular-nums">
-                {gt`${plural(
-                  { count: issueCount },
-                  {
-                    one: part`${{ count: issueCount }} issue`,
-                    other: part`${{ count: issueCount }} issues`,
-                  },
-                )}`}
-              </span>
-            )}
-            <IssueFiltersMenu
-              sort={search.order ?? "updated"}
-              sortOptions={resolveFilterOptions(SORT_OPTIONS, resolve)}
-              onSort={(order) =>
-                updateSearch({ order: order === "created" ? "created" : undefined })
-              }
-              state={search.status}
-              stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-              onState={(status) => updateSearch({ status })}
-              involvement={search.who}
-              involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-              onInvolvement={(who) => updateSearch({ who })}
-              scopes={filterScopes}
-              labels={search.label ?? []}
-              onLabels={(label) => updateSearch({ label })}
-              assignee={search.assignee}
-              onAssignee={(assignee) => updateSearch({ assignee })}
-              projects={filterProjects}
-              hiddenProjects={hiddenProjects}
-              onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+        <IssueWorkspaceShell
+          source={source}
+          project={
+            <ProjectPicker
+              source={source}
+              projects={projectOptions}
+              value={projectValue}
+              unlistedLabel={source === "github" ? gt`Some projects` : undefined}
+              onChange={selectProject}
             />
-            <div className="flex w-70 min-w-40 shrink">
-              <PullRequestSearchInput
-                value={search.q ?? ""}
-                label={gt`Search issues`}
-                placeholder={gt`Search issues`}
-                busy={
-                  (search.q ?? "") !== debouncedQuery ||
-                  (debouncedQuery.length > 0 && list.isPending)
-                }
-                onChange={(q) => updateSearch({ q: q || undefined })}
-                onSubmit={(q) => updateSearch({ q: q || undefined })}
-              />
-            </div>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto">{listBody}</div>
-        </div>
-
-        {presence.present &&
-        renderedSurface &&
-        panelEnvironmentId !== null &&
-        rightPanelRef !== null ? (
-          <RightPanelTabs
-            ref={rightPanelTabsRef}
-            mode="inline"
-            open={rightPanelState.isOpen}
-            keybindings={keybindings}
-            getShortcutContext={getShortcutContext}
-            widthStorageKey="t3code:issue-panel-width"
-            defaultWidth={typeof window === "undefined" ? 640 : Math.floor(window.innerWidth / 2)}
-            surfaces={presence.value?.surfaces ?? []}
-            environmentId={panelEnvironmentId}
-            activeSurfaceId={renderedSurface.id}
-            pendingSurfaceIds={EMPTY_SET}
-            previewSessions={EMPTY_RECORD}
-            desktopByTabId={EMPTY_RECORD}
-            terminalLabelsById={EMPTY_MAP}
-            onActivate={(surface) => {
-              useRightPanelStore.getState().activateSurface(rightPanelRef, surface.id);
-              selectSurfaceInUrl(surface);
-            }}
-            onCloseSurface={(surface) => closeSurfaces([surface])}
-            onCloseSelectedSurfaces={closeSurfaces}
-            onCloseOtherSurfaces={(surface) => {
-              useRightPanelStore.getState().closeOtherSurfaces(rightPanelRef, surface.id);
-              selectSurfaceInUrl(surface);
-            }}
-            onCloseSurfacesToRight={(surface) => {
-              useRightPanelStore.getState().closeSurfacesToRight(rightPanelRef, surface.id);
-              selectSurfaceInUrl(
-                selectActiveRightPanelSurface(
-                  useRightPanelStore.getState().byThreadKey,
-                  rightPanelRef,
-                ),
-              );
-            }}
-            onCloseAllSurfaces={() => {
-              useRightPanelStore.getState().closeAllSurfaces(rightPanelRef);
-              selectSurfaceInUrl(null);
-            }}
-            onMoveSurfaces={(surfaceIds, targetId) =>
-              useRightPanelStore.getState().moveSurfaces(rightPanelRef, surfaceIds, targetId)
-            }
-            onCopyFilePath={() => undefined}
-            onAddBrowser={() => undefined}
-            onAddBrowserInProfile={() => undefined}
-            onAddTerminal={() => undefined}
-            onAddDiff={() => undefined}
-            onAddFiles={() => undefined}
-            onAddPullRequest={() => undefined}
-            onAddPullRequests={() => undefined}
-            onAddDevice={() => undefined}
-            browserAvailable={false}
-            terminalAvailable={false}
-            diffAvailable={false}
-            filesAvailable={false}
-            pullRequestAvailable={false}
-            pullRequestsAvailable={false}
-            deviceAvailable={false}
-          >
-            <PullRequestMarkdownPanelContext value={rightPanelRef}>
-              {renderedSurface.kind === "issue" ? (
-                <IssueDetailPanel
-                  key={`${panelEnvironmentId}:${renderedSurface.id}`}
-                  environmentId={panelEnvironmentId}
-                  listEntry={panelListEntry}
-                  reference={issuePanelReference({
-                    projectId: renderedSurface.projectId as ProjectId,
-                    tracker: renderedSurface.tracker as IssueTrackerKind,
-                    host: renderedSurface.host,
-                    scope: renderedSurface.scope,
-                    key: renderedSurface.key,
-                  })}
-                  onSelectPullRequest={(reference) => {
-                    useRightPanelStore.getState().openPullRequest(rightPanelRef, {
-                      projectId: reference.projectId,
-                      repository: reference.repository,
-                      number: reference.number,
-                      ...(reference.host === undefined ? {} : { host: reference.host }),
-                      environmentId: panelEnvironmentId,
-                    });
-                  }}
-                  onSelectIssue={({ host, ...reference }) =>
-                    selectEntry({
-                      ...reference,
-                      ...(host === undefined ? {} : { host }),
-                      environmentId: panelEnvironmentId,
-                    })
+          }
+          actions={
+            <IssueWorkspaceHeaderActions
+              source={source}
+              view={view}
+              onViewChange={changeView}
+              onNewIssue={() => {
+                if (!canCreate || createProjects.length === 0) return;
+                setCreateProject(null);
+                setCreateOpen(true);
+              }}
+              newIssueDisabled={!canCreate || createProjects.length === 0}
+              onRefresh={() => list.reload()}
+              refreshing={list.isPending}
+            />
+          }
+          toolbar={
+            <IssueWorkspaceToolbar
+              search={search}
+              update={updateSearch}
+              involvement={search.who}
+              onInvolvementChange={(who) => updateSearch({ who })}
+              scopeLabel={gt`Open only`}
+              scopeChecked={search.status === "open"}
+              onScopeChange={(checked) => updateSearch({ status: checked ? "open" : "all" })}
+              count={list.isPending && allEntries.length === 0 ? null : allEntries.length}
+              searchBusy={
+                (search.q ?? "") !== debouncedQuery || (debouncedQuery.length > 0 && list.isPending)
+              }
+              filters={
+                <IssueFiltersMenu
+                  sort={search.order ?? "updated"}
+                  sortOptions={resolveFilterOptions(ISSUE_SORT_OPTIONS, resolve)}
+                  onSort={(order) =>
+                    updateSearch({ order: order === "created" ? "created" : undefined })
                   }
+                  state={search.status}
+                  stateOptions={resolveFilterOptions(ISSUE_STATE_TABS, resolve)}
+                  onState={(status) => updateSearch({ status })}
+                  involvement={search.who}
+                  involvementOptions={resolveFilterOptions(ISSUE_INVOLVEMENT_TABS, resolve)}
+                  onInvolvement={(who) => updateSearch({ who })}
+                  scopes={filterScopes}
+                  labels={search.label ?? []}
+                  onLabels={(label) => updateSearch({ label })}
+                  assignee={search.assignee}
+                  onAssignee={(assignee) => updateSearch({ assignee })}
+                  projects={source === "github" ? filterProjects : []}
+                  hiddenProjects={source === "github" ? hiddenProjects : EMPTY_SET}
+                  onHiddenProjects={handleHiddenProjects}
                 />
-              ) : (
-                <PullRequestDetailPanel
-                  key={renderedSurface.id}
-                  getShortcutContext={getShortcutContext}
-                  shortcutsEnabled={panelSurface?.id === renderedSurface.id}
-                  environmentId={panelEnvironmentId}
-                  reference={{
-                    projectId: (renderedSurface as PullRequestSurface).projectId as ProjectId,
-                    repository: (renderedSurface as PullRequestSurface).repository,
-                    number: (renderedSurface as PullRequestSurface).number,
-                    ...((renderedSurface as PullRequestSurface).host
-                      ? { host: (renderedSurface as PullRequestSurface).host }
-                      : {}),
-                  }}
-                />
-              )}
-            </PullRequestMarkdownPanelContext>
-          </RightPanelTabs>
-        ) : null}
+              }
+            />
+          }
+          pane={pane}
+        >
+          {errorMessages.length > 0 || truncated ? (
+            <div className="flex shrink-0 flex-col gap-1 px-5 pt-2.5 text-2xs leading-2xs-relaxed">
+              {errorMessages.map((message) => (
+                <p key={message} className="text-destructive">
+                  {message}
+                </p>
+              ))}
+              {truncated ? (
+                <p className="text-muted-foreground">
+                  <T>
+                    Showing the 200 most recently updated issues. Refine your search to see others.
+                  </T>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {content}
+        </IssueWorkspaceShell>
       </div>
-    </SidebarInset>
-  );
-}
-
-/** The segmented size asks for 11px text, but the toggle's desktop text size outranks it. */
-function SegmentLabel({ children }: { children: React.ReactNode }) {
-  return <span className="text-2xs leading-2xs-relaxed">{children}</span>;
-}
-
-/** Fork: header team/project selector for Linear when connected without per-project bindings. */
-function LinearScopePicker({
-  scopes,
-  value,
-  onChange,
-}: {
-  scopes: ReadonlyArray<{ readonly key: string; readonly name: string }>;
-  value: string | undefined;
-  onChange: (team: string | undefined) => void;
-}) {
-  const gt = useGT();
-  const { Icon } = issueTrackerPresentation("linear");
-  if (scopes.length < 2 && !value) return null;
-  const current = value ? scopes.find((scope) => scope.key === value) : undefined;
-  const allLabel = gt`All projects`;
-  const label = current
-    ? current.name !== current.key
-      ? `${current.key} · ${current.name}`
-      : current.key
-    : (value ?? allLabel);
-  return (
-    <Menu>
-      <MenuTrigger aria-label={label} render={<Button variant="outline" />}>
-        <Icon aria-hidden />
-        <span className="max-w-48 truncate font-normal">{label}</span>
-        <ChevronsUpDownIcon aria-hidden />
-      </MenuTrigger>
-      <MenuPopup align="start" className="max-h-72 overflow-y-auto">
-        <MenuRadioGroup
-          value={value ?? ""}
-          onValueChange={(next) => onChange((next as string) || undefined)}
-        >
-          <MenuRadioItem value="">{allLabel}</MenuRadioItem>
-          {scopes.map((scope) => (
-            <MenuRadioItem key={scope.key} value={scope.key}>
-              <span className="truncate">
-                {scope.name !== scope.key ? `${scope.key} · ${scope.name}` : scope.key}
-              </span>
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
-  );
-}
-
-/**
- * Fork: the header's repository picker (Figma 156:16935). Showing one project hides the rest;
- * the filter menu still picks any set of projects.
- */
-function IssueProjectPicker({
-  source,
-  projects,
-  hiddenProjects,
-  onHiddenProjects,
-}: {
-  source: "github" | "linear";
-  projects: ReturnType<typeof issueFilterProjects>;
-  hiddenProjects: ReadonlySet<string>;
-  onHiddenProjects: (hideProjects: IssuesSearch["hideProjects"]) => void;
-}) {
-  const gt = useGT();
-  const { Icon } = issueTrackerPresentation(source);
-  if (projects.length < 2) return null;
-  const shown = projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project)));
-  const only = shown.length === 1 ? shown[0] : undefined;
-  const allLabel = source === "linear" ? gt`All projects` : gt`All repositories`;
-  const label = only ? only.title : shown.length === projects.length ? allLabel : gt`Some projects`;
-  return (
-    <Menu>
-      <MenuTrigger aria-label={label} render={<Button variant="outline" />}>
-        <Icon aria-hidden />
-        <span className="max-w-48 truncate font-normal">{label}</span>
-        <ChevronsUpDownIcon aria-hidden />
-      </MenuTrigger>
-      <MenuPopup align="start">
-        <MenuRadioGroup
-          value={only ? pullRequestProjectKey(only) : ""}
-          onValueChange={(next) => {
-            const key = next as string;
-            onHiddenProjects(
-              key === ""
-                ? undefined
-                : projects
-                    .filter((project) => pullRequestProjectKey(project) !== key)
-                    .map((project) => [project.environmentId, project.id] as const),
+      <JiraCreateIssueDialog
+        open={createOpen && canCreate}
+        onOpenChange={setCreateOpen}
+        projects={createProjects}
+        defaultProject={createTarget}
+        people={createPeople}
+        onProjectChange={setCreateProject}
+        trackerName={providerName}
+        showReporter={supportsReporter}
+        onCreate={async (draft) => {
+          if (!createEnvironmentId) return resolve(msg("No connected server can file issues."));
+          const scope = createScopes.get(draft.project);
+          if (!scope) return resolve(msg("No project is available for this scope."));
+          const result = await createIssue({
+            environmentId: createEnvironmentId,
+            input: {
+              ...scope,
+              title: draft.title,
+              body: draft.body,
+              labels: [],
+              assignees: draft.assignee ? [draft.assignee] : [],
+              ...(supportsReporter && draft.reporter ? { reporter: draft.reporter } : {}),
+            },
+          });
+          if (result._tag === "Failure")
+            return readableFailure(
+              squashAtomCommandFailure(result),
+              `${providerName} refused the issue.`,
             );
-          }}
-        >
-          <MenuRadioItem value="">{allLabel}</MenuRadioItem>
-          {projects.map((project) => (
-            <MenuRadioItem
-              key={pullRequestProjectKey(project)}
-              value={pullRequestProjectKey(project)}
-            >
-              {project.title}
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
+          refreshIssueLists(createEnvironmentId);
+          toastManager.add({
+            type: "success",
+            title: gt`Created ${{ key: result.value.displayKey }}`,
+          });
+          return null;
+        }}
+      />
+    </SidebarInset>
   );
 }

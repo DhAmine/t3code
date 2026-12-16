@@ -70,6 +70,7 @@ import { useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { JiraIssueTypeIcon, JiraPriorityIcon, JiraStatusPill } from "./JiraIssueIcons";
+import { IssueStatusPill } from "../issues/IssueStatusPill";
 import { figmaIcon } from "../icons/figmaIcon";
 import detailStatus from "../icons/figma/detail-status.svg?raw";
 import detailType from "../icons/figma/detail-type.svg?raw";
@@ -83,7 +84,7 @@ const DetailTypeIcon = figmaIcon("JiraDetailType", detailType);
  * instead of cutting it; open and close follow the panel animation length set in Settings.
  * Escape or a click outside closes it.
  */
-export function JiraIssueDrawer({
+export function IssueDrawer({
   open,
   onClose,
   children,
@@ -117,12 +118,12 @@ export function JiraIssueDrawer({
  * sits at the top right over the issue's first row, which is then the header.
  */
 function PaneShell({
-  entry,
+  label,
   onClose,
   header,
   children,
 }: {
-  entry: IssueListEntry;
+  label: string;
   onClose: () => void;
   header?: React.ReactNode;
   children: React.ReactNode;
@@ -134,7 +135,7 @@ function PaneShell({
   );
   if (header) {
     return (
-      <div aria-label={`${entry.displayKey} details`} className="flex min-h-0 flex-1 flex-col">
+      <div aria-label={`${label} details`} className="flex min-h-0 flex-1 flex-col">
         <div className="flex h-[50px] shrink-0 items-center gap-2.5 border-b border-input pr-4 pl-6">
           {header}
           <Separator orientation="vertical" className="h-4.5 self-center" />
@@ -147,7 +148,7 @@ function PaneShell({
   return (
     <div
       data-fork-jira-pane=""
-      aria-label={`${entry.displayKey} details`}
+      aria-label={`${label} details`}
       className="relative flex min-h-0 flex-1 flex-col"
     >
       <div className="absolute top-3 right-3 z-20">{close}</div>
@@ -257,9 +258,11 @@ function JiraPaneLoading({ seed }: { seed: IssueListEntry | null }) {
                 <MetaBar width="35%" />
               )}
             </PullRequestMetaRow>
-            <PullRequestMetaRow icon={<UserIcon className="size-3.5" />} label="Reporter">
-              <MetaBar width="30%" />
-            </PullRequestMetaRow>
+            {!seed || seed.tracker === "jira" ? (
+              <PullRequestMetaRow icon={<UserIcon className="size-3.5" />} label="Reporter">
+                <MetaBar width="30%" />
+              </PullRequestMetaRow>
+            ) : null}
             {seed ? <JiraTypePriorityRows issue={seed} /> : null}
           </div>
         </div>
@@ -392,33 +395,43 @@ function JiraExtraRows(props: {
   );
 }
 
-export function LiveJiraIssuePane({
+export function LiveIssuePane({
   environmentId,
   entry,
+  reference,
+  label,
   onClose,
 }: {
   environmentId: EnvironmentId;
-  entry: IssueListEntry;
+  entry?: IssueListEntry | null;
+  reference?: IssueRef;
+  label?: string;
   onClose: () => void;
 }) {
-  const reference: IssueRef = {
-    projectId: entry.projectId,
-    tracker: entry.tracker,
-    host: entry.host,
-    scope: entry.scope,
-    key: entry.key,
-  };
+  let resolvedReference = reference;
+  if (resolvedReference === undefined) {
+    if (entry === null || entry === undefined) return null;
+    resolvedReference = {
+      projectId: entry.projectId,
+      tracker: entry.tracker,
+      host: entry.host,
+      scope: entry.scope,
+      key: entry.key,
+    };
+  }
+  const isJira = resolvedReference.tracker === "jira";
+  const displayLabel = label ?? entry?.displayKey ?? resolvedReference.key;
   return (
-    <PaneShell entry={entry} onClose={onClose}>
+    <PaneShell label={displayLabel} onClose={onClose}>
       <IssueDetailPanel
-        key={`${entry.scope}:${entry.key}`}
+        key={`${resolvedReference.scope}:${resolvedReference.key}`}
         environmentId={environmentId}
-        reference={reference}
-        listEntry={entry}
-        ExtraMetaRows={JiraExtraRows}
-        HeaderLead={JiraHeaderLead}
+        reference={resolvedReference}
+        listEntry={entry ?? null}
+        ExtraMetaRows={isJira ? JiraExtraRows : undefined}
+        HeaderLead={isJira ? JiraHeaderLead : undefined}
         AfterKey={JiraKeyCopy}
-        StateLabel={JiraStatusPill}
+        StateLabel={IssueStatusPill}
         LoadingState={JiraPaneLoading}
         inlineComments
       />
@@ -671,7 +684,7 @@ export function MockJiraIssuePane({
     </>
   );
   return (
-    <PaneShell entry={entry} onClose={onClose} header={header}>
+    <PaneShell label={entry.displayKey} onClose={onClose} header={header}>
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-6 pt-3 pb-5">
         {titleDraft === null ? (
           <div className="flex items-start gap-2">

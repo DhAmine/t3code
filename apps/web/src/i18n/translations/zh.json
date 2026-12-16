@@ -11890,7 +11890,9 @@
   "8da8a448c6efc2b2": "提及我",
   "29d8b88c443dab1f": "最近更新",
   "b09ad1ea73a1d76c": "最新",
-  "ee07a37a7d4fa36f": "下一页加载失败。",
+  "ed010ff4c4b11d71": "This issue's server is unknown.",
+  "90a0ea5e53556d69": "No connected server can file issues.",
+  "acf7607d34b7710e": "No project is available for this scope.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -11902,51 +11904,33 @@
   ],
   "66f919cd9fe92841": "暂时无法读取此跟踪器。",
   "487e4bdd845ad99f": "issue 导航路径",
-  "d1e2a4e443e39c86": "请先选择一个 issue",
+  "55c1f1fbda09abfe": ["Project: ", ["project"]],
+  "c68cec0232ee1b47": "Layout",
+  "8542eed2eb4b7c54": "List",
+  "8bd7c4a230951341": "Board",
   "924522624f4a105f": "谁的问题",
-  "37f1546497cfd101": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题"]
-      }
-    ]
-  ],
+  "371a14acd78a83ee": "Everyone",
   "e680f3baa388d993": "搜索 issue",
   "eff763d2ca2869b4": "部分项目",
+  "3001f788cb5e9ff1": "Open only",
+  "f2fa100d0b5389e2": ["Created ", ["key"]],
+  "8f2219c434743bc1": "Loading issues…",
   "690ededdfdb226e2": "排序",
   "bae60e3f04d27020": "刷新 issue",
-  "5aa4c38a5921f501": "issue 跟踪器设置",
+  "175039fb939efeda": [["tracker"], " settings"],
   "df23678c28c56593": "所有项目均已隐藏",
   "2ccf231996dc89c2": "没有可读取的跟踪器",
   "ffdb63a22901a1fa": "请添加一个远端位于受支持跟踪器上的项目。",
+  "ce3bbff3b82b1edc": "View Linear issues",
   "23f0f812cf8b8128": "Connect Linear",
   "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
-  "f3280be9fb00280d": [
-    "查看 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 问题"
-  ],
+  "301a268ff547e804": "View Git host issues",
   "1879b049b40dc449": "打开 Jira 看板",
+  "4cd2c64840ede468": "Showing the 200 most recently updated issues. Refine your search to see others.",
   "46dd1c4eaaa202a0": "打开设置",
-  "29dcc3708568699e": "没有可读取的 Git 托管平台跟踪器",
-  "03d7c5cc93a28e8b": "请添加一个远端位于受支持 Git 托管平台上的项目，或切换到其他跟踪器。",
-  "bde6b3c04b760b43": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 正在显示已加载的 issue。"
-  ],
   "952ef13679903db1": "没有匹配项。",
-  "50d0eefcbc70f840": "这些筛选条件下没有 issue。",
-  "c9cae7bac5f42342": "加载更多",
   "54f59582f641cbaf": "issue",
-  "1c26acc9cd8c98fd": "仅未关闭",
+  "75ff4f50ae6b9bf4": "New issue",
   "d10b9053652c352a": "应用",
   "e97ae06dbdd1bb66": "访问权限",
   "11940688ec3a7047": "连接",
@@ -22048,7 +22032,6 @@
   "df7265cb2f9169e1": [["window"], " · 外圈"],
   "9ea1d1211cab585b": [["window"], " · 内圈"],
   "93fbdbb54b38f03f": "首页",
-  "06a08896ecaee477": "排队消息的更多操作",
   "202218c66cf95127": "由 T3 Code 发送",
   "4eeba1a7119fcd24": [["percent"], "% 的上下文窗口已使用"],
   "a18f083e7568a00a": [["percent"], "% 上下文"],
@@ -22072,9 +22055,6 @@
   "8a135e63b19b5636": "设置",
   "ae589d6338e686a9": "共享会话",
   "d81ba9fd2327157a": "有人与你共享了一个会话。输入你的名字即可加入。",
-  "4ca6604763ab9ec4": "受理人",
-  "4beca993956cc147": "更新时间",
-  "8077d6efcae6cf94": "正在加载议题",
   "c7f146548ba91e99": "请减少关键词，或按议题编号或标签搜索。",
   "7caf512df95f64c2": "包含已关闭的议题",
   "5790e92d47208b33": "待办",

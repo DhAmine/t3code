@@ -202,6 +202,9 @@ describe("issue source resolution", () => {
     expect(issuesSearchFromUrl({ source: "github" }).source).toBe("github");
     expect(issuesSearchFromUrl({ source: "linear" }).source).toBe("linear");
     expect(issuesSearchFromUrl({}).source).toBeUndefined();
+    expect(issuesSearchFromUrl({ view: "list" }).view).toBe("list");
+    expect(issuesSearchFromUrl({ view: "board" }).view).toBe("board");
+    expect(issuesSearchFromUrl({}).view).toBeUndefined();
 
     expect(requestedIssueSource({ source: undefined, tracker: "linear" })).toBe("linear");
     expect(requestedIssueSource({ source: undefined, tracker: "github" })).toBe("github");

@@ -64,12 +64,14 @@ export function IssueFiltersMenu(props: {
   sort: IssueListSort;
   sortOptions: ReadonlyArray<PullRequestFilterOption<IssueListSort>>;
   onSort: (sort: IssueListSort) => void;
+  /** Jira keeps its open/sprint switch instead of a state filter. */
+  showState?: boolean;
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const count = [
     props.sort !== "updated",
-    props.state !== "open",
+    (props.showState ?? true) && props.state !== "open",
     props.involvement !== "all",
     props.hiddenProjects.size > 0,
     props.assignee,
@@ -96,13 +98,17 @@ export function IssueFiltersMenu(props: {
           options={props.sortOptions}
           onChange={props.onSort}
         />
-        <MenuSeparator />
-        <PullRequestFilterRadioSubmenu
-          label={gt({ context: "issue state filter" })`State`}
-          value={props.state}
-          options={props.stateOptions}
-          onChange={props.onState}
-        />
+        {(props.showState ?? true) ? (
+          <>
+            <MenuSeparator />
+            <PullRequestFilterRadioSubmenu
+              label={gt({ context: "issue state filter" })`State`}
+              value={props.state}
+              options={props.stateOptions}
+              onChange={props.onState}
+            />
+          </>
+        ) : null}
         <PullRequestFilterRadioSubmenu
           label={gt`Involvement`}
           value={props.involvement}

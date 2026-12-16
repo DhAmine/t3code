@@ -5,7 +5,6 @@ import type { IssueState } from "@t3tools/contracts";
 
 import { useState } from "react";
 
-import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
 
 import { figmaIcon } from "../icons/figmaIcon";
@@ -15,7 +14,7 @@ import typeStory from "../icons/figma/type-story.svg?raw";
 import priorityHighest from "../icons/figma/priority-highest.svg?raw";
 import priorityMedium from "../icons/figma/priority-medium.svg?raw";
 
-import { stageOf, type JiraStage } from "./jiraBoard.logic";
+import { IssueStatusPill } from "../issues/IssueStatusPill";
 
 type Glyph = { readonly fill: string; readonly path: string };
 
@@ -203,13 +202,7 @@ function DrawnPriorityIcon({ name, className }: { name: string; className?: stri
   );
 }
 
-const STAGE_TONE = {
-  todo: "neutral",
-  "in-progress": "progress",
-  done: "success",
-} as const satisfies Record<JiraStage, string>;
-
-/** The status in the design's tones: neutral to do, violet in progress, green done. */
+/** The status in the design's tones; workflow steps carry distinct colours. */
 export function JiraStatusPill({
   state,
   className,
@@ -217,13 +210,5 @@ export function JiraStatusPill({
   state: Pick<IssueState, "name" | "category" | "stage">;
   className?: string;
 }) {
-  return (
-    <Badge
-      variant={STAGE_TONE[stageOf(state as IssueState)]}
-      className={cn("max-w-44", className)}
-      title={state.name}
-    >
-      <span className="min-w-0 truncate">{state.name}</span>
-    </Badge>
-  );
+  return <IssueStatusPill state={state} className={className} />;
 }

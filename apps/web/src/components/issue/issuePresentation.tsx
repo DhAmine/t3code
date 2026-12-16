@@ -6,6 +6,7 @@ import { cn } from "~/lib/utils";
 import { JiraIcon, LinearIcon, type Icon } from "~/components/Icons";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 import { figmaIcon } from "~/fork/icons/figmaIcon";
+import { issueStatusTextTone } from "~/fork/issues/issueStatus";
 import bugSvg from "~/fork/icons/figma/bug.svg?raw";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -38,6 +39,7 @@ export function issueStatePresentation(state: IssueState) {
   if (state.category === "open") {
     return {
       ...PULL_REQUEST_STATE_PRESENTATION.open,
+      toneClassName: issueStatusTextTone(state),
       label: state.name,
       Icon: CircleDotIcon,
     };
@@ -45,12 +47,14 @@ export function issueStatePresentation(state: IssueState) {
   if (state.closeReason !== undefined && state.closeReason !== "completed") {
     return {
       ...PULL_REQUEST_STATE_PRESENTATION.draft,
+      toneClassName: "text-muted-foreground",
       label: state.name,
       Icon: CircleSlashIcon,
     };
   }
   return {
     ...PULL_REQUEST_STATE_PRESENTATION.merged,
+    toneClassName: "text-status-success",
     label: state.name,
     Icon: CircleCheckIcon,
   };

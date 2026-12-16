@@ -12805,7 +12805,9 @@
   "8da8a448c6efc2b2": "Som nämner mig",
   "29d8b88c443dab1f": "Nyligen uppdaterade",
   "b09ad1ea73a1d76c": "Nyaste",
-  "ee07a37a7d4fa36f": "Nästa sida misslyckades.",
+  "ed010ff4c4b11d71": "This issue's server is unknown.",
+  "90a0ea5e53556d69": "No connected server can file issues.",
+  "acf7607d34b7710e": "No project is available for this scope.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12818,51 +12820,33 @@
   ],
   "66f919cd9fe92841": "Den här ärendehanteraren kan inte läsas just nu.",
   "487e4bdd845ad99f": "Brödsmulor för ärenden",
-  "d1e2a4e443e39c86": "Välj ett ärende först",
+  "55c1f1fbda09abfe": ["Project: ", ["project"]],
+  "c68cec0232ee1b47": "Layout",
+  "8542eed2eb4b7c54": "List",
+  "8bd7c4a230951341": "Board",
   "924522624f4a105f": "Vems ärenden",
-  "37f1546497cfd101": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " ärende"],
-        "other": [["count"], " ärenden"]
-      }
-    ]
-  ],
+  "371a14acd78a83ee": "Everyone",
   "e680f3baa388d993": "Sök ärenden",
   "eff763d2ca2869b4": "Vissa projekt",
+  "3001f788cb5e9ff1": "Open only",
+  "f2fa100d0b5389e2": ["Created ", ["key"]],
+  "8f2219c434743bc1": "Loading issues…",
   "690ededdfdb226e2": "Sortera",
   "bae60e3f04d27020": "Uppdatera ärenden",
-  "5aa4c38a5921f501": "Inställningar för ärendehanterare",
+  "175039fb939efeda": [["tracker"], " settings"],
   "df23678c28c56593": "Alla projekt är dolda",
   "2ccf231996dc89c2": "Inga ärendehanterare att läsa",
   "ffdb63a22901a1fa": "Lägg till ett projekt vars fjärr finns i en ärendehanterare som stöds.",
+  "ce3bbff3b82b1edc": "View Linear issues",
   "23f0f812cf8b8128": "Connect Linear",
   "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
-  "f3280be9fb00280d": [
-    "Visa ärenden från ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "301a268ff547e804": "View Git host issues",
   "1879b049b40dc449": "Öppna Jira-tavlan",
+  "4cd2c64840ede468": "Showing the 200 most recently updated issues. Refine your search to see others.",
   "46dd1c4eaaa202a0": "Öppna inställningar",
-  "29dcc3708568699e": "Inga ärendehanterare från Git-värdar att läsa",
-  "03d7c5cc93a28e8b": "Lägg till ett projekt vars fjärr finns på en Git-värd som stöds, eller byt till en annan ärendehanterare.",
-  "bde6b3c04b760b43": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " Visar de ärenden som lästes in."
-  ],
   "952ef13679903db1": "Inget matchar det.",
-  "50d0eefcbc70f840": "Inga ärenden med de här filtren.",
-  "c9cae7bac5f42342": "Läs in fler",
   "54f59582f641cbaf": "Ärenden",
-  "1c26acc9cd8c98fd": "Endast öppna",
+  "75ff4f50ae6b9bf4": "New issue",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Åtkomst",
   "11940688ec3a7047": "Anslut",
@@ -23481,7 +23465,6 @@
   "df7265cb2f9169e1": [["window"], " · yttre"],
   "9ea1d1211cab585b": [["window"], " · inre"],
   "93fbdbb54b38f03f": "Hem",
-  "06a08896ecaee477": "Fler åtgärder för meddelandet i kön",
   "202218c66cf95127": "Skickat av T3 Code",
   "4eeba1a7119fcd24": [["percent"], " % av kontextfönstret används"],
   "a18f083e7568a00a": [["percent"], " % kontext"],
@@ -23505,9 +23488,6 @@
   "8a135e63b19b5636": "Inställningar",
   "ae589d6338e686a9": "Delad tråd",
   "d81ba9fd2327157a": "Någon har delat en tråd med dig. Ange ditt namn för att gå med.",
-  "4ca6604763ab9ec4": "Tilldelad",
-  "4beca993956cc147": "Uppdaterad",
-  "8077d6efcae6cf94": "Läser in ärenden",
   "c7f146548ba91e99": "Prova färre ord, eller sök på ärendenummer eller etikett.",
   "7caf512df95f64c2": "Ta med stängda ärenden",
   "5790e92d47208b33": "Att göra",

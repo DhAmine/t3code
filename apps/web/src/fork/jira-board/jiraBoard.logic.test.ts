@@ -12,6 +12,7 @@ import {
   resolveJiraEnvironment,
   withPendingMoves,
 } from "./jiraBoard.logic";
+import { issueStatusTone } from "../issues/issueStatus";
 
 const open = (name: string): IssueState => ({ category: "open", name });
 const closed = (name: string): IssueState => ({ category: "closed", name });
@@ -219,5 +220,19 @@ describe("jiraTruncationNotice", () => {
         currentSprint: true,
       }),
     ).toBe("Showing the 200 most recently updated issues. Refine your search to see others.");
+  });
+});
+
+describe("issueStatusTone", () => {
+  it("gives backlog, in progress and in review distinct colours", () => {
+    expect(issueStatusTone(open("Backlog"))).toBe("neutral");
+    expect(issueStatusTone(open("In Progress"))).toBe("progress");
+    expect(issueStatusTone(open("In review"))).toBe("warning");
+    expect(issueStatusTone(open("To Do"))).toBe("info");
+    expect(issueStatusTone(open("Blocked"))).toBe("danger");
+    expect(issueStatusTone(closed("Done"))).toBe("success");
+    expect(
+      issueStatusTone({ category: "closed", name: "Duplicate", closeReason: "duplicate" }),
+    ).toBe("neutral");
   });
 });

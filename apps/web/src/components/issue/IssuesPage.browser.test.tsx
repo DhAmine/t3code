@@ -3,30 +3,29 @@ import {
   EnvironmentId,
   IssueTrackerKind,
   ProjectId,
-  type IssueListInput,
   type IssueListResult,
 } from "@t3tools/contracts";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import { Atom, AtomRegistry } from "effect/reactivity";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
 
 import { act, render } from "../../../test/render";
 
 const selectedIssue = {
+  source: "github",
   who: "all",
   status: "open",
+  view: "list",
   selectedEnvironmentId: "env-1",
   selectedProjectId: "project-1",
+  selectedHost: "github.com",
   tracker: "github",
   scope: "owner/repo",
   key: "7",
 } as const;
 const state = vi.hoisted(() => ({
   navigate: vi.fn(),
-  loadPage:
-    vi.fn<
-      (request: { input: IssueListInput }) => Promise<AsyncResult.AsyncResult<IssueListResult>>
-    >(),
   registry: null as unknown as AtomRegistry.AtomRegistry,
   detailReads: [] as Array<string>,
   search: null as Record<string, string> | null,
@@ -99,39 +98,17 @@ vi.mock(import("~/state/issues"), async (original) => {
     }),
   };
 });
-vi.mock(import("~/state/use-atom-command"), async (original) => {
-  const { useAtomCommand } = await original();
-  const { issueEnvironment } = await import("~/state/issues");
-  return {
-    useAtomCommand: (command, options) =>
-      Object.is(command, issueEnvironment.listPage)
-        ? (state.loadPage as never)
-        : useAtomCommand(command, options),
-  };
-});
 
-import {
-  ISSUES_PANEL_REF,
-  selectThreadRightPanelState,
-  useRightPanelStore,
-} from "~/rightPanelStore";
 import { IssuesPage } from "./IssuesPage";
 
 function setup() {
   state.navigate.mockReset();
-  state.loadPage.mockReset();
   state.detailReads = [];
   state.search = null;
   const registry = AtomRegistry.make();
   state.registry = registry;
-  useRightPanelStore.setState({ byThreadKey: {}, userActionRevisionByThreadKey: {} });
   return { registry, [Symbol.dispose]: () => registry.dispose() };
 }
-
-const panelSurfaces = () =>
-  selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ISSUES_PANEL_REF).surfaces;
-
-const cursorKey = "github.com owner/repo";
 
 function issuePage(key: string, title: string, next: string): IssueListResult {
   const tracker = IssueTrackerKind.make("github");
@@ -159,7 +136,7 @@ function issuePage(key: string, title: string, next: string): IssueListResult {
         url: `https://github.com/owner/repo/issues/${key}`,
         projectId: ProjectId.make("project-1"),
         projectTitle: "repo",
-        state: { category: "open", name: "Open" },
+        state: { category: "open", name: "In review" },
         createdAt: "2026-10-01T00:00:00.000Z",
         updatedAt: "2026-10-01T00:00:00.000Z",
         closedAt: null,
@@ -169,15 +146,15 @@ function issuePage(key: string, title: string, next: string): IssueListResult {
         commentCount: 0,
       },
     ],
-    nextCursors: { [cursorKey]: next },
+    nextCursors: { "github.com owner/repo": next },
   };
 }
 
 describe("IssuesPage selection", () => {
-  it("hides the issue panel when Back clears the selection and reopens it on Forward", async () => {
+  it("opens the shared issue drawer for the URL-selected issue and closes it when Back clears the selection", async () => {
     using setupState = setup();
     setupState.registry.set(answers, [[environmentId, issuePage("7", "Selected issue", "next")]]);
-    const listOnly = { who: "all", status: "open" };
+    const listOnly = { source: "github", who: "all", status: "open", view: "list" };
     state.search = listOnly;
     const ui = () => (
       <RegistryContext value={setupState.registry}>
@@ -186,55 +163,24 @@ describe("IssuesPage selection", () => {
     );
     await using screen = await render(ui());
     const row = screen.getByRole("button", { name: /Selected issue/ });
-    const panelOpen = () =>
-      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ISSUES_PANEL_REF)
-        .isOpen;
+    await expect
+      .element(page.getByRole("dialog", { name: "Issue details" }))
+      .not.toBeInTheDocument();
 
     await act(() => (row.element() as HTMLButtonElement).click());
     state.search = selectedIssue;
     await screen.rerender(ui());
-    await expect.element(row).toHaveAttribute("aria-current", "true");
-    const tabs = panelSurfaces();
+    await expect.element(page.getByRole("dialog", { name: "Issue details" })).toBeVisible();
 
     state.search = listOnly;
     await screen.rerender(ui());
     await expect.element(row).not.toHaveAttribute("aria-current");
-    expect(panelOpen()).toBe(false);
-    expect(panelSurfaces()).toEqual(tabs);
+    await expect
+      .element(page.getByRole("dialog", { name: "Issue details" }))
+      .not.toBeInTheDocument();
 
     state.search = selectedIssue;
     await screen.rerender(ui());
-    await expect.element(row).toHaveAttribute("aria-current", "true");
-    expect(panelOpen()).toBe(true);
-  });
-
-  it("copies the open issue link on Cmd/Ctrl+Shift+C with feedback", async () => {
-    using setupState = setup();
-    setupState.registry.set(answers, [[environmentId, issuePage("7", "Selected issue", "next")]]);
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    using _clipboard = vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText);
-    using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
-    const ui = () => (
-      <RegistryContext value={setupState.registry}>
-        <IssuesPage />
-      </RegistryContext>
-    );
-    await using screen = await render(ui());
-    const row = screen.getByRole("button", { name: /Selected issue/ });
-    await act(() => (row.element() as HTMLButtonElement).click());
-
-    await act(() => {
-      document.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "C",
-          ctrlKey: true,
-          shiftKey: true,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-    });
-
-    expect(writeText).toHaveBeenCalledWith("https://github.com/owner/repo/issues/7");
+    await expect.element(page.getByRole("dialog", { name: "Issue details" })).toBeVisible();
   });
 });

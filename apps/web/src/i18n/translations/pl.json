@@ -13968,7 +13968,9 @@
   "8da8a448c6efc2b2": "Wspominające mnie",
   "29d8b88c443dab1f": "Ostatnio zaktualizowane",
   "b09ad1ea73a1d76c": "Najnowsze",
-  "ee07a37a7d4fa36f": "Nie udało się wczytać następnej strony.",
+  "ed010ff4c4b11d71": "This issue's server is unknown.",
+  "90a0ea5e53556d69": "No connected server can file issues.",
+  "acf7607d34b7710e": "No project is available for this scope.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -13983,53 +13985,33 @@
   ],
   "66f919cd9fe92841": "Tego trackera nie można teraz odczytać.",
   "487e4bdd845ad99f": "Ścieżka zgłoszeń",
-  "d1e2a4e443e39c86": "Najpierw wybierz zgłoszenie",
+  "55c1f1fbda09abfe": ["Project: ", ["project"]],
+  "c68cec0232ee1b47": "Layout",
+  "8542eed2eb4b7c54": "List",
+  "8bd7c4a230951341": "Board",
   "924522624f4a105f": "Czyje zgłoszenia",
-  "37f1546497cfd101": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " zgłoszenie"],
-        "few": [["count"], " zgłoszenia"],
-        "many": [["count"], " zgłoszeń"],
-        "other": [["count"], " zgłoszenia"]
-      }
-    ]
-  ],
+  "371a14acd78a83ee": "Everyone",
   "e680f3baa388d993": "Szukaj zgłoszeń",
   "eff763d2ca2869b4": "Niektóre projekty",
+  "3001f788cb5e9ff1": "Open only",
+  "f2fa100d0b5389e2": ["Created ", ["key"]],
+  "8f2219c434743bc1": "Loading issues…",
   "690ededdfdb226e2": "Sortuj",
   "bae60e3f04d27020": "Odśwież zgłoszenia",
-  "5aa4c38a5921f501": "Ustawienia trackerów zgłoszeń",
+  "175039fb939efeda": [["tracker"], " settings"],
   "df23678c28c56593": "Wszystkie projekty są ukryte",
   "2ccf231996dc89c2": "Brak trackerów do odczytu",
   "ffdb63a22901a1fa": "Dodaj projekt, którego zdalne repozytorium znajduje się na obsługiwanym trackerze.",
+  "ce3bbff3b82b1edc": "View Linear issues",
   "23f0f812cf8b8128": "Connect Linear",
   "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
-  "f3280be9fb00280d": [
-    "Pokaż zgłoszenia ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "301a268ff547e804": "View Git host issues",
   "1879b049b40dc449": "Otwórz tablicę Jira",
+  "4cd2c64840ede468": "Showing the 200 most recently updated issues. Refine your search to see others.",
   "46dd1c4eaaa202a0": "Otwórz ustawienia",
-  "29dcc3708568699e": "Brak trackerów hostów Git do odczytu",
-  "03d7c5cc93a28e8b": "Dodaj projekt, którego zdalne repozytorium znajduje się na obsługiwanym hoście Git, albo przełącz się na inny tracker.",
-  "bde6b3c04b760b43": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " Pokazywane są wczytane zgłoszenia."
-  ],
   "952ef13679903db1": "Nic nie pasuje.",
-  "50d0eefcbc70f840": "Brak zgłoszeń przy tych filtrach.",
-  "c9cae7bac5f42342": "Wczytaj więcej",
   "54f59582f641cbaf": "Zgłoszenia",
-  "1c26acc9cd8c98fd": "Tylko otwarte",
+  "75ff4f50ae6b9bf4": "New issue",
   "d10b9053652c352a": "Aplikacja",
   "e97ae06dbdd1bb66": "Dostęp",
   "11940688ec3a7047": "Połącz",
@@ -25325,7 +25307,6 @@
   "df7265cb2f9169e1": [["window"], " · zewnętrzny"],
   "9ea1d1211cab585b": [["window"], " · wewnętrzny"],
   "93fbdbb54b38f03f": "Strona główna",
-  "06a08896ecaee477": "Więcej działań dla wiadomości w kolejce",
   "202218c66cf95127": "Wysłane przez T3 Code",
   "4eeba1a7119fcd24": [["percent"], "% okna kontekstu w użyciu"],
   "a18f083e7568a00a": [["percent"], "% kontekstu"],
@@ -25349,9 +25330,6 @@
   "8a135e63b19b5636": "Ustawienia",
   "ae589d6338e686a9": "Udostępniony wątek",
   "d81ba9fd2327157a": "Ktoś udostępnił Ci wątek. Wpisz swoje imię, aby dołączyć.",
-  "4ca6604763ab9ec4": "Przypisany",
-  "4beca993956cc147": "Zaktualizowano",
-  "8077d6efcae6cf94": "Wczytywanie zgłoszeń",
   "c7f146548ba91e99": "Użyj mniej słów albo szukaj po numerze zgłoszenia lub etykiecie.",
   "7caf512df95f64c2": "Uwzględnij zamknięte zgłoszenia",
   "5790e92d47208b33": "Do zrobienia",

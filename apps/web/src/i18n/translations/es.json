@@ -12851,7 +12851,9 @@
   "8da8a448c6efc2b2": "Que me mencionan",
   "29d8b88c443dab1f": "Actualizadas recientemente",
   "b09ad1ea73a1d76c": "Más recientes",
-  "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
+  "ed010ff4c4b11d71": "This issue's server is unknown.",
+  "90a0ea5e53556d69": "No connected server can file issues.",
+  "acf7607d34b7710e": "No project is available for this scope.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12864,51 +12866,33 @@
   ],
   "66f919cd9fe92841": "Ahora mismo no se puede leer este gestor de issues.",
   "487e4bdd845ad99f": "Ruta de navegación de issues",
-  "d1e2a4e443e39c86": "Selecciona primero una issue",
+  "55c1f1fbda09abfe": ["Project: ", ["project"]],
+  "c68cec0232ee1b47": "Layout",
+  "8542eed2eb4b7c54": "List",
+  "8bd7c4a230951341": "Board",
   "924522624f4a105f": "Incidencias de quién",
-  "37f1546497cfd101": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " incidencia"],
-        "other": [["count"], " incidencias"]
-      }
-    ]
-  ],
+  "371a14acd78a83ee": "Everyone",
   "e680f3baa388d993": "Buscar issues",
   "eff763d2ca2869b4": "Algunos proyectos",
+  "3001f788cb5e9ff1": "Open only",
+  "f2fa100d0b5389e2": ["Created ", ["key"]],
+  "8f2219c434743bc1": "Loading issues…",
   "690ededdfdb226e2": "Ordenar",
   "bae60e3f04d27020": "Actualizar issues",
-  "5aa4c38a5921f501": "Ajustes de gestores de issues",
+  "175039fb939efeda": [["tracker"], " settings"],
   "df23678c28c56593": "Todos los proyectos están ocultos",
   "2ccf231996dc89c2": "No hay gestores de issues que leer",
   "ffdb63a22901a1fa": "Añade un proyecto cuyo remoto esté en un gestor de issues compatible.",
+  "ce3bbff3b82b1edc": "View Linear issues",
   "23f0f812cf8b8128": "Connect Linear",
   "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
-  "f3280be9fb00280d": [
-    "Ver incidencias de ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "301a268ff547e804": "View Git host issues",
   "1879b049b40dc449": "Abrir tablero de Jira",
+  "4cd2c64840ede468": "Showing the 200 most recently updated issues. Refine your search to see others.",
   "46dd1c4eaaa202a0": "Abrir ajustes",
-  "29dcc3708568699e": "No hay gestores de issues de hosts de Git que leer",
-  "03d7c5cc93a28e8b": "Añade un proyecto cuyo remoto esté en un host de Git compatible, o cambia a otro gestor de issues.",
-  "bde6b3c04b760b43": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " Se muestran las issues que se cargaron."
-  ],
   "952ef13679903db1": "Nada coincide con eso.",
-  "50d0eefcbc70f840": "No hay issues con estos filtros.",
-  "c9cae7bac5f42342": "Cargar más",
   "54f59582f641cbaf": "Issues",
-  "1c26acc9cd8c98fd": "Solo abiertas",
+  "75ff4f50ae6b9bf4": "New issue",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Acceso",
   "11940688ec3a7047": "Conectar",
@@ -23644,7 +23628,6 @@
   "df7265cb2f9169e1": [["window"], " · exterior"],
   "9ea1d1211cab585b": [["window"], " · interior"],
   "93fbdbb54b38f03f": "Inicio",
-  "06a08896ecaee477": "Más acciones para el mensaje en cola",
   "202218c66cf95127": "Enviado por T3 Code",
   "4eeba1a7119fcd24": [["percent"], " % de la ventana de contexto usado"],
   "a18f083e7568a00a": [["percent"], " % de contexto"],
@@ -23668,9 +23651,6 @@
   "8a135e63b19b5636": "Ajustes",
   "ae589d6338e686a9": "Hilo compartido",
   "d81ba9fd2327157a": "Alguien compartió un hilo contigo. Escribe tu nombre para unirte.",
-  "4ca6604763ab9ec4": "Asignado",
-  "4beca993956cc147": "Actualizado",
-  "8077d6efcae6cf94": "Cargando incidencias",
   "c7f146548ba91e99": "Prueba con menos palabras o busca por número de incidencia o etiqueta.",
   "7caf512df95f64c2": "Incluir incidencias cerradas",
   "5790e92d47208b33": "Pendientes",
