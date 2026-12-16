@@ -12119,14 +12119,7 @@
     ". Pokaż postęp konfiguracji."
   ],
   "ff6edf13509031be": "Konfigurowanie worktree…",
-  "eb06160a98c4dd18": [
-    "Działa od ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Działa...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Konfiguracja w tle",
   "e81927b01b8b505c": [
     "Kompaktuje od ",
@@ -14012,8 +14005,8 @@
   "df23678c28c56593": "Wszystkie projekty są ukryte",
   "2ccf231996dc89c2": "Brak trackerów do odczytu",
   "ffdb63a22901a1fa": "Dodaj projekt, którego zdalne repozytorium znajduje się na obsługiwanym trackerze.",
-  "7993153ab2579f0a": "Brak powiązanych zespołów Linear",
-  "2ac89c571f50a241": "Połącz Linear i powiąż projekt z zespołem w ustawieniach albo przełącz się na inny tracker.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Pokaż zgłoszenia ",
     {
@@ -18864,17 +18857,9 @@
   "a7c420e54506ca34": "Trackery zgłoszeń",
   "6098c24bf1ab71d1": "Nie udało się wczytać trackerów zgłoszeń",
   "81166a3a6d78cf1e": ["Najpierw wpisz ", ["field"], "."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Przełącz szczegóły: ", ["tracker"]],
   "97b38194c60f3fc7": ["Odłącz ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Wybierz jeden lub więcej ",
-    ["scope"],
-    " ",
-    ["tracker"],
-    " dla każdego projektu. Ich zgłoszenia wyświetlają się obok zgłoszeń samego repozytorium, a agenci zakładają nowe zgłoszenia w pierwszym z nich, chyba że zostaną poproszeni o inny."
-  ],
-  "15c195c21d74e854": [["scope"], " ", ["tracker"], " dla ", ["project"]],
-  "08cbda46f4044edb": "Niepowiązany",
   "de1ce76602af2a2d": "Inne konto",
   "27bc969b35a90c51": ["Połącz drugi obszar roboczy lub użytkownika ", ["tracker"], "."],
   "88800e359e197493": ["Dla nowego konta ", ["tracker"], "."],

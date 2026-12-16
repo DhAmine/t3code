@@ -37,7 +37,7 @@ import {
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
-import { Atom } from "effect/reactivity";
+import { AsyncResult, Atom } from "effect/reactivity";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import {
   Fragment,
@@ -132,9 +132,11 @@ import {
 } from "~/rightPanelStore";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { environmentAtomList, environmentIdsKey } from "~/state/environmentAtomList";
 import { useProjects } from "~/state/entities";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
 import { issueEnvironment, useIssueList } from "~/state/issues";
+import { issueTrackerEnvironment } from "~/state/issueTrackers";
 import { useDebouncedValue } from "~/state/queries";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
@@ -142,6 +144,8 @@ import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/compose
 export interface IssuesSearch extends IssueListPreferences {
   /** Fork: which source switch segment is shown; absent picks an available source. Jira lives at /jira. */
   readonly source?: "github" | "linear" | undefined;
+  /** Fork: selected Linear team/project key; absent shows all teams. */
+  readonly team?: string | undefined;
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
   readonly selectedProjectId?: ProjectId | undefined;
   /** Part of the panel tab's identity, so a link reopens the tab a row press opened. */
@@ -177,6 +181,11 @@ const PAGE_SIZE = 50;
 const EMPTY_SET: ReadonlySet<string> = new Set();
 const EMPTY_RECORD = {} as const;
 const EMPTY_MAP = new Map<string, string>();
+
+const issueTrackerConnectionsListAtom = environmentAtomList(
+  "fork:issues:connections",
+  (environmentId) => issueTrackerEnvironment.connections({ environmentId, input: {} }),
+);
 
 function getShortcutContext() {
   return {
@@ -214,10 +223,29 @@ export function IssuesPage() {
 
   const debouncedQuery = useDebouncedValue(search.q ?? "", 300);
   const requestedSource = requestedIssueSource(search);
+  const linearConnectionResults = useAtomValue(
+    issueTrackerConnectionsListAtom(
+      environmentIdsKey(
+        requestedSource === "linear" ? capableEnvironments.map((e) => e.environmentId) : [],
+      ),
+    ),
+  );
+  const linearScopeMap = new Map<string, { readonly key: string; readonly name: string }>();
+  for (const result of linearConnectionResults) {
+    const data = AsyncResult.getOrElse(result, () => null);
+    for (const tracker of [...(data?.trackers ?? []), ...(data?.accounts ?? [])]) {
+      if (tracker.tracker !== "linear" || !tracker.connected) continue;
+      for (const scope of tracker.scopes) {
+        if (!linearScopeMap.has(scope.key)) linearScopeMap.set(scope.key, scope);
+      }
+    }
+  }
+  const linearScopes = [...linearScopeMap.values()].toSorted((a, b) => a.key.localeCompare(b.key));
   const listInput: IssueListInput = {
     state: search.status,
     involvement: search.who,
     limit: PAGE_SIZE,
+    ...(requestedSource === "linear" && search.team ? { scope: search.team } : {}),
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
     ...(search.label?.length ? { labels: search.label } : {}),
     ...(search.assignee ? { assignee: search.assignee } : {}),
@@ -361,6 +389,7 @@ export function IssuesPage() {
     const merged = { ...search, ...patch };
     const next: IssuesSearch = {
       ...(merged.source ? { source: merged.source } : {}),
+      ...(merged.team ? { team: merged.team } : {}),
       who: merged.who ?? search.who,
       status: merged.status ?? search.status,
       ...(merged.hideProjects?.length ? { hideProjects: merged.hideProjects } : {}),
@@ -637,12 +666,10 @@ export function IssuesPage() {
         </EmptyMedia>
         <EmptyHeader>
           <EmptyTitle>
-            <T>No Linear teams linked</T>
+            <T>Connect Linear</T>
           </EmptyTitle>
           <EmptyDescription>
-            <T>
-              Connect Linear and link a project to a team in settings, or switch to another tracker.
-            </T>
+            <T>Connect Linear in settings to see your issues, or switch to another tracker.</T>
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row flex-wrap justify-center">
@@ -868,12 +895,20 @@ export function IssuesPage() {
             </WorkspaceBreadcrumb>
             <div className="ml-2 flex items-center gap-3 [-webkit-app-region:no-drag]">
               <IssueSourceSwitch value={source} />
-              <IssueProjectPicker
-                source={source}
-                projects={filterProjects}
-                hiddenProjects={hiddenProjects}
-                onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
-              />
+              {source === "linear" ? (
+                <LinearScopePicker
+                  scopes={linearScopes}
+                  value={search.team}
+                  onChange={(team) => updateSearch({ team })}
+                />
+              ) : (
+                <IssueProjectPicker
+                  source={source}
+                  projects={filterProjects}
+                  hiddenProjects={hiddenProjects}
+                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+                />
+              )}
             </div>
             <div className="min-w-0 flex-1" />
             <div
@@ -1113,6 +1148,52 @@ export function IssuesPage() {
 /** The segmented size asks for 11px text, but the toggle's desktop text size outranks it. */
 function SegmentLabel({ children }: { children: React.ReactNode }) {
   return <span className="text-2xs leading-2xs-relaxed">{children}</span>;
+}
+
+/** Fork: header team/project selector for Linear when connected without per-project bindings. */
+function LinearScopePicker({
+  scopes,
+  value,
+  onChange,
+}: {
+  scopes: ReadonlyArray<{ readonly key: string; readonly name: string }>;
+  value: string | undefined;
+  onChange: (team: string | undefined) => void;
+}) {
+  const gt = useGT();
+  const { Icon } = issueTrackerPresentation("linear");
+  if (scopes.length < 2 && !value) return null;
+  const current = value ? scopes.find((scope) => scope.key === value) : undefined;
+  const allLabel = gt`All projects`;
+  const label = current
+    ? current.name !== current.key
+      ? `${current.key} · ${current.name}`
+      : current.key
+    : (value ?? allLabel);
+  return (
+    <Menu>
+      <MenuTrigger aria-label={label} render={<Button variant="outline" />}>
+        <Icon aria-hidden />
+        <span className="max-w-48 truncate font-normal">{label}</span>
+        <ChevronsUpDownIcon aria-hidden />
+      </MenuTrigger>
+      <MenuPopup align="start" className="max-h-72 overflow-y-auto">
+        <MenuRadioGroup
+          value={value ?? ""}
+          onValueChange={(next) => onChange((next as string) || undefined)}
+        >
+          <MenuRadioItem value="">{allLabel}</MenuRadioItem>
+          {scopes.map((scope) => (
+            <MenuRadioItem key={scope.key} value={scope.key}>
+              <span className="truncate">
+                {scope.name !== scope.key ? `${scope.key} · ${scope.name}` : scope.key}
+              </span>
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuPopup>
+    </Menu>
+  );
 }
 
 /**

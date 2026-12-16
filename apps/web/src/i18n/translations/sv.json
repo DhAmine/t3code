@@ -11054,14 +11054,7 @@
     ". Visa förloppet."
   ],
   "ff6edf13509031be": "Konfigurerar worktree…",
-  "eb06160a98c4dd18": [
-    "Har arbetat i ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Arbetar...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Konfiguration i bakgrunden",
   "e81927b01b8b505c": [
     "Har komprimerat i ",
@@ -12845,8 +12838,8 @@
   "df23678c28c56593": "Alla projekt är dolda",
   "2ccf231996dc89c2": "Inga ärendehanterare att läsa",
   "ffdb63a22901a1fa": "Lägg till ett projekt vars fjärr finns i en ärendehanterare som stöds.",
-  "7993153ab2579f0a": "Inga Linear-team länkade",
-  "2ac89c571f50a241": "Anslut Linear och länka ett projekt till ett team i inställningarna, eller byt till en annan ärendehanterare.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Visa ärenden från ",
     {
@@ -17320,17 +17313,9 @@
   "a7c420e54506ca34": "Ärendehanterare",
   "6098c24bf1ab71d1": "Kunde inte läsa in ärendehanterare",
   "81166a3a6d78cf1e": ["Ange ", ["field"], " först."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Visa/dölj detaljer för ", ["tracker"]],
   "97b38194c60f3fc7": ["Koppla från ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Välj en eller flera ",
-    ["scope"],
-    " i ",
-    ["tracker"],
-    " för varje projekt. Deras ärenden listas bredvid repots egna, och agenter skapar nya ärenden i det första om de inte ombeds välja ett annat."
-  ],
-  "15c195c21d74e854": [["scope"], " i ", ["tracker"], " för ", ["project"]],
-  "08cbda46f4044edb": "Inte kopplad",
   "de1ce76602af2a2d": "Ett konto till",
   "27bc969b35a90c51": ["Anslut en andra ", ["tracker"], "-arbetsyta eller användare."],
   "88800e359e197493": ["För det nya ", ["tracker"], "-kontot."],

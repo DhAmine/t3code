@@ -11220,14 +11220,7 @@
     ". Fortschritt anzeigen."
   ],
   "ff6edf13509031be": "Worktree wird eingerichtet…",
-  "eb06160a98c4dd18": [
-    "Arbeitet seit ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Arbeitet...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Einrichtung im Hintergrund",
   "e81927b01b8b505c": [
     "Komprimiert seit ",
@@ -13022,8 +13015,8 @@
   "df23678c28c56593": "Alle Projekte sind ausgeblendet",
   "2ccf231996dc89c2": "Keine Tracker zum Lesen",
   "ffdb63a22901a1fa": "Füge ein Projekt hinzu, dessen Remote bei einem unterstützten Tracker liegt.",
-  "7993153ab2579f0a": "Keine Linear-Teams verknüpft",
-  "2ac89c571f50a241": "Verbinde Linear und verknüpfe in den Einstellungen ein Projekt mit einem Team oder wechsle zu einem anderen Tracker.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Issues von ",
     {
@@ -17493,17 +17486,9 @@
   "a7c420e54506ca34": "Issue-Tracker",
   "6098c24bf1ab71d1": "Issue-Tracker konnten nicht geladen werden",
   "81166a3a6d78cf1e": ["Gib zuerst ", ["field"], " ein."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Details zu ", ["tracker"], " ein-/ausblenden"],
   "97b38194c60f3fc7": [["tracker"], " trennen"],
-  "0aa4351f9b03a0f4": [
-    "Wähle für jedes Projekt ein oder mehrere ",
-    ["scope"],
-    "s in ",
-    ["tracker"],
-    ". Ihre Issues erscheinen neben denen des Repositorys, und Agenten legen neue Issues im ersten an, sofern kein anderes verlangt wird."
-  ],
-  "15c195c21d74e854": [["tracker"], " ", ["scope"], " für ", ["project"]],
-  "08cbda46f4044edb": "Nicht zugeordnet",
   "de1ce76602af2a2d": "Weiteres Konto",
   "27bc969b35a90c51": ["Verbinde einen zweiten ", ["tracker"], "-Workspace oder -Nutzer."],
   "88800e359e197493": ["Für das neue ", ["tracker"], "-Konto."],

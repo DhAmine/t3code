@@ -19,12 +19,14 @@ import {
 } from "@dnd-kit/core";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  IssueListEntry,
-  IssueListInput,
-  IssueScopeRef,
-  IssueState,
+import {
+  type EnvironmentId,
+  type IssueListEntry,
+  type IssueListInput,
+  type IssueScopeRef,
+  type IssueState,
+  IssueTrackerKind,
+  type IssueTrackerScope,
 } from "@t3tools/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AsyncResult } from "effect/reactivity";
@@ -70,6 +72,7 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
 import { workspaceAreaProps } from "~/lib/workspaceFocus";
 import { environmentAtomList, environmentIdsKey } from "~/state/environmentAtomList";
+import { useProjects } from "~/state/entities";
 import { useEnvironments } from "~/state/environments";
 import { issueEnvironment, refreshIssueLists, useIssueList } from "~/state/issues";
 import { issueTrackerEnvironment } from "~/state/issueTrackers";
@@ -239,7 +242,7 @@ function LiveJiraBoardPage() {
       <BoardShell>
         <BoardNotice>
           <span className="flex flex-col items-center gap-3">
-            Connect Jira under Settings, Issue trackers, and bind a project to see its board.
+            Connect Jira under Settings, Issue trackers to see its board.
             {import.meta.env.DEV ? (
               <Button variant="outline" size="compact" onClick={() => update({ mock: true })}>
                 Show sample board
@@ -255,6 +258,7 @@ function LiveJiraBoardPage() {
       key={resolution.active.environmentId}
       environmentId={resolution.active.environmentId}
       jiraHost={resolution.active.jira.host}
+      availableProjects={resolution.active.jira.scopes}
       environmentPicker={
         <EnvironmentPicker
           environments={resolution.connected}
@@ -368,30 +372,36 @@ function ProjectPicker({
   value,
   onChange,
 }: {
-  projects: ReadonlyArray<string>;
+  projects: ReadonlyArray<{ readonly key: string; readonly name?: string }>;
   value: string | undefined;
   onChange: (project: string | undefined) => void;
 }) {
   if (projects.length < 2 && !value) return null;
+  const current = value ? projects.find((project) => project.key === value) : undefined;
+  const label =
+    current?.name && current.name !== current.key
+      ? `${current.key} · ${current.name}`
+      : (value ?? "All projects");
   return (
     <Menu>
-      <MenuTrigger
-        aria-label={`Project: ${value ?? "All projects"}`}
-        render={<Button variant="outline" />}
-      >
+      <MenuTrigger aria-label={`Project: ${label}`} render={<Button variant="outline" />}>
         <JiraIcon aria-hidden />
-        <span className="truncate font-normal">{value ?? "All projects"}</span>
+        <span className="max-w-48 truncate font-normal">{label}</span>
         <ChevronsUpDownIcon aria-hidden />
       </MenuTrigger>
-      <MenuPopup align="start">
+      <MenuPopup align="start" className="max-h-72 overflow-y-auto">
         <MenuRadioGroup
           value={value ?? ""}
           onValueChange={(next) => onChange((next as string) || undefined)}
         >
           <MenuRadioItem value="">All projects</MenuRadioItem>
           {projects.map((project) => (
-            <MenuRadioItem key={project} value={project}>
-              {project}
+            <MenuRadioItem key={project.key} value={project.key}>
+              <span className="truncate">
+                {project.name && project.name !== project.key
+                  ? `${project.key} · ${project.name}`
+                  : project.key}
+              </span>
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
@@ -632,7 +642,7 @@ function MockJiraBoardView() {
     <BoardShell
       project={
         <ProjectPicker
-          projects={projects}
+          projects={projects.map((key) => ({ key }))}
           value={search.project}
           onChange={(project) => update({ project })}
         />
@@ -721,13 +731,19 @@ function useLiveJiraBoardActions(
 function JiraBoardForEnvironment({
   environmentId,
   jiraHost,
+  availableProjects,
   environmentPicker,
 }: {
   environmentId: EnvironmentId;
   jiraHost: string;
+  availableProjects: ReadonlyArray<IssueTrackerScope>;
   environmentPicker: React.ReactNode;
 }) {
   const { search, update } = useBoardSearch();
+  const environmentProjects = useProjects().filter(
+    (project) => project.environmentId === environmentId,
+  );
+  const fallbackProjectId = environmentProjects[0]?.id;
   const canCreate = useAtomValue(issueEnvironment.create.permissionAtom(environmentId));
   const canMove = useAtomValue(issueEnvironment.setState.permissionAtom(environmentId));
   const trimmedQuery = boundIssueFilterText((search.q ?? "").trim());
@@ -740,6 +756,7 @@ function JiraBoardForEnvironment({
     involvement: search.mine ? "assigned" : "all",
     limit: BOARD_LIMIT,
     host: jiraHost,
+    ...(search.project ? { scope: search.project } : {}),
     ...(currentSprint ? { sprint: "current" as const } : {}),
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
   };
@@ -754,13 +771,28 @@ function JiraBoardForEnvironment({
 
   const answer = list.answers[0]?.[1] ?? null;
   const allEntries = (answer?.entries ?? []).filter((entry) => entry.tracker === "jira");
-  // Every bound Jira project, including ones with nothing on the board yet.
+  // Every Jira project the connected account can access, plus any scope seen in the listing.
   const scopes = new Map<string, IssueScopeRef>();
+  const projectNames = new Map<string, string>();
+  const jiraTracker = IssueTrackerKind.make("jira");
+  for (const project of availableProjects) {
+    projectNames.set(project.key, project.name);
+    if (fallbackProjectId !== undefined && !scopes.has(project.key)) {
+      scopes.set(project.key, {
+        projectId: fallbackProjectId,
+        tracker: jiraTracker,
+        host: jiraHost,
+        scope: project.key,
+      });
+    }
+  }
   for (const scope of answer?.scopes ?? []) {
-    if (scope.tracker === "jira" && !scopes.has(scope.scope)) scopes.set(scope.scope, scope);
+    if (scope.tracker === "jira" && scope.scope !== "*" && !scopes.has(scope.scope)) {
+      scopes.set(scope.scope, scope);
+    }
   }
   for (const entry of allEntries) {
-    if (!scopes.has(entry.scope)) {
+    if (entry.scope !== "*" && !scopes.has(entry.scope)) {
       scopes.set(entry.scope, {
         projectId: entry.projectId,
         tracker: entry.tracker,
@@ -770,6 +802,10 @@ function JiraBoardForEnvironment({
     }
   }
   const projects = [...scopes.keys()].toSorted();
+  const projectOptions = projects.map((key) => ({
+    key,
+    ...(projectNames.has(key) ? { name: projectNames.get(key)! } : {}),
+  }));
   const entries = search.project
     ? allEntries.filter((entry) => entry.scope === search.project)
     : allEntries;
@@ -815,7 +851,7 @@ function JiraBoardForEnvironment({
       environment={environmentPicker}
       project={
         <ProjectPicker
-          projects={projects}
+          projects={projectOptions}
           value={search.project}
           onChange={(project) => update({ project })}
         />
@@ -875,6 +911,15 @@ function JiraBoardForEnvironment({
       ) : null}
       {answer === null && list.isPending ? (
         <BoardNotice>Loading issues…</BoardNotice>
+      ) : entries.length === 0 && currentSprint ? (
+        <BoardNotice>
+          <span className="flex flex-col items-center gap-3">
+            No issues in the current sprint.
+            <Button variant="outline" size="compact" onClick={() => update({ sprint: "all" })}>
+              Show all open issues
+            </Button>
+          </span>
+        </BoardNotice>
       ) : (
         <JiraIssues
           view={search.view}

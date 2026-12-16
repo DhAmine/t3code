@@ -1,38 +1,25 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
-  boundIssueTrackerScopes,
-  hasIssueTrackerTeams,
-  issueTrackerBindInput,
-  issueTrackerBindingFor,
-  issueTrackerBindings,
   issueTrackerConnectFailure,
-  issueTrackerScopeOptions,
   issueTrackerSummary,
 } from "@t3tools/client-runtime/state/issue-trackers";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, ExternalLinkIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState, type ElementType } from "react";
-import type {
-  EnvironmentId,
-  IssueTrackerConnection,
-  IssueTrackerConnectionList,
-  ProjectId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, IssueTrackerConnection } from "@t3tools/contracts";
 
 import { useEnvironmentQuery } from "../../state/query";
 import { issueTrackerEnvironment } from "../../state/issueTrackers";
-import { useProjects, useServerConfigs } from "../../state/entities";
+import { useServerConfigs } from "../../state/entities";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { JiraIcon, LinearIcon } from "../Icons";
 import { cn } from "~/lib/utils";
 
 import { Badge } from "../ui/badge";
-import { CheckboxMark } from "../ui/checkbox";
 import { Button, InlineButton } from "../ui/button";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Skeleton } from "../ui/skeleton";
 import { SecretInput } from "./SecretInput";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -100,9 +87,6 @@ export function IssueTrackerSettings({ environmentId }: { readonly environmentId
             key={`${tracker.tracker}-${account.accountId ?? ""}-${environmentId}`}
             environmentId={environmentId}
             tracker={account}
-            bindings={issueTrackerBindings(query.data)}
-            refreshing={query.isPending}
-            refreshFailed={query.error !== null}
             canAddAccount={canAddAccount && account.accountId === undefined}
           />
         ));
@@ -114,16 +98,10 @@ export function IssueTrackerSettings({ environmentId }: { readonly environmentId
 function TrackerRow({
   environmentId,
   tracker,
-  bindings,
-  refreshing,
-  refreshFailed,
   canAddAccount,
 }: {
   readonly environmentId: EnvironmentId;
   readonly tracker: IssueTrackerConnection;
-  readonly bindings: IssueTrackerConnectionList["bindings"];
-  readonly refreshing: boolean;
-  readonly refreshFailed: boolean;
   readonly canAddAccount: boolean;
 }) {
   const gt = useGT();
@@ -181,7 +159,9 @@ function TrackerRow({
 
   const inputId = `issue-tracker-${tracker.tracker}-${tracker.accountId ?? ""}-${environmentId}`;
   const usable = tracker.connected && tracker.account !== null;
-  const summary = issueTrackerSummary(tracker, bindings, messages);
+  const summary = usable
+    ? gt`Connected as ${{ account: tracker.account }}`
+    : issueTrackerSummary(tracker, {}, messages);
 
   return (
     <div className="first:rounded-t-xl last:rounded-b-xl transition-colors hover:bg-muted/20">
@@ -289,15 +269,6 @@ function TrackerRow({
                   </div>
                 }
               />
-              {usable ? (
-                <ProjectBindings
-                  environmentId={environmentId}
-                  tracker={tracker}
-                  bindings={bindings}
-                  refreshing={refreshing}
-                  refreshFailed={refreshFailed}
-                />
-              ) : null}
               {canAddAccount ? (
                 <AddAccountRow
                   tracker={tracker}
@@ -310,112 +281,6 @@ function TrackerRow({
         </CollapsibleContent>
       </Collapsible>
     </div>
-  );
-}
-
-/** One picker per project of this environment: which of the tracker's scopes it reads, if any. */
-function ProjectBindings({
-  environmentId,
-  tracker,
-  bindings,
-  refreshing,
-  refreshFailed,
-}: {
-  readonly environmentId: EnvironmentId;
-  readonly tracker: IssueTrackerConnection;
-  readonly bindings: IssueTrackerConnectionList["bindings"];
-  readonly refreshing: boolean;
-  readonly refreshFailed: boolean;
-}) {
-  const gt = useGT();
-  const projects = useProjects().filter((project) => project.environmentId === environmentId);
-  const bind = useAtomCommand(issueTrackerEnvironment.bindProject, {
-    label: `bind project to ${tracker.displayName}`,
-  });
-  const [picks, setPicks] = useState<Partial<Record<ProjectId, ReadonlyArray<string>>>>({});
-  const [saving, setSaving] = useState(false);
-  const held = Object.values(picks).some((scopes) => scopes !== undefined);
-  if (held && !saving && !refreshing && !refreshFailed) setPicks({});
-  const busy = saving || (held && refreshing);
-  const bound = (projectId: ProjectId) =>
-    picks[projectId] ?? boundIssueTrackerScopes(tracker, bindings[projectId]);
-  if (projects.length === 0 || !hasIssueTrackerTeams(tracker, bindings)) return null;
-
-  const change = async (projectId: ProjectId, scopes: ReadonlyArray<string>) => {
-    if (busy) return;
-    const binding = issueTrackerBindingFor(tracker, bound(projectId), scopes);
-    const before = picks[projectId];
-    setSaving(true);
-    setPicks((current) => ({
-      ...current,
-      [projectId]: boundIssueTrackerScopes(tracker, binding ?? undefined),
-    }));
-    const result = await bind({
-      environmentId,
-      input: issueTrackerBindInput(projectId, tracker, binding),
-    });
-    if (result._tag !== "Success") setPicks((current) => ({ ...current, [projectId]: before }));
-    setSaving(false);
-  };
-
-  return (
-    <>
-      <SettingsRow
-        title={gt`Projects`}
-        description={gt`Pick one or more ${{ tracker: tracker.displayName }} ${{ scope: tracker.scopeNoun }}s for each project. Their issues list beside the repository's own, and agents file new issues in the first one unless asked for another.`}
-      />
-      {projects.map((project) => {
-        // A project bound to another tracker or account keeps that binding; this picker shows it unbound.
-        const value = bound(project.id);
-        const options = issueTrackerScopeOptions(tracker, value);
-        return (
-          <SettingsRow
-            key={project.id}
-            title={project.title}
-            control={
-              <Select
-                multiple
-                value={[...value]}
-                disabled={busy}
-                onValueChange={(next) => void change(project.id, next)}
-              >
-                <SelectTrigger
-                  aria-label={gt`${{ tracker: tracker.displayName }} ${{ scope: tracker.scopeNoun }} for ${{ project: project.title }}`}
-                  className="w-full @min-[32rem]/settings-row:w-56"
-                  size="sm"
-                >
-                  <SelectValue>
-                    {value.length === 0
-                      ? gt`Not bound`
-                      : value
-                          .map(
-                            (key) => tracker.scopes.find((scope) => scope.key === key)?.name ?? key,
-                          )
-                          .join(", ")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {options.map((scope) => (
-                    <SelectItem
-                      key={scope.key}
-                      value={scope.key}
-                      disabled={!scope.addable}
-                      // The checkbox marks each pick; Base UI's shading of selected rows reads as a cursor.
-                      data-selected={undefined}
-                    >
-                      <span className="flex items-center gap-2">
-                        <CheckboxMark checked={value.includes(scope.key)} />
-                        {scope.name} ({scope.key})
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
-            }
-          />
-        );
-      })}
-    </>
   );
 }
 

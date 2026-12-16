@@ -164,9 +164,12 @@ function userName(user: LinearApi.LinearUser): string {
 
 /** Linear's connections report no totals, so a listing shows no comment count. */
 function toSummary(issue: LinearApi.LinearIssue, commentCount = 0): TrackerIssueSummary {
+  const dash = issue.identifier.indexOf("-");
+  const scope = dash > 0 ? issue.identifier.slice(0, dash) : undefined;
   return {
     key: issue.identifier,
     displayKey: issue.identifier,
+    ...(scope === undefined ? {} : { scope }),
     title: issue.title,
     url: issue.url,
     author: actorOf(issue.creator, issue.botActor),
@@ -431,14 +434,18 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, LinearApi.Lin
       getViewer: () => linear.viewer().pipe(Effect.map((data) => toActor(data.viewer).login)),
 
       listIssues: Effect.fn("LinearIssueTracker.listIssues")((input) => {
-        const team = input.scope.trim().toUpperCase();
+        const allScopes = input.scope.trim() === "*";
+        const team = allScopes ? null : input.scope.trim().toUpperCase();
         // A qualified issue number applies only to its own team. Text can match anywhere.
         const reference =
           input.query === undefined
             ? null
             : /^(?:([A-Za-z][A-Za-z0-9]*)-|#)?(\d+)$/.exec(input.query.trim());
         const number =
-          reference !== null && (reference[1] === undefined || reference[1].toUpperCase() === team)
+          reference !== null &&
+          (team === null
+            ? reference[1] === undefined
+            : reference[1] === undefined || reference[1].toUpperCase() === team)
             ? Number(reference[2])
             : undefined;
         // Each is its own clause: an assignee filter must narrow "assigned to me", not replace it.
@@ -449,7 +456,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, LinearApi.Lin
           ...(input.labels ?? []).map((name) => ({ labels: { some: { name: { eq: name } } } })),
         ];
         const filter: LinearApi.IssueFilter = {
-          team: { key: { eq: team } },
+          ...(team === null ? {} : { team: { key: { eq: team } } }),
           ...involvementFilter(input),
           ...(input.state === "all"
             ? {}

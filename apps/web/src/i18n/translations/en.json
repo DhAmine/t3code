@@ -10928,14 +10928,7 @@
     ". Show setup progress."
   ],
   "ff6edf13509031be": "Setting up worktree…",
-  "eb06160a98c4dd18": [
-    "Working for ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Working...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Background setup",
   "e81927b01b8b505c": [
     "Compacting for ",
@@ -12698,8 +12691,8 @@
   "df23678c28c56593": "Every project is hidden",
   "2ccf231996dc89c2": "No trackers to read",
   "ffdb63a22901a1fa": "Add a project whose remote is on a supported tracker.",
-  "7993153ab2579f0a": "No Linear teams linked",
-  "2ac89c571f50a241": "Connect Linear and link a project to a team in settings, or switch to another tracker.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "View ",
     {
@@ -17210,17 +17203,9 @@
   "a7c420e54506ca34": "Issue trackers",
   "6098c24bf1ab71d1": "Could not load issue trackers",
   "81166a3a6d78cf1e": ["Enter the ", ["field"], " first."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Toggle ", ["tracker"], " details"],
   "97b38194c60f3fc7": ["Disconnect ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Pick one or more ",
-    ["tracker"],
-    " ",
-    ["scope"],
-    "s for each project. Their issues list beside the repository's own, and agents file new issues in the first one unless asked for another."
-  ],
-  "15c195c21d74e854": [["tracker"], " ", ["scope"], " for ", ["project"]],
-  "08cbda46f4044edb": "Not bound",
   "de1ce76602af2a2d": "Another account",
   "27bc969b35a90c51": ["Connect a second ", ["tracker"], " workspace or user."],
   "88800e359e197493": ["For the new ", ["tracker"], " account."],

@@ -800,6 +800,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     revealedMessageId,
   });
   const rows = useStableRows(rawRows, listIdentityKey);
+  const hasWorkingHeader = rows.some((row) => row.kind === "working");
   // A long turn can page its user message out; that thread opens at the end like any other.
   const anchorLastUserMessage =
     openAtLastUserMessage &&
@@ -1826,7 +1827,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           data-timeline-root="true"
         >
           <AudioPreviewUnmountContext value={onAudioUnmount}>
-            <TimelineRowContent row={item} />
+            <TimelineRowContent row={item} hasWorkingHeader={hasWorkingHeader} />
           </AudioPreviewUnmountContext>
         </div>
       </div>
@@ -2148,7 +2149,14 @@ function getItemType(item: MessagesTimelineRow) {
     : `message:${item.message.id}`;
 }
 
-const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: TimelineRow }) {
+const TimelineRowContent = memo(function TimelineRowContent({
+  row,
+  hasWorkingHeader,
+}: {
+  row: TimelineRow;
+  hasWorkingHeader: boolean;
+}) {
+  if (hasWorkingHeader && (row.kind === "work-live" || row.kind === "thinking")) return null;
   const isExpandedToolGroup = row.kind === "work" && row.isExpandedToolGroup;
   const isWorkLogEvent =
     row.kind === "event" &&

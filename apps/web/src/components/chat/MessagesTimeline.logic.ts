@@ -607,9 +607,10 @@ type MessagesTimelineRowContent =
       kind: "working";
       orbState?: OrbState;
       agents?: TurnAgents & { groupId: string; expanded: boolean };
+      workGroup?: { readonly groupId: string; readonly expanded: boolean };
       id: string;
       createdAt: string | null;
-      /** A running compaction owns the working row, so its divider appears only once it ends. */
+      /** A running compaction owns the working row. */
       compacting?: true;
     }
   | {
@@ -2290,6 +2291,17 @@ export function deriveMessagesTimelineRows(
     latestTimelineEntry?.kind === "message" &&
     latestTimelineEntry.message.role === "assistant" &&
     latestTimelineEntry.message.streaming;
+  const failedGroupAnchor = latestToolFailed ? activeWorkAnchor : undefined;
+  const failedGroupId = failedGroupAnchor ? workGroupId(failedGroupAnchor.id) : undefined;
+  const liveWorkGroup =
+    activeWorkRow !== null
+      ? { groupId: activeWorkRow.groupId, expanded: activeWorkRow.expanded }
+      : failedGroupId !== undefined
+        ? {
+            groupId: failedGroupId,
+            expanded: input.expandedWorkGroupIds?.has(failedGroupId) ?? false,
+          }
+        : undefined;
   const appendWorkingRow = () => {
     if (workingRowSuppressed) return;
     nextRows.push({
@@ -2302,6 +2314,7 @@ export function deriveMessagesTimelineRows(
             ? workOrbState(activeWorkRow.entry)
             : "solving",
       ...(workingAgents ? { agents: workingAgents } : {}),
+      ...(liveWorkGroup ? { workGroup: liveWorkGroup } : {}),
       createdAt:
         (compactsOnReturn ? undefined : resumeCompactionEntry?.entry.createdAt) ??
         input.activeTurnStartedAt ??
@@ -2862,9 +2875,8 @@ export function deriveMessagesTimelineRows(
     !compactionOnlyRunFinished &&
     (latestToolFailed || (!hasActivityRow && !input.pendingApprovalRequestIds?.size))
   ) {
-    const failedGroupAnchor = latestToolFailed ? activeWorkAnchor : undefined;
-    if (failedGroupAnchor) {
-      const groupId = workGroupId(failedGroupAnchor.id);
+    if (failedGroupAnchor && failedGroupId !== undefined) {
+      const groupId = failedGroupId;
       const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
       const groupedEntries = visibleActiveToolEntries.map((entry) => entry.entry);
       nextRows.push({
@@ -3256,6 +3268,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.createdAt === (b as typeof a).createdAt &&
         a.orbState === (b as typeof a).orbState &&
         a.compacting === (b as typeof a).compacting &&
+        a.workGroup?.groupId === (b as typeof a).workGroup?.groupId &&
+        a.workGroup?.expanded === (b as typeof a).workGroup?.expanded &&
         shallow(a.agents, (b as typeof a).agents)
       );
     case "thinking": {

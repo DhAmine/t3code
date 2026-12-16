@@ -73,7 +73,10 @@ export interface IssueTarget extends IssueScopeTarget {
 }
 
 /** An issue as the tracker sees it, before the service attaches project context. */
-export type TrackerIssueSummary = Omit<IssueSummary, "tracker" | "host" | "scope">;
+export type TrackerIssueSummary = Omit<IssueSummary, "tracker" | "host" | "scope"> & {
+  /** Fork: the issue's own scope when a standalone tracker lists across all scopes (`*`). */
+  readonly scope?: string | undefined;
+};
 export type TrackerIssueLink = Pick<TrackerIssueSummary, "title" | "url" | "displayKey">;
 
 export interface TrackerIssuePage {

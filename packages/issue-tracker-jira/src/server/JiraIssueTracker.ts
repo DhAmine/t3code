@@ -123,11 +123,13 @@ function toSummary(
   issue: JiraApi.JiraIssue,
   origin: string,
   commentCount = 0,
+  includeScope = false,
 ): TrackerIssueSummary {
   const { fields } = issue;
   return {
     key: issue.key,
     displayKey: issue.key,
+    ...(includeScope && fields.project?.key.trim() ? { scope: fields.project.key.trim() } : {}),
     title: fields.summary,
     url: `${origin}/browse/${issue.key}`,
     author: actorOf(fields.reporter),
@@ -396,7 +398,8 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
       getViewer: () => jira.myself().pipe(Effect.map((me) => toActor(me).login)),
 
       listIssues: Effect.fn("JiraIssueTracker.listIssues")(function* (input) {
-        const project = projectKey(input.scope);
+        const allScopes = input.scope.trim() === "*";
+        const project = allScopes ? null : projectKey(input.scope);
         const origin = yield* jira.origin;
         // The filter names a person as issues do; JQL is only exact about an account id.
         const assignee =
@@ -409,10 +412,19 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
         const reference =
           input.query === undefined
             ? null
-            : new RegExp(`^(?:${project}-|#)?([1-9]\\d*)$`, "iu").exec(input.query.trim());
+            : project !== null
+              ? new RegExp(`^(?:${project}-|#)?([1-9]\\d*)$`, "iu").exec(input.query.trim())
+              : /^([A-Z][A-Z0-9_]*-[1-9]\d*)$/iu.exec(input.query.trim());
+        const referenceKey =
+          reference === null
+            ? null
+            : project !== null
+              ? `${project}-${reference[1]}`
+              : reference[1]!.toUpperCase();
         const jql = (withReference: boolean) =>
           [
-            `project = ${quoted(project)}`,
+            // Jira Cloud's /search/jql rejects unbounded queries; a wide updated window keeps all-project listings valid.
+            project !== null ? `project = ${quoted(project)}` : "updated >= -3650d",
             ...(input.state === "all"
               ? []
               : [`statusCategory ${input.state === "closed" ? "=" : "!="} Done`]),
@@ -423,8 +435,8 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
             ...(input.query === undefined
               ? []
               : [
-                  reference !== null && withReference
-                    ? `(text ~ ${quoted(input.query)} OR key = ${quoted(`${project}-${reference[1]}`)})`
+                  referenceKey !== null && withReference
+                    ? `(text ~ ${quoted(input.query)} OR key = ${quoted(referenceKey)})`
                     : `text ~ ${quoted(input.query)}`,
                 ]),
           ].join(" AND ") + ` ORDER BY ${input.sort === "created" ? "created" : "updated"} DESC`;
@@ -438,7 +450,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, JiraApi.JiraA
           ),
         );
         return {
-          items: page.issues.map((issue) => toSummary(issue, origin)),
+          items: page.issues.map((issue) => toSummary(issue, origin, 0, allScopes)),
           nextCursor: page.nextPageToken,
         };
       }),

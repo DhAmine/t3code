@@ -57,10 +57,12 @@ import {
 import { asIssueTrackerAccount } from "@t3tools/source-control-core/server/IssueTrackerHost";
 import { parseUrl } from "@t3tools/shared/url";
 
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as IssueTrackerBindings from "../persistence/IssueTrackerBindings.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
+import { issueTrackerSecretName } from "./IssueTrackerHostLive.ts";
 import * as IssueTrackerRegistry from "./IssueTrackerRegistry.ts";
 
 const DEFAULT_LIST_LIMIT = 50;
@@ -249,6 +251,7 @@ const make = Effect.gen(function* () {
   const projects = yield* ProjectService.ProjectService;
   const repositoryIdentities = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
   const bindings = yield* IssueTrackerBindings.IssueTrackerBindingsRepository;
+  const secretsOption = yield* Effect.serviceOption(ServerSecretStore.ServerSecretStore);
   const details = yield* Cache.makeWith((read: DetailRead) => read.lookup, {
     capacity: DETAIL_CACHE_CAPACITY,
     timeToLive: (exit) => (Exit.isSuccess(exit) ? DETAIL_CACHE_TTL : Duration.zero),
@@ -438,6 +441,14 @@ const make = Effect.gen(function* () {
           const own = onHost.find(
             (candidate) => candidate.scope.toLowerCase() === scope.toLowerCase(),
           );
+          if (
+            own === undefined &&
+            Option.isSome(secretsOption) &&
+            api !== null &&
+            isStandaloneIssueTracker(api)
+          ) {
+            return yield* requireStandaloneProject(ref, api);
+          }
           const served = own ?? onHost[0];
           if (served === undefined) {
             return yield* new IssueUnavailableError({ reason: "tracker-unsupported" });
@@ -458,11 +469,55 @@ const make = Effect.gen(function* () {
   const list: IssueService["Service"]["list"] = Effect.fn("IssueService.list")(function* (input) {
     // Trackers name every host so a client narrowed to one can switch to another; only the
     // narrowed host's scopes are read.
-    const { supported, unimplemented } = yield* listProjects({
+    const { supported: boundSupported, unimplemented } = yield* listProjects({
       projectId: input.projectId,
       excludeProjectIds: input.excludeProjectIds,
     });
     const host = input.host?.trim().toLowerCase();
+    // Fork: connected standalone trackers (Linear, Jira) list directly without requiring a project binding.
+    let supported: ReadonlyArray<SupportedProject> = boundSupported;
+    if (input.projectId === undefined && Option.isSome(secretsOption)) {
+      const allShells = yield* projects.listShells().pipe(Effect.orElseSucceed(() => []));
+      const fallbackShell = allShells[0];
+      if (fallbackShell !== undefined) {
+        const standaloneApis = yield* registry.standalone;
+        const savedAccounts = yield* bindings.listAccounts.pipe(Effect.orElseSucceed(() => []));
+        const connectedStandalone: SupportedProject[] = [];
+        const connectedAccounts = new Set<string>();
+        const requestedScope = input.scope?.trim();
+        for (const api of standaloneApis) {
+          const accountIds: ReadonlyArray<IssueTrackerAccountId | null> = [
+            null,
+            ...savedAccounts
+              .filter((account) => account.tracker === api.kind)
+              .map((account) => account.accountId),
+          ];
+          for (const accountId of accountIds) {
+            const stored = yield* secretsOption.value
+              .get(issueTrackerSecretName(api.kind, accountId))
+              .pipe(Effect.orElseSucceed(() => Option.none()));
+            if (Option.isNone(stored)) continue;
+            connectedAccounts.add(`${api.kind}:${accountId ?? ""}`);
+            connectedStandalone.push({
+              project: fallbackShell,
+              tracker: api.kind,
+              host: api.standalone.host,
+              scope: requestedScope || "*",
+              accountId,
+              api: asIssueTrackerAccount(api, accountId),
+            });
+          }
+        }
+        if (connectedStandalone.length > 0) {
+          supported = [
+            ...boundSupported.filter(
+              (project) => !connectedAccounts.has(`${project.tracker}:${project.accountId ?? ""}`),
+            ),
+            ...connectedStandalone,
+          ];
+        }
+      }
+    }
     const limit = input.limit ?? DEFAULT_LIST_LIMIT;
     // Worktrees of one repository are separate projects, and every repository of an Azure
     // DevOps project shares its work items; read each scope once.
@@ -585,7 +640,7 @@ const make = Effect.gen(function* () {
               ...item,
               tracker: project.tracker,
               host: project.host,
-              scope: project.scope,
+              scope: item.scope ?? project.scope,
               projectId: project.project.id,
               projectTitle: project.project.title,
             });

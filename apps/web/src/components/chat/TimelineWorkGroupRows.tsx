@@ -411,16 +411,14 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <T>Setting up worktree…</T>
   ) : compacting ? (
     <CompactingLabel createdAt={row.createdAt} />
-  ) : row.createdAt ? (
-    <T>
-      Working for <WorkingTimer createdAt={row.createdAt} />
-    </T>
   ) : (
-    <T>Working...</T>
+    <T>Thinking</T>
   );
   const agents = row.agents;
+  const workGroup = row.workGroup;
+  const Chevron = workGroup?.expanded ? ChevronDownIcon : ChevronRightIcon;
   return (
-    <div className="border-b border-border/60 pb-2 pt-1">
+    <div className="pt-1">
       <div
         className={cn(
           "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
@@ -435,7 +433,18 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
           className="shrink-0"
           data-activity-orb={orbState}
         />
-        {agents ? (
+        {workGroup ? (
+          <button
+            type="button"
+            aria-expanded={workGroup.expanded}
+            data-scroll-anchor-ignore
+            onClick={() => onToggleWorkGroup(workGroup.groupId, row.id)}
+            className="flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-sm text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+          >
+            <span>{label}</span>
+            <Chevron aria-hidden="true" className="size-3.5 shrink-0" />
+          </button>
+        ) : agents ? (
           <WorkDisclosure
             label={label}
             expanded={agents.expanded}

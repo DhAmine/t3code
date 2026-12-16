@@ -11166,14 +11166,7 @@
     ". Afficher la progression."
   ],
   "ff6edf13509031be": "Configuration du worktree…",
-  "eb06160a98c4dd18": [
-    "Travaille depuis ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Travail en cours...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Configuration en arrière-plan",
   "e81927b01b8b505c": [
     "Compactage depuis ",
@@ -12971,8 +12964,8 @@
   "df23678c28c56593": "Tous les projets sont masqués",
   "2ccf231996dc89c2": "Aucun gestionnaire de tickets à lire",
   "ffdb63a22901a1fa": "Ajoutez un projet dont le remote est sur un gestionnaire de tickets pris en charge.",
-  "7993153ab2579f0a": "Aucune équipe Linear associée",
-  "2ac89c571f50a241": "Connectez Linear et associez un projet à une équipe dans les paramètres, ou passez à un autre gestionnaire de tickets.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Voir les tickets ",
     {
@@ -17497,17 +17490,9 @@
   "a7c420e54506ca34": "Gestionnaires de tickets",
   "6098c24bf1ab71d1": "Impossible de charger les gestionnaires de tickets",
   "81166a3a6d78cf1e": ["Saisissez d’abord ", ["field"], "."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Afficher ou masquer les détails de ", ["tracker"]],
   "97b38194c60f3fc7": ["Déconnecter ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Choisissez un ou plusieurs ",
-    ["scope"],
-    "s ",
-    ["tracker"],
-    " pour chaque projet. Leurs tickets s'affichent à côté de ceux du dépôt, et les agents créent les nouveaux tickets dans le premier, sauf si vous leur indiquez une autre destination."
-  ],
-  "15c195c21d74e854": [["scope"], " ", ["tracker"], " pour ", ["project"]],
-  "08cbda46f4044edb": "Non lié",
   "de1ce76602af2a2d": "Autre compte",
   "27bc969b35a90c51": ["Connectez un second espace de travail ou utilisateur ", ["tracker"], "."],
   "88800e359e197493": ["Pour le nouveau compte ", ["tracker"], "."],

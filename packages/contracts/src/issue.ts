@@ -362,6 +362,8 @@ export const IssueListInput = Schema.Struct({
   sort: Schema.optional(IssueListSort),
   /** Fork: `current` keeps issues in an open sprint. Trackers without sprints ignore it. */
   sprint: Schema.optional(Schema.Literal("current")),
+  /** Fork: narrows a standalone tracker listing to one scope (Linear team key or Jira project key). */
+  scope: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(200))),
 });
 export type IssueListInput = typeof IssueListInput.Type;
 

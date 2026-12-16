@@ -11089,14 +11089,7 @@
     ". Mostrar el progreso."
   ],
   "ff6edf13509031be": "Configurando el worktree…",
-  "eb06160a98c4dd18": [
-    "Trabajando durante ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Trabajando...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Configuración en segundo plano",
   "e81927b01b8b505c": [
     "Compactando durante ",
@@ -12891,8 +12884,8 @@
   "df23678c28c56593": "Todos los proyectos están ocultos",
   "2ccf231996dc89c2": "No hay gestores de issues que leer",
   "ffdb63a22901a1fa": "Añade un proyecto cuyo remoto esté en un gestor de issues compatible.",
-  "7993153ab2579f0a": "No hay equipos de Linear vinculados",
-  "2ac89c571f50a241": "Conecta Linear y vincula un proyecto a un equipo en los ajustes, o cambia a otro gestor de issues.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Ver incidencias de ",
     {
@@ -17404,17 +17397,9 @@
   "a7c420e54506ca34": "Gestores de issues",
   "6098c24bf1ab71d1": "No se pudieron cargar los gestores de issues",
   "81166a3a6d78cf1e": ["Introduce primero ", ["field"], "."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Mostrar u ocultar detalles de ", ["tracker"]],
   "97b38194c60f3fc7": ["Desconectar ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Elige uno o más ",
-    ["scope"],
-    "s de ",
-    ["tracker"],
-    " para cada proyecto. Sus issues aparecen junto a las del repositorio, y los agentes crean issues nuevas en el primero, salvo que se les pida otro."
-  ],
-  "15c195c21d74e854": [["scope"], " de ", ["tracker"], " para ", ["project"]],
-  "08cbda46f4044edb": "Sin vincular",
   "de1ce76602af2a2d": "Otra cuenta",
   "27bc969b35a90c51": ["Conecta un segundo espacio de trabajo o usuario de ", ["tracker"], "."],
   "88800e359e197493": ["Para la nueva cuenta de ", ["tracker"], "."],

@@ -11129,14 +11129,7 @@
     ". Mostrar o progresso."
   ],
   "ff6edf13509031be": "Configurando o worktree…",
-  "eb06160a98c4dd18": [
-    "Trabalhando há ",
-    {
-      "t": "WorkingTimer",
-      "i": 1
-    }
-  ],
-  "90e4f528f3f30fc2": "Trabalhando...",
+  "367dd25050df1593": "Thinking",
   "6f4b0e797341e214": "Configuração em segundo plano",
   "e81927b01b8b505c": [
     "Compactando há ",
@@ -12933,8 +12926,8 @@
   "df23678c28c56593": "Todos os projetos estão ocultos",
   "2ccf231996dc89c2": "Nenhum rastreador para ler",
   "ffdb63a22901a1fa": "Adicione um projeto cujo remoto esteja em um rastreador compatível.",
-  "7993153ab2579f0a": "Nenhuma equipe do Linear vinculada",
-  "2ac89c571f50a241": "Conecte o Linear e vincule um projeto a uma equipe nas configurações ou mude para outro rastreador.",
+  "23f0f812cf8b8128": "Connect Linear",
+  "8379fdda87b8e176": "Connect Linear in settings to see your issues, or switch to another tracker.",
   "f3280be9fb00280d": [
     "Ver issues do ",
     {
@@ -17448,17 +17441,9 @@
   "a7c420e54506ca34": "Rastreadores de issues",
   "6098c24bf1ab71d1": "Não foi possível carregar os rastreadores de issues",
   "81166a3a6d78cf1e": ["Informe primeiro ", ["field"], "."],
+  "a61bfb1d0cb752e3": ["Connected as ", ["account"]],
   "0d38cd39d91bbb34": ["Mostrar ou ocultar detalhes de ", ["tracker"]],
   "97b38194c60f3fc7": ["Desconectar ", ["tracker"]],
-  "0aa4351f9b03a0f4": [
-    "Escolha um ou mais ",
-    ["scope"],
-    "s do ",
-    ["tracker"],
-    " para cada projeto. As issues deles aparecem ao lado das do repositório, e os agentes criam novas issues no primeiro, a menos que outro seja pedido."
-  ],
-  "15c195c21d74e854": [["scope"], " do ", ["tracker"], " para ", ["project"]],
-  "08cbda46f4044edb": "Não vinculado",
   "de1ce76602af2a2d": "Outra conta",
   "27bc969b35a90c51": ["Conecte um segundo espaço de trabalho ou usuário do ", ["tracker"], "."],
   "88800e359e197493": ["Para a nova conta do ", ["tracker"], "."],
