@@ -2,7 +2,7 @@
  * Fork: beui.dev/components/agents/todo-list, as supplied by the owner. Changes from the source:
  * imports point at fork/todos/todoListMotion, copy goes through gt-react, colours use theme
  * tokens. The in-progress ring spins (owner's call) through visible-animate-spin, which pauses off screen,
- * in hidden tabs and under reduced motion.
+ * in hidden tabs and under reduced motion. The pending glyph is MoreCircle from Reicon (MIT).
  */
 import { ChevronDown, ListTodo } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -111,65 +111,79 @@ function TodoStatusIcon({
         status === "cancelled" && "text-status-danger",
       )}
     >
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="9"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray={status === "pending" ? "2 3" : undefined}
-        strokeLinecap="round"
-        initial={false}
-        animate={{ fillOpacity: status === "completed" ? 0.06 : 0 }}
-        transition={reduce ? { duration: 0 } : { duration: 0.18, ease: EASE_OUT }}
-        className={cn(status === "in-progress" && "opacity-20")}
-      />
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="9"
-        pathLength="1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        initial={false}
-        animate={{
-          pathLength: status === "in-progress" ? normalizedProgress : 0,
-          opacity: status === "in-progress" ? 1 : 0,
-          rotate: -90,
-        }}
-        transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-        style={{ transformOrigin: "12px 12px" }}
-      />
-      <motion.path
-        d="M7.5 12.25 10.5 15.25 16.75 8.75"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={false}
-        animate={{
-          pathLength: status === "completed" ? 1 : 0,
-          opacity: status === "completed" ? 1 : 0,
-        }}
-        transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE_OUT }}
-      />
-      <motion.path
-        d="M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        initial={false}
-        animate={{
-          pathLength: status === "cancelled" ? 1 : 0,
-          opacity: status === "cancelled" ? 1 : 0,
-        }}
-        transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
-      />
+      {status === "pending" ? (
+        <g fill="currentColor">
+          <path d="M9 12C9 12.5523 8.55228 13 8 13C7.44772 13 7 12.5523 7 12C7 11.4477 7.44772 11 8 11C8.55228 11 9 11.4477 9 12Z" />
+          <path d="M13 12C13 12.5523 12.5523 13 12 13C11.4477 13 11 12.5523 11 12C11 11.4477 11.4477 11 12 11C12.5523 11 13 11.4477 13 12Z" />
+          <path d="M16 13C16.5523 13 17 12.5523 17 12C17 11.4477 16.5523 11 16 11C15.4477 11 15 11.4477 15 12C15 12.5523 15.4477 13 16 13Z" />
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M12 1.25C6.06294 1.25 1.25 6.06294 1.25 12C1.25 17.9371 6.06294 22.75 12 22.75C17.9371 22.75 22.75 17.9371 22.75 12C22.75 6.06294 17.9371 1.25 12 1.25ZM2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12Z"
+          />
+        </g>
+      ) : (
+        <>
+          <motion.circle
+            cx="12"
+            cy="12"
+            r="9"
+            fill="currentColor"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            initial={false}
+            animate={{ fillOpacity: status === "completed" ? 0.06 : 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.18, ease: EASE_OUT }}
+            className={cn(status === "in-progress" && "opacity-20")}
+          />
+          <motion.circle
+            cx="12"
+            cy="12"
+            r="9"
+            pathLength="1"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            initial={false}
+            animate={{
+              pathLength: status === "in-progress" ? normalizedProgress : 0,
+              opacity: status === "in-progress" ? 1 : 0,
+              rotate: -90,
+            }}
+            transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+            style={{ transformOrigin: "12px 12px" }}
+          />
+          <motion.path
+            d="M7.5 12.25 10.5 15.25 16.75 8.75"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={false}
+            animate={{
+              pathLength: status === "completed" ? 1 : 0,
+              opacity: status === "completed" ? 1 : 0,
+            }}
+            transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE_OUT }}
+          />
+          <motion.path
+            d="M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            initial={false}
+            animate={{
+              pathLength: status === "cancelled" ? 1 : 0,
+              opacity: status === "cancelled" ? 1 : 0,
+            }}
+            transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+          />
+        </>
+      )}
     </motion.svg>
   );
 }
