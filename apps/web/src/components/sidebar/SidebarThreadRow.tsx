@@ -706,9 +706,18 @@ export function TopStatusIcon(props: {
   className?: string | undefined;
 }) {
   const Icon = TOP_STATUS_ICONS[props.icon];
+  const spinning = props.icon === "working";
   // Icons center on the line box; Inter's caps sit half a pixel above its middle.
   return (
-    <Icon aria-hidden className={cn("size-3.5 shrink-0 -translate-y-[0.5px]", props.className)} />
+    <Icon
+      aria-hidden
+      ref={spinning ? observeVisibleAnimation : undefined}
+      className={cn(
+        "size-3.5 shrink-0 -translate-y-[0.5px]",
+        spinning && "motion-safe:visible-animate-spin",
+        props.className,
+      )}
+    />
   );
 }
 
