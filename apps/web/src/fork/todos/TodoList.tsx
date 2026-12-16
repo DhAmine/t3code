@@ -1,15 +1,14 @@
 /*
  * Fork: beui.dev/components/agents/todo-list, as supplied by the owner. Changes from the source:
  * imports point at fork/todos/todoListMotion, copy goes through gt-react, colours use theme
- * tokens. The in-progress ring spins (owner's call) through visible-animate-spin, which pauses off screen,
- * in hidden tabs and under reduced motion. The pending glyph is MoreCircle from Reicon (MIT).
+ * tokens. The in-progress ring spins continuously while working. The interrupted glyph is
+ * MoreCircle from Reicon (MIT).
  */
 import { ChevronDown, ListTodo } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useGT } from "gt-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
-import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import {
   ActionSwapRollText,
   AgentDisclosure,
@@ -95,23 +94,24 @@ function TodoStatusIcon({
   const reduce = useReducedMotion() ?? false;
   const normalizedProgress =
     progress === undefined ? 0.68 : Math.min(100, Math.max(0, progress)) / 100;
-  const spinning = status === "in-progress" && progress === undefined && !reduce;
+  const spinning = status === "in-progress" && progress === undefined;
 
   return (
     <motion.svg
       aria-hidden="true"
       viewBox="0 0 24 24"
       initial={false}
-      // Fork: Motion 15 does not run an infinite rotate on an SVG child, so the repo's paused-when-hidden CSS spin turns the icon.
-      ref={spinning ? observeVisibleAnimation : undefined}
+      // Fork: Motion 15 does not run an infinite rotate on an SVG child, so CSS turns the icon.
       className={cn(
         "mx-px size-3.5 shrink-0 overflow-visible text-muted-foreground",
-        spinning && "motion-safe:visible-animate-spin",
+        spinning && "motion-safe:animate-spin",
         status === "in-progress" && "text-foreground",
         status === "cancelled" && "text-status-danger",
       )}
     >
       {status === "pending" ? (
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      ) : status === "cancelled" ? (
         <g fill="currentColor">
           <path d="M9 12C9 12.5523 8.55228 13 8 13C7.44772 13 7 12.5523 7 12C7 11.4477 7.44772 11 8 11C8.55228 11 9 11.4477 9 12Z" />
           <path d="M13 12C13 12.5523 12.5523 13 12 13C11.4477 13 11 12.5523 11 12C11 11.4477 11.4477 11 12 11C12.5523 11 13 11.4477 13 12Z" />
@@ -168,19 +168,6 @@ function TodoStatusIcon({
               opacity: status === "completed" ? 1 : 0,
             }}
             transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE_OUT }}
-          />
-          <motion.path
-            d="M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            initial={false}
-            animate={{
-              pathLength: status === "cancelled" ? 1 : 0,
-              opacity: status === "cancelled" ? 1 : 0,
-            }}
-            transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
           />
         </>
       )}
