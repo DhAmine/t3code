@@ -167,6 +167,67 @@ it("does not re-render while assistant text streams into the thread", async () =
   expect(renders).toBeGreaterThan(settled);
 });
 
+it("reorders queued messages when they are dragged", async () => {
+  setup();
+  state.workflow = {
+    activeRun: { id: "run:active" },
+    canPromoteToSteer: true,
+    queuedRuns: [
+      {
+        run: { id: RunId.make("run:first"), userMessageId: "message:first" },
+        text: "First follow up",
+        attachments: [],
+        stopBlocksPromotion: false,
+      },
+      {
+        run: { id: RunId.make("run:second"), userMessageId: "message:second" },
+        text: "Second follow up",
+        attachments: [],
+        stopBlocksPromotion: false,
+      },
+    ],
+  };
+  await using screen = await renderQueue();
+  const first = screen.getByRole("listitem", { name: "Queued message 1 of 2, not sent" }).element();
+  const second = screen
+    .getByRole("listitem", { name: "Queued message 2 of 2, not sent" })
+    .element();
+  const firstRect = first.getBoundingClientRect();
+  const secondRect = second.getBoundingClientRect();
+  const pointer = (type: string, x: number, y: number, buttons: number) =>
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      buttons,
+      clientX: x,
+      clientY: y,
+    });
+  await act(async () => {
+    first.dispatchEvent(pointer("pointerdown", firstRect.x + 8, firstRect.y + 8, 1));
+    document.dispatchEvent(pointer("pointermove", firstRect.x + 8, firstRect.y + 16, 1));
+  });
+  await act(async () => {
+    document.dispatchEvent(
+      pointer("pointermove", secondRect.x + 8, secondRect.y + secondRect.height / 2, 1),
+    );
+  });
+  await act(async () => {
+    document.dispatchEvent(
+      pointer("pointermove", secondRect.x + 8, secondRect.y + secondRect.height / 2 + 1, 1),
+    );
+  });
+  await act(async () => {
+    document.dispatchEvent(
+      pointer("pointerup", secondRect.x + 8, secondRect.y + secondRect.height / 2, 0),
+    );
+  });
+  await vi.waitFor(() => expect(state.commandCalls).toBe(1));
+});
+
 it("keeps the send shortcut without sending while editing the first queued message", async () => {
   setup();
   const firstRunId = RunId.make("run:first");
@@ -190,24 +251,39 @@ it("keeps the send shortcut without sending while editing the first queued messa
     ],
   };
   const ref = createRef<QueuedRunsControlHandle>();
-  await using screen = await renderQueue({ ref, editingRunId: firstRunId });
+  const onEditQueuedRun = vi.fn();
+  await using screen = await renderQueue({
+    ref,
+    editingRunId: firstRunId,
+    onEditQueuedRun,
+  });
 
   await expect.element(page.getByText("First follow up", { exact: true })).toBeVisible();
   expect(ref.current?.steerNext(false)).toBe(true);
   expect(state.commandCalls).toBe(0);
 
-  await screen.rerender(<QueuedRunsControl {...baseProps} ref={ref} editingRunId={secondRunId} />);
+  await screen.rerender(
+    <QueuedRunsControl
+      {...baseProps}
+      ref={ref}
+      editingRunId={secondRunId}
+      onEditQueuedRun={onEditQueuedRun}
+    />,
+  );
   await act(async () => {
     expect(ref.current?.steerNext(false)).toBe(true);
   });
   expect(state.commandCalls).toBe(1);
-  await userEvent.click(
-    page.getByRole("button", { name: "More actions for queued message" }).first(),
-  );
-  const moveDown = page.getByRole("menuitem", { name: "Move down" });
-  await expect.element(moveDown).toBeEnabled();
-  await screen.rerender(<QueuedRunsControl {...baseProps} canOperateThread={false} />);
-  await expect.element(moveDown).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "More actions for queued message" }))
+    .not.toBeInTheDocument();
+  await userEvent.click(page.getByRole("button", { name: "Edit in the composer" }).first());
+  expect(onEditQueuedRun).toHaveBeenCalledExactlyOnceWith({
+    runId: firstRunId,
+    messageId: MessageId.make("message:first"),
+    text: "First follow up",
+    attachments: [],
+  });
 });
 
 it("shows a queued code fragment with its first line's indentation", async () => {
