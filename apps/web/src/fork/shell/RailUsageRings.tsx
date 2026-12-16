@@ -193,30 +193,35 @@ function UsageCard({
   const otherWindows = displayLimitWindows(pool).filter(
     (window) => !ringWindows.some((ringWindow) => ringWindow.id === window.id),
   );
+  // The ring draws outermost first; the card lists the session window before the weekly one.
+  const cardWindows = [...ringWindows].reverse();
   return (
     <div className="flex flex-col gap-1.5 p-2">
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-xs font-medium text-foreground">{label}</span>
         {plan ? <span className="shrink-0 text-2xs text-muted-foreground">{plan}</span> : null}
       </div>
-      {ringWindows.length > 1 ? (
+      {cardWindows.length > 1 ? (
         <div className="flex items-center gap-3 text-2xs text-muted-foreground">
-          {ringWindows.map((window, index) => (
-            <span key={window.id} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className="size-1.5 rounded-full"
-                style={{ backgroundColor: TONE_COLOR[usageRingTone(window.remainingPercent)] }}
-              />
-              {index === 0
-                ? gt`${{ window: window.label }} · outer`
-                : gt`${{ window: window.label }} · inner`}
-            </span>
-          ))}
+          {cardWindows.map((window) => {
+            const ringIndex = ringWindows.findIndex((ringWindow) => ringWindow.id === window.id);
+            return (
+              <span key={window.id} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full"
+                  style={{ backgroundColor: TONE_COLOR[usageRingTone(window.remainingPercent)] }}
+                />
+                {ringIndex === 0
+                  ? gt`${{ window: window.label }} · outer`
+                  : gt`${{ window: window.label }} · inner`}
+              </span>
+            );
+          })}
         </div>
       ) : null}
       <div className="flex flex-col gap-2.5 pt-1">
-        {ringWindows.map((window) => (
+        {cardWindows.map((window) => (
           <LimitRow key={window.id} window={window} now={now} />
         ))}
         {showDetails
