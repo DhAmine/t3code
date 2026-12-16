@@ -43,10 +43,21 @@ export function useOpenIssues() {
     const chosen = source ?? readIssueSource();
     if (source !== undefined) writeIssueSource(source);
     if (chosen === "jira") return navigate({ to: "/jira" });
+    const preferences = readIssueListPreferences();
+    // Tracker-specific filters (projects, host, labels, assignee) do not transfer across sources.
+    const searchPreferences =
+      source === undefined
+        ? preferences
+        : {
+            who: preferences.who,
+            status: preferences.status,
+            ...(preferences.order ? { order: preferences.order } : {}),
+            ...(preferences.q ? { q: preferences.q } : {}),
+          };
     return navigate({
       to: "/issues",
       search: {
-        ...readIssueListPreferences(),
+        ...searchPreferences,
         ...(chosen ? { source: chosen } : {}),
       },
     });
