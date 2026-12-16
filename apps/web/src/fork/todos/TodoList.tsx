@@ -1,10 +1,9 @@
 /*
  * Fork: beui.dev/components/agents/todo-list, as supplied by the owner. Changes from the source:
  * imports point at fork/todos/todoListMotion, copy goes through gt-react, colours use theme
- * tokens. The in-progress ring spins continuously while working. The interrupted glyph is
- * MoreCircle from Reicon (MIT).
+ * tokens. The interrupted glyph is MoreCircle from Reicon (MIT).
  */
-import { ChevronDown, ListTodo } from "lucide-react";
+import { ChevronDown, CircleArrowRight, ChartPie } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useGT } from "gt-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -76,7 +75,7 @@ function TodoHeaderIcon({ complete }: { complete: boolean }) {
             transition={reduce ? { duration: 0 } : SPRING_SWAP}
             className="absolute grid place-items-center text-muted-foreground"
           >
-            <ListTodo className="size-3.5" />
+            <ChartPie className="size-3.5" />
           </motion.span>
         )}
       </AnimatePresence>
@@ -92,19 +91,18 @@ function TodoStatusIcon({
   progress?: number | undefined;
 }) {
   const reduce = useReducedMotion() ?? false;
-  const normalizedProgress =
-    progress === undefined ? 0.68 : Math.min(100, Math.max(0, progress)) / 100;
-  const spinning = status === "in-progress" && progress === undefined;
+  const normalizedProgress = Math.min(100, Math.max(0, progress ?? 0)) / 100;
+  if (status === "in-progress" && progress === undefined) {
+    return <CircleArrowRight aria-hidden className="mx-px size-3.5 shrink-0 text-foreground" />;
+  }
 
   return (
     <motion.svg
       aria-hidden="true"
       viewBox="0 0 24 24"
       initial={false}
-      // Fork: Motion 15 does not run an infinite rotate on an SVG child, so CSS turns the icon.
       className={cn(
         "mx-px size-3.5 shrink-0 overflow-visible text-muted-foreground",
-        spinning && "motion-safe:animate-spin",
         status === "in-progress" && "text-foreground",
         status === "cancelled" && "text-status-danger",
       )}
@@ -194,6 +192,7 @@ export function TodoList({
   const previousComplete = useRef(false);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const currentOpen = open ?? internalOpen;
+  const activeTask = items.find((item) => item.status === "in-progress");
   const completed = items.filter((item) => item.status === "completed").length;
   const allComplete = items.length > 0 && completed === items.length;
   const itemCount = items.length;
@@ -249,12 +248,13 @@ export function TodoList({
         className="group flex h-7 w-full items-center gap-2 rounded-[inherit] px-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <TodoHeaderIcon complete={allComplete} />
-        <h3 className="min-w-0 flex-1 truncate text-xs font-medium text-foreground/90">
-          {title ?? gt`To-dos`}
-        </h3>
+        <h3 className="shrink-0 text-ui font-medium text-foreground">{title ?? gt`To-dos`}</h3>
+        {!currentOpen && activeTask ? (
+          <span className="min-w-0 truncate text-xs text-muted-foreground">{activeTask.title}</span>
+        ) : null}
         <span
           className={cn(
-            "shrink-0 text-2xs font-medium tabular-nums text-muted-foreground",
+            "ms-auto shrink-0 text-xs tabular-nums text-muted-foreground",
             allComplete && "text-status-success",
           )}
         >
@@ -269,22 +269,22 @@ export function TodoList({
         </span>
         <motion.span
           aria-hidden="true"
-          animate={{ rotate: currentOpen ? 180 : 0 }}
+          animate={{ rotate: currentOpen ? 0 : 180 }}
           transition={reduce ? { duration: 0 } : SPRING_SWAP}
           className="text-muted-foreground/50 transition-colors group-hover:text-muted-foreground"
         >
-          <ChevronDown className="size-3" />
+          <ChevronDown className="size-4" />
         </motion.span>
       </button>
 
       <AgentDisclosure id={contentId} role="region" aria-labelledby={triggerId} open={currentOpen}>
         <div
           ref={viewportRef}
-          className="overflow-y-auto pt-0.5 pb-0.5"
+          className="overflow-y-auto pt-0.5"
           style={{ maxHeight, scrollbarWidth: "none" }}
         >
           {items.length ? (
-            <ol aria-live="polite" className="space-y-0">
+            <ol aria-live="polite" className="space-y-0.5">
               <AnimatePresence initial={false} mode="popLayout">
                 {items.map((item) => {
                   const status = item.status ?? "pending";
@@ -304,20 +304,23 @@ export function TodoList({
                               layout: SPRING_LAYOUT,
                             }
                       }
-                      className="flex min-h-6 items-center gap-2 rounded-sm px-1.5 py-0.5"
+                      className={cn(
+                        "flex min-h-7 items-center gap-2 rounded-sm px-1.5 py-0.5",
+                        status === "in-progress" && "bg-foreground/4",
+                      )}
                     >
                       <TodoStatusIcon status={status} progress={item.progress} />
                       <span className="sr-only">{statusLabel(status)}: </span>
                       <span
                         className={cn(
-                          "min-w-0 flex-1 truncate text-xs leading-4",
-                          status === "pending" && "text-muted-foreground/65",
+                          "min-w-0 flex-1 truncate text-ui leading-5",
+                          status === "pending" && "text-foreground/80",
                           status === "in-progress" && "text-foreground",
-                          status === "completed" && "text-muted-foreground/60",
+                          status === "completed" && "text-muted-foreground",
                           status === "cancelled" && "text-muted-foreground/55",
                         )}
                       >
-                        <span className="relative inline-block max-w-full">
+                        <span className="relative inline-block max-w-full truncate align-middle">
                           {item.title}
                           <motion.span
                             aria-hidden="true"

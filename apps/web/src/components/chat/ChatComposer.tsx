@@ -513,7 +513,7 @@ export interface ChatComposerProps {
   bannerItems: readonly ComposerBannerStackItem[];
   /** Fork: the queued messages, drawn as a tray between the notices and the card. */
   queueTray: ReactNode;
-  /** Fork: the agent's to-dos, drawn as a tray above the queue tray. */
+  /** Fork: the agent's to-dos share the tray with queued messages. */
   todosTray?: ReactNode;
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
@@ -4673,16 +4673,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
-          {props.todosTray ? (
+          {props.todosTray || props.queueTray ? (
             <ComposerBanner.Attachment>
-              <ComposerBanner.Surface data-composer-tray="todos" className="ps-2.5 pe-2 pt-2 pb-5">
+              <ComposerBanner.Surface
+                data-composer-tray={props.todosTray ? "todos" : "queue"}
+                className="ps-2.5 pe-2 pt-2 pb-5"
+              >
                 {props.todosTray}
-              </ComposerBanner.Surface>
-            </ComposerBanner.Attachment>
-          ) : null}
-          {props.queueTray ? (
-            <ComposerBanner.Attachment>
-              <ComposerBanner.Surface data-composer-tray="queue" className="ps-2.5 pe-2 pt-2 pb-5">
                 {props.queueTray}
               </ComposerBanner.Surface>
             </ComposerBanner.Attachment>

@@ -13,7 +13,10 @@ const STATUS = {
 
 export function TodosTray({ steps }: { steps: ReadonlyArray<OrchestrationV2PlanStep> }) {
   return (
-    <div className="flex min-w-0 flex-col" data-todos-tray>
+    <div
+      className="flex min-w-0 flex-col not-last:after:mx-1.5 not-last:after:my-1.5 not-last:after:border-t not-last:after:border-(--chat-composer-attached-outline)"
+      data-todos-tray
+    >
       <TodoList
         className="rounded-none border-0"
         items={steps.map((step) => ({
