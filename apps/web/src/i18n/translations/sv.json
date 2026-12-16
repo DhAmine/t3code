@@ -8327,7 +8327,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8336,7 +8340,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12820,7 +12828,14 @@
   "d1e2a4e443e39c86": "Välj ett ärende först",
   "924522624f4a105f": "Vems ärenden",
   "37f1546497cfd101": [
-    ["count", "plural", { "one": [["count"], " ärende"], "other": [["count"], " ärenden"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ärende"],
+        "other": [["count"], " ärenden"]
+      }
+    ]
   ],
   "e680f3baa388d993": "Sök ärenden",
   "eff763d2ca2869b4": "Vissa projekt",
@@ -12832,7 +12847,13 @@
   "ffdb63a22901a1fa": "Lägg till ett projekt vars fjärr finns i en ärendehanterare som stöds.",
   "7993153ab2579f0a": "Inga Linear-team länkade",
   "2ac89c571f50a241": "Anslut Linear och länka ett projekt till ett team i inställningarna, eller byt till en annan ärendehanterare.",
-  "f3280be9fb00280d": ["Visa ärenden från ", { "i": 1, "v": "v" }],
+  "f3280be9fb00280d": [
+    "Visa ärenden från ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "1879b049b40dc449": "Öppna Jira-tavlan",
   "46dd1c4eaaa202a0": "Öppna inställningar",
   "29dcc3708568699e": "Inga ärendehanterare från Git-värdar att läsa",
@@ -13545,7 +13566,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15196,7 +15227,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15228,10 +15266,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15906,7 +15958,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -20576,7 +20637,6 @@
   "c8d5543577ecec87": "Återställ instruktioner för trådtitlar till standard",
   "4a1a459e284d0d3e": "Håll titlarna till några ord. Börja med huvudämnet.",
   "66029954dc3532cb": "MCP-servrar",
-  "c5f83d20a9dc96d6": "MCP-servrar gäller hela miljön. Välj Alla projekt för att ändra dem.",
   "87fb3f6be3f8e816": ["Återkalla godkännandet för ", ["tool"]],
   "f0636125267e255b": ["Kunde inte logga ut från ", ["server"]],
   "7f29049c25857579": ["Utloggad från ", ["server"]],
@@ -23445,7 +23505,14 @@
   "4f87305b42400b47": "Lägg till det från en mapp på disken eller klona det.",
   "0ad6e26fba455611": "Ändrade filer",
   "a7bda5b74327cc28": [
-    ["count", "plural", { "one": [["count"], " fil till"], "other": [["count"], " filer till"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil till"],
+        "other": [["count"], " filer till"]
+      }
+    ]
   ],
   "31377eda556eaace": "Genererar bild",
   "2db7449e397e6c65": "Tillbaka till appen",
@@ -23461,5 +23528,101 @@
   "5790e92d47208b33": "Att göra",
   "4664bc74668eba7f": "Fråga",
   "495fcf43280549d1": [["provider"], " behöver ett svar"],
-  "f2491d1cd8ba6272": "Agenten behöver ett svar"
+  "f2491d1cd8ba6272": "Agenten behöver ett svar",
+  "4e3942af3dfcf2dc": "Synkronisera minikartan med systemljudet",
+  "73b77a70fe8f8de2": "När minikartan visas följer den automatiskt allt ljud på enheten, inklusive samtal och aviseringar. Skärmåtkomst krävs för att starta. Videon stoppas omedelbart. Ljudet stannar på enheten och sparas aldrig.",
+  "823d3d690f50920d": "Det gick inte att starta synkroniseringen med systemljudet. Kontrollera behörigheterna för skärmen och systemljudet.",
+  "414c9ade40857df8": "Nummer",
+  "b81f5fc9003057ee": "Tråd: föregående omgång",
+  "173fd40dfa216f55": "Tråd: nästa omgång",
+  "1ed037385c0ab77b": "Det här projektets servrar",
+  "c05d6d0dace18dc4": "Bara agenter som arbetar i det här projektet får dem.",
+  "a9a28873cfcc18bd": "De här servrarna gäller hela miljön. Välj Alla projekt för att ändra dem.",
+  "2c61b7165fa9c4bb": "Använder rubrikerna som anges här. Alla agenter i det här projektet får den.",
+  "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
+  "929573e3cfc82ae9": "Endast en modell kan laddas ned eller ändras åt gången. Vänta tills den pågående åtgärden är klar och försök igen.",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ställde in en hemskärmswidget ", ["count"], " gång"],
+        "other": ["Ställde in hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte ställa in en hemskärmswidget ", ["count"], " gång"],
+        "other": ["Försökte ställa in hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listade hemskärmswidgetar ", ["count"], " gång"],
+        "other": ["Listade hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte lista hemskärmswidgetar ", ["count"], " gång"],
+        "other": ["Försökte lista hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tog bort en hemskärmswidget ", ["count"], " gång"],
+        "other": ["Tog bort hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte ta bort en hemskärmswidget ", ["count"], " gång"],
+        "other": ["Försökte ta bort hemskärmswidgetar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "c9dfe145a351c5d0": "Hemskärmswidget",
+  "f50e3d0a2b067ba7": "Hemskärmswidgetar stöds inte på den här plattformen. Nästa version av T3 Code-appen för telefonen kan lägga till den här widgeten.",
+  "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
+  "6bfbb7478e35f0f6": "ordlistan",
+  "08af79b31299d04c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
+  ],
+  "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
+  "215ec8bfe5df602c": "Infogar fortfarande färdighetens instruktioner i det här meddelandet.",
+  "3f03e263cdc77407": "Skicka igen när de visas i utkastet."
 }

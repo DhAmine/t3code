@@ -8421,7 +8421,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitação de alteração",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8430,7 +8434,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitações de alteração",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12908,7 +12916,14 @@
   "d1e2a4e443e39c86": "Selecione uma issue primeiro",
   "924522624f4a105f": "Issues de quem",
   "37f1546497cfd101": [
-    ["count", "plural", { "one": [["count"], " issue"], "other": [["count"], " issues"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " issue"],
+        "other": [["count"], " issues"]
+      }
+    ]
   ],
   "e680f3baa388d993": "Pesquisar issues",
   "eff763d2ca2869b4": "Alguns projetos",
@@ -12920,7 +12935,13 @@
   "ffdb63a22901a1fa": "Adicione um projeto cujo remoto esteja em um rastreador compatível.",
   "7993153ab2579f0a": "Nenhuma equipe do Linear vinculada",
   "2ac89c571f50a241": "Conecte o Linear e vincule um projeto a uma equipe nas configurações ou mude para outro rastreador.",
-  "f3280be9fb00280d": ["Ver issues do ", { "i": 1, "v": "v" }],
+  "f3280be9fb00280d": [
+    "Ver issues do ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "1879b049b40dc449": "Abrir quadro do Jira",
   "46dd1c4eaaa202a0": "Abrir configurações",
   "29dcc3708568699e": "Nenhum rastreador de host Git para ler",
@@ -13647,7 +13668,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quer mesclar em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -15299,7 +15330,14 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculado",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15332,10 +15370,24 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculado"],
+        "other": [["count"], " vinculados"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aberto"],
+        "other": [["count"], " abertos"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -16021,7 +16073,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -20701,7 +20762,6 @@
   "c8d5543577ecec87": "Redefinir as instruções de título da thread para o padrão",
   "4a1a459e284d0d3e": "Mantenha os títulos com poucas palavras. Comece pelo assunto principal.",
   "66029954dc3532cb": "Servidores MCP",
-  "c5f83d20a9dc96d6": "Servidores MCP se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
   "87fb3f6be3f8e816": ["Revogar a aprovação de ", ["tool"]],
   "f0636125267e255b": ["Não foi possível sair de ", ["server"]],
   "7f29049c25857579": ["Você saiu de ", ["server"]],
@@ -23620,7 +23680,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " arquivo a mais"], "other": [["count"], " arquivos a mais"] }
+      {
+        "one": [["count"], " arquivo a mais"],
+        "other": [["count"], " arquivos a mais"]
+      }
     ]
   ],
   "31377eda556eaace": "Gerando imagem",
@@ -23637,5 +23700,101 @@
   "5790e92d47208b33": "Pendências",
   "4664bc74668eba7f": "Pergunta",
   "495fcf43280549d1": [["provider"], " precisa de uma resposta"],
-  "f2491d1cd8ba6272": "O agente precisa de uma resposta"
+  "f2491d1cd8ba6272": "O agente precisa de uma resposta",
+  "4e3942af3dfcf2dc": "Sincronizar o minimapa com o áudio do sistema",
+  "73b77a70fe8f8de2": "Quando visível, o minimapa acompanha automaticamente todo o áudio deste dispositivo, incluindo chamadas e alertas. É preciso acessar a tela para iniciar. O vídeo para imediatamente. O áudio fica neste dispositivo e nunca é salvo.",
+  "823d3d690f50920d": "Não foi possível iniciar a sincronização com o áudio do sistema. Verifique as permissões de acesso à tela e ao áudio do sistema.",
+  "414c9ade40857df8": "Número",
+  "b81f5fc9003057ee": "Thread: turno anterior",
+  "173fd40dfa216f55": "Thread: próximo turno",
+  "1ed037385c0ab77b": "Servidores deste projeto",
+  "c05d6d0dace18dc4": "Só os agentes que trabalham neste projeto os recebem.",
+  "a9a28873cfcc18bd": "Estes servidores se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
+  "2c61b7165fa9c4bb": "Usa os cabeçalhos definidos aqui. Todo agente deste projeto o recebe.",
+  "c81395b5770debd2": "Não precisa de login. Todo agente deste projeto o recebe.",
+  "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Definiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Definiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou definir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou definir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listou os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Listou os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou listar os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou listar os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Excluiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Excluiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou excluir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou excluir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "c9dfe145a351c5d0": "Widget da Tela de Início",
+  "f50e3d0a2b067ba7": "Widgets da Tela de Início não são compatíveis com esta plataforma. A próxima versão do app T3 Code para celular poderá adicionar este widget.",
+  "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
+  "6bfbb7478e35f0f6": "dicionário",
+  "08af79b31299d04c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
+  ],
+  "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
+  "215ec8bfe5df602c": "Ainda inserindo as instruções da habilidade nesta mensagem.",
+  "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho."
 }
