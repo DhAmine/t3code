@@ -178,6 +178,7 @@ import {
 import { useThreadFindPositionReader } from "./useThreadFindPositionReader";
 import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
 import { EmptyThreadWelcome, HeroBackdrop } from "~/fork/hero/HeroWelcome";
+import { generatingImage } from "~/fork/timeline/ImageGenerationCard";
 import type { ProjectFaviconProject } from "../ProjectFavicon";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
@@ -2156,7 +2157,14 @@ const TimelineRowContent = memo(function TimelineRowContent({
   row: TimelineRow;
   hasWorkingHeader: boolean;
 }) {
-  if (hasWorkingHeader && (row.kind === "work-live" || row.kind === "thinking")) return null;
+  const isGeneratingImage =
+    row.kind === "work-live" && generatingImage(row.entry.projectedItem?.item) !== undefined;
+  if (
+    hasWorkingHeader &&
+    ((row.kind === "work-live" && !isGeneratingImage) || row.kind === "thinking")
+  ) {
+    return null;
+  }
   const isExpandedToolGroup = row.kind === "work" && row.isExpandedToolGroup;
   const isWorkLogEvent =
     row.kind === "event" &&

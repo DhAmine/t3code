@@ -741,7 +741,7 @@ describe("MessagesTimeline work rows", () => {
       />
     );
     await using screen = await renderElement(timeline(parent));
-    const work = screen.getByRole("button", { name: /Working/ });
+    const work = screen.getByRole("button", { name: /Thinking/ });
     await vi.waitFor(() => expect(screen.buttons("Open Subagent")).toHaveLength(3));
     await screen.getByRole("button", { name: "Show 1 more" }).click();
     await vi.waitFor(() => expect(screen.buttons("Open Subagent")).toHaveLength(4));
