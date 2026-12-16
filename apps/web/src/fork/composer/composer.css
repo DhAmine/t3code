@@ -39,4 +39,8 @@ html[data-theme-id="carbon"] [data-composer-command-drawer] {
  */
 [data-composer-backdrop] {
   background-image: linear-gradient(to bottom, transparent, var(--background) 2rem);
+  background-position: left top;
+  background-repeat: no-repeat;
+  /* Leave the timeline's scrollbar lane clear so its thumb stays visible. */
+  background-size: calc(100% - var(--app-scrollbar-width)) 100%;
 }
