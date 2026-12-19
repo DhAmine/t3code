@@ -39,7 +39,14 @@ import { Button } from "../ui/button";
 import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PaceIcon, ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
+import {
+  CreditBalanceRows,
+  PaceIcon,
+  ResetCreditDialog,
+  barColor,
+  usePaceMark,
+  useResetCredit,
+} from "./UsageLimits";
 import {
   collectExternalUsageLinks,
   collectLimitNotices,
@@ -796,6 +803,17 @@ function PoolSection({
           />
         );
       })}
+      {pool.accounts.map((account) =>
+        account.limits.creditBalances?.length ? (
+          <div
+            key={`${account.key}:credit`}
+            className="flex items-center justify-between gap-4 rounded-xl border border-border/60 p-4"
+          >
+            <AccountName account={account} className="min-w-0 truncate text-sm font-medium" />
+            <CreditBalanceRows balances={account.limits.creditBalances} className="shrink-0" />
+          </div>
+        ) : null,
+      )}
     </section>
   );
 }

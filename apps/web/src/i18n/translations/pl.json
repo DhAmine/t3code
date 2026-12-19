@@ -11744,6 +11744,7 @@
   "552e139c0166cffe": "W tempie",
   "e9a32d3bc6c4b17d": "Poniżej tempa",
   "0424f7ef1bbd30f8": "Limity",
+  "13d437a7fcf75777": "Pozostałe saldo",
   "4dd4656ecbf1e048": "Skonfiguruj",
   "f70dcd91536eb023": "Okno kontekstu",
   "000eb0d8ff801e9b": "Kontekst",
@@ -25302,6 +25303,7 @@
     ]
   ],
   "ece602ddecf3c857": [["window"], ": ", "Zostało ", ["remaining"], "%"],
+  "b4f5b19037573480": ["Pozostałe saldo: ", ["credit"]],
   "3869294be57c5289": ["Użycie ", ["provider"], ": ", ["summary"]],
   "9f8b1dc3189467cc": ["Użycie ", ["provider"]],
   "df7265cb2f9169e1": [["window"], " · zewnętrzny"],

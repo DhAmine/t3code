@@ -10,12 +10,15 @@ import {
   type LimitPool,
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
+import { formatCurrency } from "@t3tools/shared/usageFormat";
 import { formatResetsIn } from "@t3tools/shared/usageLimitsCopy";
 import { ChevronDownIcon } from "lucide-react";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
+import { CreditBalanceRows } from "~/components/usage/UsageLimits";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { providerClients } from "~/components/settings/providerDriverMeta";
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "~/components/ui/preview-card";
 import { cn } from "~/lib/utils";
@@ -97,15 +100,23 @@ function UsageRing({
   const gt = useGT();
   const navigate = useNavigate();
   const label = providerLabel(driver);
+  const locale = useFormattingLocale();
   const windows = pool ? selectRingWindows(pool) : [];
+  const creditBalances =
+    pool?.accounts.flatMap((account) => account.limits.creditBalances ?? []) ?? [];
   const ring = windows.length > 1 ? DOUBLE_RING : SINGLE_RING;
   const outerRadius = (ring.size - ring.stroke) / 2;
   const center = RING_BOX / 2;
+  const creditSummary = creditBalances
+    .map((balance) => formatCurrency(balance.amount, balance.currency, locale))
+    .join(" · ");
   const summary = windows
     .map(
       (window) => gt`${{ window: window.label }}: ${{ remaining: window.remainingPercent }}% left`,
     )
+    .concat(creditBalances.length > 0 ? [gt`Remaining credit: ${{ credit: creditSummary }}`] : [])
     .join(", ");
+  const creditPositive = creditBalances.some((balance) => balance.amount > 0);
   const button = (
     <button
       type="button"
@@ -118,39 +129,61 @@ function UsageRing({
       data-rail-usage-ring={driver}
       onClick={() => void navigate({ to: "/usage" })}
     >
-      {windows.length > 0 ? (
+      {windows.length > 0 || creditBalances.length > 0 ? (
         <svg
           viewBox={`0 0 ${RING_BOX} ${RING_BOX}`}
           className="absolute inset-0 size-10 -rotate-90"
           fill="none"
           aria-hidden
         >
-          {windows.map((window, index) => {
-            const radius = outerRadius - index * RING_SPACING;
-            return (
-              <g key={window.id}>
-                <circle
-                  cx={center}
-                  cy={center}
-                  r={radius}
-                  strokeWidth={ring.stroke}
-                  className="stroke-current opacity-15"
-                />
-                {window.remainingPercent > 0 ? (
+          {windows.length > 0 ? (
+            windows.map((window, index) => {
+              const radius = outerRadius - index * RING_SPACING;
+              return (
+                <g key={window.id}>
                   <circle
                     cx={center}
                     cy={center}
                     r={radius}
                     strokeWidth={ring.stroke}
-                    strokeLinecap="round"
-                    pathLength={100}
-                    strokeDasharray={`${window.remainingPercent} 100`}
-                    stroke={TONE_COLOR[usageRingTone(window.remainingPercent)]}
+                    className="stroke-current opacity-15"
                   />
-                ) : null}
-              </g>
-            );
-          })}
+                  {window.remainingPercent > 0 ? (
+                    <circle
+                      cx={center}
+                      cy={center}
+                      r={radius}
+                      strokeWidth={ring.stroke}
+                      strokeLinecap="round"
+                      pathLength={100}
+                      strokeDasharray={`${window.remainingPercent} 100`}
+                      stroke={TONE_COLOR[usageRingTone(window.remainingPercent)]}
+                    />
+                  ) : null}
+                </g>
+              );
+            })
+          ) : (
+            <>
+              <circle
+                cx={center}
+                cy={center}
+                r={outerRadius}
+                strokeWidth={ring.stroke}
+                className="stroke-current opacity-15"
+              />
+              <circle
+                cx={center}
+                cy={center}
+                r={outerRadius}
+                strokeWidth={ring.stroke}
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={creditPositive ? "100 100" : "0 100"}
+                stroke={TONE_COLOR[creditPositive ? "success" : "danger"]}
+              />
+            </>
+          )}
         </svg>
       ) : null}
       <ProviderInstanceIcon
@@ -190,6 +223,7 @@ function UsageCard({
   const gt = useGT();
   const [showDetails, setShowDetails] = useState(false);
   const plan = pool.accounts.find((account) => account.plan)?.plan;
+  const creditBalances = pool.accounts.flatMap((account) => account.limits.creditBalances ?? []);
   const otherWindows = displayLimitWindows(pool).filter(
     (window) => !ringWindows.some((ringWindow) => ringWindow.id === window.id),
   );
@@ -227,6 +261,7 @@ function UsageCard({
         {showDetails
           ? otherWindows.map((window) => <LimitRow key={window.id} window={window} now={now} />)
           : null}
+        <CreditBalanceRows balances={creditBalances} />
       </div>
       {otherWindows.length > 0 ? (
         <button

@@ -15,6 +15,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import { ChildProcess, type ChildProcessSpawner } from "effect/process";
+import type * as HttpClient from "effect/http/HttpClient";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
 import {
@@ -38,6 +39,7 @@ import {
   KIMI_SUPPORTED_RUNTIME_MODES,
   makeKimiAcpRuntime,
 } from "./acpSupport.ts";
+import { kimiApiAuthFromConfig, probeKimiBalance } from "./balance.ts";
 
 const KIMI_PRESENTATION = {
   displayName: "Kimi Code",
@@ -131,6 +133,27 @@ const detectKimiAuth = Effect.fn("KimiProvider.detectAuth")(function* (
   return { status: "unknown" };
 });
 
+const readKimiApiAuth = Effect.fn("KimiProvider.readApiAuth")(function* (
+  environment: NodeJS.ProcessEnv,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const home = yield* HostProcess.HomeDirectory;
+  const kimiHome = environment.KIMI_CODE_HOME?.trim() || path.join(home, ".kimi-code");
+  const configText = yield* fs
+    .readFileString(path.join(kimiHome, "config.toml"))
+    .pipe(Effect.orElseSucceed(() => ""));
+  const config = kimiApiAuthFromConfig(configText);
+  const apiKey =
+    environment[KIMI_API_KEY_ENV]?.trim() ||
+    environment[MOONSHOT_API_KEY_ENV]?.trim() ||
+    config?.apiKey;
+  if (!apiKey) return undefined;
+  const baseUrl =
+    environment.KIMI_BASE_URL?.trim() || environment.MOONSHOT_BASE_URL?.trim() || config?.baseUrl;
+  return { apiKey, baseUrl };
+});
+
 export function kimiModelsFromConfigOptions(
   configOptions: ReadonlyArray<EffectAcpSchema.SessionConfigOption>,
 ): ReadonlyArray<ServerProviderModel> | undefined {
@@ -193,6 +216,7 @@ export const checkKimiProviderStatus = Effect.fn("checkKimiProviderStatus")(func
   | ChildProcessSpawner.ChildProcessSpawner
   | FileSystem.FileSystem
   | Path.Path
+  | HttpClient.HttpClient
   | SecureRandom.SecureRandom
 > {
   const checkedAt = DateTime.formatIso(yield* DateTime.now);
@@ -248,6 +272,20 @@ export const checkKimiProviderStatus = Effect.fn("checkKimiProviderStatus")(func
           Effect.orElseSucceed(() => undefined),
         )
       : undefined;
+  const usageLimits =
+    auth.status === "authenticated"
+      ? yield* readKimiApiAuth(environment).pipe(
+          Effect.flatMap((apiAuth) =>
+            apiAuth === undefined
+              ? Effect.undefined
+              : probeKimiBalance({
+                  apiKey: apiAuth.apiKey,
+                  baseUrl: apiAuth.baseUrl,
+                  checkedAt,
+                }),
+          ),
+        )
+      : undefined;
 
   return snapshot(
     settings,
@@ -257,6 +295,7 @@ export const checkKimiProviderStatus = Effect.fn("checkKimiProviderStatus")(func
       version,
       status: auth.status === "authenticated" ? "ready" : "warning",
       auth,
+      ...(usageLimits === undefined ? {} : { usageLimits }),
       ...(auth.status === "authenticated"
         ? {}
         : {

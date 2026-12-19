@@ -10,7 +10,7 @@ import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { providerClients } from "../settings/providerDriverMeta";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
-import { LimitWindows, ResetCredits } from "../usage/UsageLimits";
+import { CreditBalanceRows, LimitWindows, ResetCredits } from "../usage/UsageLimits";
 import { ComposerBanner } from "./ComposerBanner";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
@@ -157,13 +157,18 @@ function UsageLimitsBannerBody({
               {notice ? (
                 <span className="text-xs text-muted-foreground">{notice}</span>
               ) : (
-                <LimitWindows
-                  compact
-                  driver={account.driver}
-                  accentColor={account.accentColor}
-                  windows={account.limits.windows}
-                  now={now}
-                />
+                <>
+                  {account.limits.windows.length > 0 ? (
+                    <LimitWindows
+                      compact
+                      driver={account.driver}
+                      accentColor={account.accentColor}
+                      windows={account.limits.windows}
+                      now={now}
+                    />
+                  ) : null}
+                  <CreditBalanceRows balances={account.limits.creditBalances ?? []} />
+                </>
               )}
               {externalUsage ? (
                 <Button

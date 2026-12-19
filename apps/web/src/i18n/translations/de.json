@@ -10849,6 +10849,7 @@
   "552e139c0166cffe": "Im Tempo",
   "e9a32d3bc6c4b17d": "Unter dem Tempo",
   "0424f7ef1bbd30f8": "Limits",
+  "13d437a7fcf75777": "Verbleibendes Guthaben",
   "4dd4656ecbf1e048": "Einrichten",
   "f70dcd91536eb023": "Kontextfenster",
   "000eb0d8ff801e9b": "Kontext",
@@ -23686,6 +23687,7 @@
     ]
   ],
   "ece602ddecf3c857": [["window"], ": ", ["remaining"], " % übrig"],
+  "b4f5b19037573480": ["Verbleibendes Guthaben: ", ["credit"]],
   "3869294be57c5289": [["provider"], "-Nutzung: ", ["summary"]],
   "9f8b1dc3189467cc": [["provider"], "-Nutzung"],
   "df7265cb2f9169e1": [["window"], " · außen"],

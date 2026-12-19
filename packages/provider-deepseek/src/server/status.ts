@@ -16,6 +16,7 @@ import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { ChildProcess, type ChildProcessSpawner } from "effect/process";
+import type * as HttpClient from "effect/http/HttpClient";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
 import {
@@ -39,6 +40,7 @@ import {
   DEEPSEEK_SUPPORTED_RUNTIME_MODES,
   makeDeepSeekAcpRuntime,
 } from "./acpSupport.ts";
+import { deepSeekApiKeyFromCredentialsYaml, probeDeepSeekBalance } from "./balance.ts";
 
 const DEEPSEEK_PRESENTATION = {
   displayName: "DeepSeek Harness",
@@ -130,6 +132,21 @@ const detectDeepSeekAuth = Effect.fn("DeepSeekProvider.detectAuth")(function* (
   return { status: "unknown" };
 });
 
+const readDeepSeekApiKey = Effect.fn("DeepSeekProvider.readApiKey")(function* (
+  environment: NodeJS.ProcessEnv,
+) {
+  const envKey = environment[DEEPSEEK_API_KEY_ENV]?.trim();
+  if (envKey) return envKey;
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const home = yield* HostProcess.HomeDirectory;
+  const dshHome = environment.DSH_HOME?.trim() || path.join(home, ".dsh");
+  const text = yield* fs
+    .readFileString(path.join(dshHome, ".credentials.yaml"))
+    .pipe(Effect.orElseSucceed(() => ""));
+  return deepSeekApiKeyFromCredentialsYaml(text);
+});
+
 export function deepseekModelsFromConfigOptions(
   configOptions: ReadonlyArray<EffectAcpSchema.SessionConfigOption>,
 ): ReadonlyArray<ServerProviderModel> | undefined {
@@ -205,6 +222,7 @@ export const checkDeepSeekProviderStatus = Effect.fn("checkDeepSeekProviderStatu
   | ChildProcessSpawner.ChildProcessSpawner
   | FileSystem.FileSystem
   | Path.Path
+  | HttpClient.HttpClient
   | SecureRandom.SecureRandom
 > {
   const checkedAt = DateTime.formatIso(yield* DateTime.now);
@@ -264,6 +282,20 @@ export const checkDeepSeekProviderStatus = Effect.fn("checkDeepSeekProviderStatu
       : listed !== undefined && listed.length > 0
         ? { status: "authenticated", label: "DeepSeek Harness" }
         : auth;
+  const usageLimits =
+    effectiveAuth.status === "authenticated"
+      ? yield* readDeepSeekApiKey(environment).pipe(
+          Effect.flatMap((apiKey) =>
+            apiKey === undefined
+              ? Effect.undefined
+              : probeDeepSeekBalance({
+                  apiKey,
+                  checkedAt,
+                  baseUrl: environment.DEEPSEEK_BASE_URL,
+                }),
+          ),
+        )
+      : undefined;
 
   return snapshot(
     settings,
@@ -273,6 +305,7 @@ export const checkDeepSeekProviderStatus = Effect.fn("checkDeepSeekProviderStatu
       version,
       status: effectiveAuth.status === "authenticated" ? "ready" : "warning",
       auth: effectiveAuth,
+      ...(usageLimits === undefined ? {} : { usageLimits }),
       ...(effectiveAuth.status === "authenticated"
         ? {}
         : {

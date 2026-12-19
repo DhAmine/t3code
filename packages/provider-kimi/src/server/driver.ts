@@ -7,6 +7,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import * as HttpClient from "effect/http/HttpClient";
 
 import type * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import {
@@ -60,6 +61,7 @@ export type KimiDriverEnv =
   | FileSystem.FileSystem
   | Path.Path
   | SecureRandom.SecureRandom
+  | HttpClient.HttpClient
   | ProviderHost.ProviderHost;
 
 export const KimiDriver: ProviderDriver<KimiSettings, KimiDriverEnv> = {
@@ -82,6 +84,7 @@ export const KimiDriver: ProviderDriver<KimiSettings, KimiDriverEnv> = {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const crypto = yield* SecureRandom.SecureRandom;
+    const httpClient = yield* HttpClient.HttpClient;
     const processEnv = yield* mergeProviderInstanceEnvironment(
       environment,
       yield* HostProcess.Environment,
@@ -116,6 +119,7 @@ export const KimiDriver: ProviderDriver<KimiSettings, KimiDriverEnv> = {
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
         Effect.provideService(SecureRandom.SecureRandom, crypto),
+        Effect.provideService(HttpClient.HttpClient, httpClient),
       ),
     }).pipe(
       Effect.mapError(

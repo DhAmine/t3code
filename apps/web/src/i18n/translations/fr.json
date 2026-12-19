@@ -10795,6 +10795,7 @@
   "552e139c0166cffe": "Dans le rythme",
   "e9a32d3bc6c4b17d": "En dessous du rythme",
   "0424f7ef1bbd30f8": "Limites",
+  "13d437a7fcf75777": "Solde restant",
   "4dd4656ecbf1e048": "Configurer",
   "f70dcd91536eb023": "Fenêtre de contexte",
   "000eb0d8ff801e9b": "Contexte",
@@ -23731,6 +23732,7 @@
     ]
   ],
   "ece602ddecf3c857": [["window"], ": ", ["remaining"], " % restant"],
+  "b4f5b19037573480": ["Solde restant: ", ["credit"]],
   "3869294be57c5289": ["Utilisation de ", ["provider"], " : ", ["summary"]],
   "9f8b1dc3189467cc": ["Utilisation de ", ["provider"]],
   "df7265cb2f9169e1": [["window"], " · extérieur"],

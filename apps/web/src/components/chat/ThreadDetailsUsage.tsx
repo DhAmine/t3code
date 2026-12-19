@@ -15,6 +15,7 @@ import {
   remainingPercent,
   usageLimitDisplayPercent,
 } from "@t3tools/shared/usageLimits";
+import { formatCurrency } from "@t3tools/shared/usageFormat";
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { groupBy } from "effect/Array";
@@ -97,12 +98,14 @@ export function ThreadDetailsUsage({
   const limitsRef = useRef<HTMLDivElement>(null);
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
+  const locale = useFormattingLocale();
   const resolved = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
   const quotas = resolveThreadHttpQuotas(providerInstanceId, sources);
 
   const provider = providers.find((entry) => entry.instanceId === providerInstanceId);
   const limits = resolved?.kind === "instance" ? resolved.limits : undefined;
   const notice = limits && limitsNotice(limits, m);
+  const creditBalances = notice === null ? (limits?.creditBalances ?? []) : [];
   const windows =
     resolved?.kind === "pool" ? resolved.windows : notice ? [] : (limits?.windows ?? []);
   const rows = [
@@ -177,6 +180,25 @@ export function ThreadDetailsUsage({
             tooltip={<span className="text-foreground">{notice}</span>}
             opensUsage
           />
+        ) : null}
+        {creditBalances.length > 0 && providerInstanceId !== null ? (
+          <>
+            {provider ? (
+              <ProviderInstanceIcon
+                driverKind={provider.driver}
+                displayName={provider.displayName ?? String(providerInstanceId)}
+                iconClassName="size-4"
+              />
+            ) : (
+              <span className="size-4 shrink-0" aria-hidden />
+            )}
+            <span className="min-w-0 truncate text-muted-foreground">{gt`Remaining credit`}</span>
+            <span className="justify-self-end font-medium text-foreground tabular-nums">
+              {creditBalances
+                .map((balance) => formatCurrency(balance.amount, balance.currency, locale))
+                .join(" · ")}
+            </span>
+          </>
         ) : null}
         {groups.map(({ key, group, limits, weeklyLimits }) => {
           const { driver, accountLabel, window: first } = group[0];

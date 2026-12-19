@@ -43,10 +43,18 @@ export const ServerProviderResetCredits = Schema.Struct({
 });
 export type ServerProviderResetCredits = typeof ServerProviderResetCredits.Type;
 
+/** Remaining prepaid credit reported by API-key providers without subscription windows. */
+export const ServerProviderCreditBalance = Schema.Struct({
+  currency: TrimmedNonEmptyString,
+  amount: Schema.Number,
+});
+export type ServerProviderCreditBalance = typeof ServerProviderCreditBalance.Type;
+
 /** Clear bars for unavailable accounts; retain last good bars after a failed probe. */
 export const ServerProviderUsageLimits = Schema.Struct({
   checkedAt: IsoDateTime,
   windows: ForwardCompatibleArray(ServerProviderUsageWindow),
+  creditBalances: Schema.optional(ForwardCompatibleArray(ServerProviderCreditBalance)),
   /** A $0 monthly spend cap has no percentage, so it cannot be a window. */
   zeroSpendCap: Schema.optional(Schema.Boolean),
   credentialFingerprint: Schema.optional(TrimmedNonEmptyString),

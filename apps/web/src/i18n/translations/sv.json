@@ -10683,6 +10683,7 @@
   "552e139c0166cffe": "I takt",
   "e9a32d3bc6c4b17d": "Under takten",
   "0424f7ef1bbd30f8": "Gränser",
+  "13d437a7fcf75777": "Återstående saldo",
   "4dd4656ecbf1e048": "Konfigurera",
   "f70dcd91536eb023": "Kontextfönster",
   "000eb0d8ff801e9b": "Kontext",
@@ -23460,6 +23461,7 @@
     ]
   ],
   "ece602ddecf3c857": [["window"], ": ", ["remaining"], " % kvar"],
+  "b4f5b19037573480": ["Återstående saldo: ", ["credit"]],
   "3869294be57c5289": ["Användning av ", ["provider"], ": ", ["summary"]],
   "9f8b1dc3189467cc": ["Användning av ", ["provider"]],
   "df7265cb2f9169e1": [["window"], " · yttre"],

@@ -4,6 +4,7 @@ import {
   type ProviderConsumeResetCreditOutcome,
   ProviderConsumeResetCreditInput,
   ServerProvider,
+  ServerProviderCreditBalance,
   ServerProviderResetCredits,
   ServerProviderUsageWindow,
   UsageProviderKind,
@@ -19,14 +20,17 @@ import {
   usageLimitDisplayPercent,
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
+import { formatCurrency } from "@t3tools/shared/usageFormat";
 import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { Fragment, useLayoutEffect, useState } from "react";
 
 import { useClientSettings, usePrimarySettings } from "../../hooks/useSettings";
 import { observeResize } from "../../lib/observeResize";
+import { cn } from "../../lib/utils";
 import { environmentPresentations } from "../../state/presentation";
 import { useEnvironmentScope, readEnvironmentScope } from "../../state/session";
+import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
@@ -267,6 +271,28 @@ export function LimitWindows({
           </Fragment>
         );
       })}
+    </div>
+  );
+}
+
+export function CreditBalanceRows({
+  balances,
+  className,
+}: {
+  readonly balances: ReadonlyArray<ServerProviderCreditBalance>;
+  readonly className?: string;
+}) {
+  const gt = useGT();
+  const locale = useFormattingLocale();
+  if (balances.length === 0) return null;
+  return (
+    <div className={cn("flex items-baseline justify-between gap-3 text-xs", className)}>
+      <span className="text-muted-foreground">{gt`Remaining credit`}</span>
+      <span className="shrink-0 font-medium text-foreground tabular-nums">
+        {balances
+          .map((balance) => formatCurrency(balance.amount, balance.currency, locale))
+          .join(" · ")}
+      </span>
     </div>
   );
 }

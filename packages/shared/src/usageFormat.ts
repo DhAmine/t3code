@@ -90,6 +90,29 @@ export function usageSourceMessages(
   return [...messages];
 }
 
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
+
+/** Formats an arbitrary provider currency code, falling back when Intl rejects an unknown code. */
+export function formatCurrency(value: number, currency: string, locale?: string): string {
+  const intlLocale = formatLocale(locale);
+  const key = `${intlLocale}:${currency}`;
+  let formatter = currencyFormatters.get(key);
+  if (formatter === undefined) {
+    try {
+      formatter = new Intl.NumberFormat(intlLocale, {
+        style: "currency",
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    } catch {
+      return `${currency} ${value.toFixed(2)}`;
+    }
+    currencyFormatters.set(key, formatter);
+  }
+  return formatter.format(value);
+}
+
 export function formatUsd(value: number, locale?: string): string {
   return numberFormatter(formatLocale(locale), true).format(value);
 }

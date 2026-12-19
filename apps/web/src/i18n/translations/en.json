@@ -10561,6 +10561,7 @@
   "552e139c0166cffe": "On pace",
   "e9a32d3bc6c4b17d": "Under pace",
   "0424f7ef1bbd30f8": "Limits",
+  "13d437a7fcf75777": "Remaining credit",
   "4dd4656ecbf1e048": "Set up",
   "f70dcd91536eb023": "Context window",
   "000eb0d8ff801e9b": "Context",
@@ -23319,6 +23320,7 @@
     ]
   ],
   "ece602ddecf3c857": [["window"], ": ", ["remaining"], "% left"],
+  "b4f5b19037573480": ["Remaining credit: ", ["credit"]],
   "3869294be57c5289": [["provider"], " usage: ", ["summary"]],
   "9f8b1dc3189467cc": [["provider"], " usage"],
   "df7265cb2f9169e1": [["window"], " · outer"],
