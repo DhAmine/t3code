@@ -514,6 +514,22 @@ it("keeps a pasted web link beside an imported thread chip", async () => {
   );
 });
 
+it("shows a pasted long web link as a compact chip and sends the full URL", async () => {
+  await using screen = await render(<Composer value="" richTextEnabled skills={[]} />);
+  const editor = editorIn(screen.container);
+  const url = "https://www.example.com/a/very/long/path?utm_source=test#section";
+  await act(async () => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", url);
+    editor.view.dom.dispatchEvent(new ClipboardEvent("paste", { clipboardData, cancelable: true }));
+  });
+  expect(serializeEditorDoc(editor.state.doc).value).toBe(url);
+  const chip = screen.container.querySelector<HTMLElement>("[data-composer-link-chip]");
+  expect(chip).not.toBeNull();
+  expect(chip?.textContent).toBe("example.com/a/very/long/path");
+  expect(chip?.getAttribute("aria-label")).toBe(url);
+});
+
 async function focusAt(editor: Editor, position: number | "end") {
   // ProseMirror rewrites the DOM caret 20ms after focus. Run that now, or it
   // can undo the first key before ProseMirror reads the native move.

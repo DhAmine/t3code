@@ -258,10 +258,9 @@ const TASK_LIST_LIVE_RUN_STATUSES = new Set<OrchestrationV2RunStatus>([
   "waiting",
 ]);
 
-// Snapshots do not load plans in run order, so the run ordinal decides which list is newest.
-// The server never closes a todo list when its run ends, so a step of an ended run that was
-// still running is shown as not started. A later turn can update a list an earlier run wrote;
-// lists from older servers do not name that run, so they count as live while any run is.
+// The server never closes a todo list when its run ends, so only a live run's list is shown,
+// including a resumed run continuing the reporter. Older lists omit the reporter and count as
+// live while any run is. Snapshots do not load plans in run order, so run ordinal picks newest.
 export function findLatestTaskList(projection: ThreadStructure | null): TaskListPlan | null {
   if (projection === null) return null;
   const runOrdinals = new Map<RunId | null, number>(
@@ -280,16 +279,35 @@ export function findLatestTaskList(projection: ThreadStructure | null): TaskList
   if (latest === null || latest.steps.length === 0) return null;
   const isLive = (run: { readonly status: OrchestrationV2RunStatus }) =>
     TASK_LIST_LIVE_RUN_STATUSES.has(run.status);
-  const reporterId = latest.reportedByRunId ?? latest.runId;
-  const reporter = projection.runs.find((run) => run.id === reporterId);
-  if (reporter === undefined || isLive(reporter)) return latest;
-  if (latest.reportedByRunId === undefined && projection.runs.some(isLive)) return latest;
-  return {
-    ...latest,
-    steps: latest.steps.map((step) =>
-      step.status === "running" ? { ...step, status: "pending" } : step,
-    ),
+  if (latest.reportedByRunId === undefined) {
+    return projection.runs.some(isLive) ? latest : null;
+  }
+  const continuationOf = (run: {
+    readonly manualContinuationOfRunId?: RunId | undefined;
+    readonly restartContinuationOfRunId?: RunId | undefined;
+    readonly usageLimitContinuationOfRunId?: RunId | undefined;
+  }) =>
+    [
+      run.manualContinuationOfRunId,
+      run.restartContinuationOfRunId,
+      run.usageLimitContinuationOfRunId,
+    ].filter((id): id is RunId => id !== undefined);
+  const continuesFrom = (runId: RunId) => {
+    const visited = new Set<RunId>();
+    const pending: RunId[] = [runId];
+    for (let current = pending.pop(); current !== undefined; current = pending.pop()) {
+      if (visited.has(current)) continue;
+      visited.add(current);
+      const run = projection.runs.find((candidate) => candidate.id === current);
+      if (run !== undefined) pending.push(...continuationOf(run));
+    }
+    return visited;
   };
+  const reporterId = latest.reportedByRunId;
+  const continuedReporterIds = projection.runs
+    .filter(isLive)
+    .filter((run) => run.id === reporterId || continuesFrom(run.id).has(reporterId));
+  return continuedReporterIds.length > 0 ? latest : null;
 }
 
 const STANDALONE_V2_ITEM_TYPES = new Set<OrchestrationV2ProjectedTurnItem["item"]["type"]>([

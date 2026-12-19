@@ -1699,9 +1699,9 @@ describe("findLatestTaskList", () => {
     expect(statuses("running")).toEqual(["completed", "running", "pending"]);
   });
 
-  it("stops showing a step as running once its run has ended", () => {
-    expect(statuses("completed")).toEqual(["completed", "pending", "pending"]);
-    expect(statuses("interrupted")).toEqual(["completed", "pending", "pending"]);
+  it("clears the list once its run has ended", () => {
+    expect(findLatestTaskList(withRun("completed"))).toBeNull();
+    expect(findLatestTaskList(withRun("interrupted"))).toBeNull();
   });
 
   const withLaterRun = (reportedByRunId: RunId | undefined) => {
@@ -1720,11 +1720,72 @@ describe("findLatestTaskList", () => {
     expect(withLaterRun(RunId.make("todo-later-run"))).toEqual(["completed", "running", "pending"]);
   });
 
-  it("stops a list its own ended run reported while an unrelated run works", () => {
-    expect(withLaterRun(runId)).toEqual(["completed", "pending", "pending"]);
+  it("clears a list its own ended run reported while an unrelated run works", () => {
+    expect(withLaterRun(runId)).toBeUndefined();
   });
 
   it("keeps a list from an older server live while any run is active", () => {
     expect(withLaterRun(undefined)).toEqual(["completed", "running", "pending"]);
+  });
+
+  const withResumedRun = (status: OrchestrationV2Run["status"]) => {
+    const ended = withRun("completed");
+    const [plan] = ended.plans;
+    const resumedId = RunId.make("todo-resumed-run");
+    return findLatestTaskList({
+      ...ended,
+      runs: [
+        ...ended.runs,
+        {
+          ...ended.runs[0]!,
+          id: resumedId,
+          ordinal: 2,
+          status,
+          manualContinuationOfRunId: runId,
+        },
+      ],
+      plans: [{ ...plan!, reportedByRunId: runId }],
+    });
+  };
+
+  it("shows and animates the task list again when a stopped run is resumed", () => {
+    expect(withResumedRun("running")?.steps.map((step) => step.status)).toEqual([
+      "completed",
+      "running",
+      "pending",
+    ]);
+  });
+
+  it("follows a chain of resumed runs", () => {
+    const ended = withRun("interrupted");
+    const [plan] = ended.plans;
+    const firstResumeId = RunId.make("todo-first-resume");
+    const secondResumeId = RunId.make("todo-second-resume");
+    const resumed = findLatestTaskList({
+      ...ended,
+      runs: [
+        ...ended.runs,
+        {
+          ...ended.runs[0]!,
+          id: firstResumeId,
+          ordinal: 2,
+          status: "interrupted",
+          manualContinuationOfRunId: runId,
+        },
+        {
+          ...ended.runs[0]!,
+          id: secondResumeId,
+          ordinal: 3,
+          status: "running",
+          manualContinuationOfRunId: firstResumeId,
+        },
+      ],
+      plans: [{ ...plan!, reportedByRunId: runId }],
+    });
+    expect(resumed?.steps.map((step) => step.status)).toEqual(["completed", "running", "pending"]);
+  });
+
+  it("clears the list when its resumed run stops too", () => {
+    expect(withResumedRun("interrupted")).toBeNull();
   });
 });

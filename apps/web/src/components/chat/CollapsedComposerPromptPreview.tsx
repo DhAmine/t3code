@@ -8,6 +8,7 @@ import { fileDisplayName } from "@t3tools/shared/path";
 import {
   CircleDashedIcon,
   ImageIcon,
+  Link2Icon,
   MessageCircleIcon,
   MessagesSquareIcon,
   MonitorIcon,
@@ -91,6 +92,16 @@ function renderSegments(
               {assistantCitationLabel(segment.citation)}
             </ContextChipLabel>
           </ContextChip>
+        );
+      case "link":
+        return (
+          <ContextChipShell
+            key={key}
+            kind="link"
+            icon={<Link2Icon aria-hidden="true" />}
+            label={segment.label}
+            tooltip={segment.href}
+          />
         );
       case "mention":
         return (

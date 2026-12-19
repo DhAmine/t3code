@@ -8,6 +8,7 @@ import {
   type ComposerInlineToken,
 } from "@t3tools/shared/composerInlineTokens";
 import { markdownMathRanges } from "~/markdown/wordsHast";
+import { collectComposerLinkTokens } from "./composer-links";
 
 export type ComposerPromptSegment =
   | {
@@ -39,6 +40,12 @@ export type ComposerPromptSegment =
       type: "context-reference";
       kind: string;
       contextId: string;
+      label: string;
+      source: string;
+    }
+  | {
+      type: "link";
+      href: string;
       label: string;
       source: string;
     };
@@ -107,19 +114,23 @@ export function collectComposerPromptInlineTokens(text: string) {
       : [...inlineTokens, ...models].sort((left, right) => left.start - right.start);
   const citations = collectAssistantCitations(text);
   const references = collectComposerContextReferences(text);
-  if (citations.length === 0 && references.length === 0) return tokens;
-
-  // An unfinished @ mention can otherwise consume the start of a link label.
-  const links = [
+  const anchors = [
     ...citations.map((match) => ({ ...match, type: "citation" as const })),
     ...references.map((match) => ({ ...match, type: "context-reference" as const })),
   ];
-  return [
-    ...tokens.filter(
-      (token) => !links.some((link) => token.start < link.end && token.end > link.start),
-    ),
-    ...links,
-  ].sort((left, right) => left.start - right.start);
+  const overlaps = (
+    left: { readonly start: number; readonly end: number },
+    right: { readonly start: number; readonly end: number },
+  ) => left.start < right.end && left.end > right.start;
+  const anchored = [
+    ...tokens.filter((token) => !anchors.some((link) => overlaps(token, link))),
+    ...anchors,
+  ];
+  anchored.sort((left, right) => left.start - right.start);
+  const webLinks = collectComposerLinkTokens(text).filter(
+    (link) => !anchors.some((token) => overlaps(link, token)),
+  );
+  return [...anchored, ...webLinks].sort((left, right) => left.start - right.start);
 }
 
 function splitPromptTextIntoComposerSegments(text: string): ComposerPromptSegment[] {
@@ -146,6 +157,13 @@ function splitPromptTextIntoComposerSegments(text: string): ComposerPromptSegmen
         type: "context-reference",
         kind: match.kind,
         contextId: match.contextId,
+        label: match.label,
+        source: match.source,
+      });
+    } else if (match.type === "link") {
+      segments.push({
+        type: "link",
+        href: match.href,
         label: match.label,
         source: match.source,
       });

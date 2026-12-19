@@ -55,10 +55,19 @@ describe("splitPromptIntoComposerSegments", () => {
     ]);
   });
 
-  it("does not turn normal web links into file mention segments", () => {
+  it("turns normal web links into compact link segments", () => {
     expect(
       splitPromptIntoComposerSegments("Read [the docs](https://example.com/docs) first"),
-    ).toEqual([{ type: "text", text: "Read [the docs](https://example.com/docs) first" }]);
+    ).toEqual([
+      { type: "text", text: "Read " },
+      {
+        type: "link",
+        href: "https://example.com/docs",
+        label: "the docs",
+        source: "[the docs](https://example.com/docs)",
+      },
+      { type: "text", text: " first" },
+    ]);
   });
 
   it("parses citations alongside file mentions, skills, and context references", () => {

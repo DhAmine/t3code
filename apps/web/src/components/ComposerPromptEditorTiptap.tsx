@@ -17,6 +17,7 @@ import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from "@tip
 import { Paragraph } from "@tiptap/extension-paragraph";
 import StarterKit from "@tiptap/starter-kit";
 import { useGT } from "gt-react";
+import { Link2Icon } from "lucide-react";
 import { newlineInCode, splitBlockKeepMarks } from "@tiptap/pm/commands";
 import { closeHistory, isHistoryTransaction } from "@tiptap/pm/history";
 import {
@@ -156,7 +157,8 @@ import {
   isTimelineScrollKey,
   type TimelineScrollKey,
 } from "./chat/pageScrollController";
-import { ContextChip } from "./ContextChip";
+import { ContextChip, ContextChipLabel } from "./ContextChip";
+import { ensureLocalApi } from "../localApi";
 import {
   ComposerContextActionsContext,
   ComposerContextReferenceChip,
@@ -798,6 +800,58 @@ function ComposerContextReferenceNodeView({ node, editor, getPos, deleteNode }: 
   );
 }
 
+const ComposerLinkExtension = Node.create({
+  name: "composer-link",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return {
+      href: { default: "" },
+      label: { default: "" },
+      source: { default: "" },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "span[data-composer-link]" }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["span", { "data-composer-link": "", ...HTMLAttributes }];
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(ComposerLinkNodeView);
+  },
+});
+
+function ComposerLinkNodeView({ node }: NodeViewProps) {
+  const href = (node.attrs.href as string) ?? "";
+  const label = (node.attrs.label as string) ?? href;
+  const chip = (
+    <ContextChip
+      kind="link"
+      dir="ltr"
+      render={<button type="button" />}
+      aria-label={href}
+      data-composer-link-chip="true"
+      className="max-w-[15rem] rounded-md bg-(--info)/10 px-1.5 py-0.5 ring-1 ring-inset ring-(--info)/20"
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void ensureLocalApi().shell.openExternal(href);
+      }}
+    >
+      <Link2Icon aria-hidden />
+      <ContextChipLabel className="max-w-[13rem]">{label}</ContextChipLabel>
+    </ContextChip>
+  );
+  return (
+    <NodeViewWrapper as="span" className={CHIP_NODE_SELECTION_CLASS_NAME}>
+      <SharedTooltipTrigger render={chip} label={href} />
+    </NodeViewWrapper>
+  );
+}
+
 /** Wait for a character after '- ' so task markers reach their input rule before becoming bullets. */
 function listMarkerInputRule(find: RegExp, listType: "bulletList" | "orderedList"): InputRule {
   return new InputRule({
@@ -1234,6 +1288,7 @@ function createComposerExtensions(richText: boolean) {
     ComposerModelExtension,
     ComposerCitationExtension,
     ComposerContextReferenceExtension,
+    ComposerLinkExtension,
     ComposerChipSelectionExtension,
     ComposerImeSelectAll,
     ...(richText
