@@ -624,6 +624,15 @@ export function IssuesPage() {
         <T>Loading issues…</T>
       </IssueWorkspaceNotice>
     );
+  } else if (noneAnswered && list.error) {
+    content = (
+      <PullRequestsUnavailableState
+        title={gt`Could not load issues`}
+        error={list.error}
+        onRetry={list.retry}
+        refreshing={list.isPending}
+      />
+    );
   } else if (everyProjectHidden) {
     content = (
       <Empty>

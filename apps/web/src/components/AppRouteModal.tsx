@@ -50,8 +50,8 @@ export function AppRouteModal({
       (document.activeElement instanceof HTMLElement ? document.activeElement : null),
   );
   // Clear the native window controls (macOS traffic lights, the Windows and Linux caption
-  // buttons). Below sm the modal fills the window and leaves that strip empty; up to lg its
-  // 1.5rem inset is shorter than the strip.
+  // buttons). Below sm the modal fills the window and leaves that strip empty; above it the
+  // 1.5rem and 2.5rem insets are shorter than the strip.
   const nativeTitlebarHeight = useNativeTitlebarHeight();
   const router = useRouter();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- popups opened before a keyboard shortcut opened the modal would stay drawn above it
@@ -119,6 +119,7 @@ export function AppRouteModal({
               "--app-modal-titlebar-height": `${nativeTitlebarHeight}px`,
               "--app-modal-top-inset": `max(env(safe-area-inset-top), ${nativeTitlebarHeight}px)`,
               "--app-modal-sm-top": `max(1.5rem, ${nativeTitlebarHeight}px)`,
+              "--app-modal-lg-top": `max(2.5rem, ${nativeTitlebarHeight}px)`,
             } as CSSProperties
           }
           // Electron hit-tests drag regions under the backdrop regardless of z-index; without
@@ -126,7 +127,7 @@ export function AppRouteModal({
           // Fork: starts after the 56px shortcut rail, which stays usable above the backdrop. Large
           // windows inset the popup 120px from their edges (fork/shell/shell.css, Figma 26:2).
           data-app-modal-viewport=""
-          className="fixed inset-0 md:left-14 z-50 flex items-center justify-center [-webkit-app-region:no-drag] sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10"
+          className="fixed inset-0 md:left-14 z-50 flex items-center justify-center [-webkit-app-region:no-drag] sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10 lg:pt-(--app-modal-lg-top)"
           onPointerDown={(event) => {
             backdropPressRef.current = event.target === event.currentTarget;
           }}

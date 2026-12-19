@@ -7,6 +7,7 @@ import { searchFieldClassName, searchInputClassName } from "./searchField";
 import { SharedTooltipTrigger } from "./shared-tooltip";
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { Spinner } from "~/components/ui/spinner";
 import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from "./open-popups";
 import { usePortalContainer } from "./portal-container";
 
@@ -113,10 +114,12 @@ function ComboboxInput({
 
 function ComboboxSearchInput({
   action,
+  pending = false,
   ...props
 }: React.ComponentProps<typeof ComboboxInput> & {
   /** A `ComboboxSearchAction` drawn beside the field. */
   action?: React.ReactNode;
+  pending?: boolean;
 }) {
   return (
     <div className="flex min-w-0 shrink-0 items-center gap-1 px-2 pt-2">
@@ -130,11 +133,16 @@ function ComboboxSearchInput({
             // The wrapping label has no text, so without this the field has no accessible name.
             aria-label={props.placeholder}
             {...props}
-            className={cn("flex w-full", searchInputClassName)}
+            className={cn("flex w-full", searchInputClassName, pending && "[&_input]:pe-7")}
             showTrigger={false}
             size="sm"
             unstyled
           />
+          {pending ? (
+            <span className="pointer-events-none absolute top-1/2 end-2 inline-flex -translate-y-1/2">
+              <Spinner size="sm" tone="muted" />
+            </span>
+          ) : null}
         </div>
       </label>
       {action}

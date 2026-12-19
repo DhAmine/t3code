@@ -5,8 +5,10 @@ import { MATERIAL_GENERIC_FILE_ICON } from "../../materialFileIcons";
 import { ensurePierreIconSprite, resolvePierreIconForEntry } from "../../pierre-icons";
 import { cn } from "~/lib/utils";
 
-// Every icon references the one shared sprite, so it is in the document before any renders.
-ensurePierreIconSprite();
+// Every icon references the one shared sprite. The first icon to mount adds it, before paint.
+function attachPierreIconSprite(node: SVGSVGElement | null) {
+  if (node) ensurePierreIconSprite(node.ownerDocument);
+}
 
 export const PierreEntryIcon = memo(function PierreEntryIcon(props: {
   pathValue: string;
@@ -29,6 +31,7 @@ export const PierreEntryIcon = memo(function PierreEntryIcon(props: {
   const iconName = icon.name.startsWith("t3-file-icon") ? icon.name : MATERIAL_GENERIC_FILE_ICON;
   return (
     <svg
+      ref={attachPierreIconSprite}
       aria-hidden="true"
       data-pierre-icon={iconName}
       data-icon-token={icon.token}
