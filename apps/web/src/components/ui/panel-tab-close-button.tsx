@@ -20,6 +20,7 @@ export function PanelTabCloseButton({
       type="button"
       className="cursor-pointer group/close relative flex size-4 shrink-0 items-center justify-center rounded-xs transition-colors duration-(--ui-animation-duration-fast) ease-out hover:bg-muted motion-reduce:transition-none"
       aria-label={label}
+      onPointerDown={(event) => event.stopPropagation()}
       onClick={onClick}
     >
       <span className="relative flex size-3 items-center justify-center transition-[opacity,scale] duration-(--ui-animation-duration-fast) ease-out group-hover/tab:scale-75 group-hover/tab:opacity-0 group-focus-visible/close:scale-75 group-focus-visible/close:opacity-0 motion-reduce:transition-none">
