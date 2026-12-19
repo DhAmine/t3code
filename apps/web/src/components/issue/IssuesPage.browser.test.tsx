@@ -164,6 +164,9 @@ describe("IssuesPage selection", () => {
     );
     await expect.element(screen.getByText("Could not load issues")).toBeVisible();
     expect(screen.container.textContent).not.toContain("pull requests");
+    expect(
+      screen.container.querySelector('[data-slot="empty-media"] svg.lucide-cloud-off'),
+    ).not.toBeNull();
   });
 
   it("opens the shared issue drawer for the URL-selected issue and closes it when Back clears the selection", async () => {

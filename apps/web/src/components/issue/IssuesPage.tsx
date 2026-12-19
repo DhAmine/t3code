@@ -614,6 +614,7 @@ export function IssuesPage() {
   if (!issuesSupported) {
     content = (
       <PullRequestsUnavailableState
+        icon={<IssueGlyph.page />}
         title={gt`Issues unavailable`}
         error={gt`Update this environment's T3 Code server to browse issues.`}
       />

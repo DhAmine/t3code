@@ -4,12 +4,14 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { T, useGT } from "gt-react";
 import { CloudOffIcon, ExternalLinkIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "../ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
 import { PullRequestGlyph } from "./pullRequestIcons";
 
 export function PullRequestsUnavailableState({
+  icon,
   title,
   error,
   onRetry,
@@ -17,6 +19,7 @@ export function PullRequestsUnavailableState({
   host,
   settingsEnvironmentId,
 }: {
+  icon?: ReactNode;
   title?: string;
   error: string;
   onRetry?: () => void;
@@ -33,7 +36,7 @@ export function PullRequestsUnavailableState({
   return (
     <Empty className="scrollbar-gutter-both min-h-0 justify-center-safe overflow-y-auto [&>*]:shrink-0">
       <EmptyMedia variant="icon">
-        {onRetry ? <CloudOffIcon aria-hidden /> : <PullRequestGlyph.pullRequest />}
+        {icon ?? (onRetry ? <CloudOffIcon aria-hidden /> : <PullRequestGlyph.pullRequest />)}
       </EmptyMedia>
       <EmptyHeader>
         <EmptyTitle>{title ?? gt`Could not load pull requests`}</EmptyTitle>
